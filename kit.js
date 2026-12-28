@@ -1,146 +1,2253 @@
 // Synkaeon design kit: every picture is one SVG, drawn from {layout, theme, mode, logo, w, h, data}.
-const N=n=>+n.toFixed(2), esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-let uid=0;
-const roles=(name,mode)=>{const {p,t}=THEMES[name];return mode==='light'
- ?{light:1,bg:p[95],bg2:p[90],bg3:p[87],ink:p[10],sub:p[30],c1:p[80],c2:p[70],c3:p[60],c4:p[50],c5:p[40],acc:t[80],acc2:t[90],accInk:t[20],accDeep:t[30],on1:p[20],on5:'#fff',num:p[20],p,t}
- :{bg:p[6],bg2:p[12],bg3:p[20],ink:'#fff',sub:p[90],c1:p[80],c2:p[70],c3:p[60],c4:p[40],c5:p[30],acc:t[80],acc2:t[90],accInk:t[20],accDeep:t[30],on1:p[20],on5:p[90],num:'#fff',p,t}};
+const N = (n) => +n.toFixed(2),
+  esc = (s) =>
+    String(s ?? '')
+      .replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '')
+      .replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+let uid = 0;
+const roles = (name, mode) => {
+  const { p, t } = THEMES[name];
+  return mode === 'light'
+    ? {
+        light: 1,
+        bg: p[95],
+        bg2: p[90],
+        bg3: p[87],
+        ink: p[10],
+        sub: p[30],
+        c1: p[80],
+        c2: p[70],
+        c3: p[60],
+        c4: p[50],
+        c5: p[40],
+        acc: t[80],
+        acc2: t[90],
+        accInk: t[20],
+        accDeep: t[30],
+        on1: p[20],
+        on5: '#fff',
+        num: p[20],
+        p,
+        t,
+      }
+    : {
+        bg: p[6],
+        bg2: p[12],
+        bg3: p[20],
+        ink: '#fff',
+        sub: p[90],
+        c1: p[80],
+        c2: p[70],
+        c3: p[60],
+        c4: p[40],
+        c5: p[30],
+        acc: t[80],
+        acc2: t[90],
+        accInk: t[20],
+        accDeep: t[30],
+        on1: p[20],
+        on5: p[90],
+        num: '#fff',
+        p,
+        t,
+      };
+};
 // shapes, 100 x 100
-const polar=f=>{let s='';for(let i=0;i<180;i++){const a=2*Math.PI*i/180,r=f(a);s+=(i?'L':'M')+N(50+r*Math.sin(a))+' '+N(50-r*Math.cos(a))}return s+'Z'};
-const wave=(a,k,r,p=0)=>polar(t=>r+a*Math.cos(k*t+p)), tri=x=>2/Math.PI*Math.asin(Math.sin(x+Math.PI/2));
-const SHAPE={circle:polar(()=>49),cookie12:wave(2.6,12,46),cookie9:wave(3.2,9,45.5),cookie7:wave(3.6,7,45),cookie6:wave(4,6,45),cookie4:wave(5.6,4,43),flower:wave(8,8,41),clover8:wave(5.5,8,43.5),clover4:wave(9.5,4,39.5,Math.PI),
- sunny:polar(t=>41+8*tri(8*t)),burst:polar(t=>36+13*tri(12*t)),soft:polar(t=>44*(Math.abs(Math.sin(t))**4+Math.abs(Math.cos(t))**4)**-.25),gem:'M50 4Q56 4 60 8L90 32Q95 37 93 44L82 84Q80 92 72 92H28Q20 92 18 84L7 44Q5 37 10 32L40 8Q44 4 50 4Z'};
-const shape=(n,cx,cy,s,c,r=0,o=1)=>`<path d="${SHAPE[n]}" fill="${c}" transform="translate(${N(cx-s/2)} ${N(cy-s/2)}) scale(${N(s/100)}) rotate(${N(r)} 50 50)"${o<1?` opacity="${o}"`:''}/>`;
-const circ=(x,y,r,c,x2='')=>`<circle cx="${N(x)}" cy="${N(y)}" r="${N(r)}" fill="${c}" ${x2}/>`, ring=(x,y,r,c,w,x2='')=>`<circle cx="${N(x)}" cy="${N(y)}" r="${N(r)}" fill="none" stroke="${c}" stroke-width="${N(w)}" ${x2}/>`;
-const box=(x,y,w,h,r,c,x2='')=>`<rect x="${N(x)}" y="${N(y)}" width="${N(w)}" height="${N(h)}" rx="${N(Math.min(r,w/2,h/2))}" fill="${c}" ${x2}/>`;
-const clip=(d,b)=>{const i='k'+(++uid);return `<clipPath id="${i}">${d}</clipPath><g clip-path="url(#${i})">${b}</g>`};
+const polar = (f) => {
+  let s = '';
+  for (let i = 0; i < 120; i++) {
+    const a = (2 * Math.PI * i) / 120,
+      r = f(a);
+    s += (i ? 'L' : 'M') + N(50 + r * Math.sin(a)) + ' ' + N(50 - r * Math.cos(a));
+  }
+  return s + 'Z';
+};
+const wave = (a, k, r, p = 0) => polar((t) => r + a * Math.cos(k * t + p)),
+  tri = (x) => (2 / Math.PI) * Math.asin(Math.sin(x + Math.PI / 2));
+const SHAPE = {
+  circle: polar(() => 49),
+  cookie12: wave(2.6, 12, 46),
+  cookie9: wave(3.2, 9, 45.5),
+  cookie7: wave(3.6, 7, 45),
+  cookie6: wave(4, 6, 45),
+  cookie4: wave(5.6, 4, 43),
+  flower: wave(8, 8, 41),
+  clover8: wave(5.5, 8, 43.5),
+  clover4: wave(9.5, 4, 39.5, Math.PI),
+  sunny: polar((t) => 41 + 8 * tri(8 * t)),
+  burst: polar((t) => 36 + 13 * tri(12 * t)),
+  soft: polar((t) => 44 * (Math.abs(Math.sin(t)) ** 4 + Math.abs(Math.cos(t)) ** 4) ** -0.25),
+  gem: 'M50 4Q56 4 60 8L90 32Q95 37 93 44L82 84Q80 92 72 92H28Q20 92 18 84L7 44Q5 37 10 32L40 8Q44 4 50 4Z',
+};
+SHAPE.spark = 'M50 0Q53 46 100 50Q53 54 50 100Q47 54 0 50Q47 46 50 0Z';
+const shape = (n, cx, cy, s, c, r = 0, o = 1) =>
+  `<path d="${SHAPE[n]}" fill="${c}" transform="translate(${N(cx - s / 2)} ${N(cy - s / 2)}) scale(${N(s) / 100}) rotate(${N(r)} 50 50)"${o < 1 ? ` opacity="${o}"` : ''}/>`;
+const circ = (x, y, r, c, x2 = '') => `<circle cx="${N(x)}" cy="${N(y)}" r="${N(r)}" fill="${c}" ${x2}/>`,
+  ring = (x, y, r, c, w, x2 = '') =>
+    `<circle cx="${N(x)}" cy="${N(y)}" r="${N(r)}" fill="none" stroke="${c}" stroke-width="${N(w)}" ${x2}/>`;
+const box = (x, y, w, h, r, c, x2 = '') =>
+  `<rect x="${N(x)}" y="${N(y)}" width="${N(w)}" height="${N(h)}" rx="${N(Math.min(r, w / 2, h / 2))}" fill="${c}" ${x2}/>`;
+const clip = (d, b) => {
+  const i = 'k' + ++uid;
+  return `<clipPath id="${i}">${d}</clipPath><g clip-path="url(#${i})">${b}</g>`;
+};
+
 // text
-const vs=(wg,wd)=>`font-family:G;font-variation-settings:'wght' ${wg},'wdth' ${wd}`;
+const vs = (wg, wd) => `font-family:G,Arial,sans-serif;font-variation-settings:'wght' ${wg},'wdth' ${wd}`;
 let probe;
-const width=(s,size,wg=600,wd=100,ls=0)=>{if(!probe){const g=document.createElementNS('http://www.w3.org/2000/svg','svg');g.style.cssText='position:absolute;left:-9999px;top:0;width:10px;height:10px;overflow:visible';probe=document.createElementNS('http://www.w3.org/2000/svg','text');g.append(probe);document.body.append(g)}
- probe.setAttribute('style',vs(wg,wd)+`;font-size:100px;letter-spacing:${ls*100}px;white-space:pre`);probe.textContent=s;return probe.getComputedTextLength()*size/100};
-const T=(x,y,size,s,c,{wg=600,wd=100,ls=0,a='start',x2=''}={})=>`<text x="${N(x)}" y="${N(y)}" fill="${c}" text-anchor="${a}" style="${vs(wg,wd)};font-size:${N(size)}px;letter-spacing:${N(ls*size)}px;white-space:pre" ${x2}>${esc(s)}</text>`;
-const fit=(s,size,max,o={})=>{const w=width(s,size,o.wg,o.wd,o.ls);return w>max?size*max/w:size};
-const lines=(s,size,max,o={},most=3)=>{for(let z=size;;z*=.94){const out=[];let l='';for(const w of String(s).split(/\s+/)){const q=l?l+' '+w:w;if(l&&width(q,z,o.wg,o.wd,o.ls)>max){out.push(l);l=w}else l=q}out.push(l);if((out.length<=most&&out.every(x=>width(x,z,o.wg,o.wd,o.ls)<=max*1.002))||z<size*.35)return {z,out}}};
-const para=(x,y,s,size,max,c,o={},lh=1.1,most=3)=>{const {z,out}=lines(s,size,max,o,most);return {svg:out.map((l,i)=>T(x,y+z*.76+i*z*lh,z,l,c,o)).join(''),h:z*(.98+(out.length-1)*lh)}};
+const measures = new Map();
+const width = (s, size, wg = 600, wd = 100, ls = 0) => {
+  if (!s) return 0;
+  const key = wg + '|' + wd + '|' + ls + '|' + s;
+  if (measures.has(key)) return measures.get(key) * size;
+  if (!probe) {
+    const g = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    g.style.cssText = 'position:absolute;left:-9999px;top:0;width:10px;height:10px;overflow:visible';
+    probe = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+    g.append(probe);
+    g.setAttribute('aria-hidden', 'true');
+    document.body.append(g);
+  }
+  probe.setAttribute('style', vs(wg, wd) + `;font-size:100px;letter-spacing:${ls * 100}px;white-space:pre`);
+  probe.textContent = s;
+  const unit = probe.getComputedTextLength() / 100;
+  if (measures.size >= 3500) measures.clear();
+  measures.set(key, unit);
+  return unit * size;
+};
+const T = (x, y, size, s, c, { wg = 600, wd = 100, ls = 0, a = 'start', x2 = '' } = {}) =>
+  `<text x="${N(x)}" y="${N(y)}" fill="${c}" text-anchor="${a}" style="${vs(wg, wd)};font-size:${N(size)}px;letter-spacing:${N(ls * size)}px;white-space:pre" ${x2}>${esc(s)}</text>`;
+
 // logo; "theme" colours only its violet half, like the Monet banner in the ROM
-const grad=(i,y0,y1,st)=>`<linearGradient id="${i}" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="${y0}" y2="${y1}">${st.map(([o,c])=>`<stop offset="${o}" stop-color="${c}"/>`).join('')}</linearGradient>`;
-const logo=(k,x,y,w,R,kind='theme')=>{const L=LOGO[k],i='l'+(++uid),v=kind==='original'?['#e3dfff','#a79eff','#5348cd','#b9b2ff','#8276f7','#9b92ff','#5a50d5']:[R.p[95],R.p[80],R.p[40],R.p[87],R.p[70],R.p[70],R.p[50]];
- return `<g transform="translate(${N(x)} ${N(y)}) scale(${w/L.w})"><defs>${grad(i+'r',0,L.h,[[0,'#f6f6fb'],[.5,v[5]],[1,v[6]]])}${grad(i+'c',...L.gc,[[0,'#fff'],[.25,'#e9eaef'],[.44,'#d3d6e0'],[.5,'#7d7f90'],[.56,'#eef0f8'],[1,'#b7bac9']])}${grad(i+'v',...L.gv,[[0,v[0]],[.44,v[1]],[.5,v[2]],[.56,v[3]],[1,v[4]]])}</defs><path d="${L.outer}" fill="url(#${i}r)"/><path d="${L.plate}" fill="#0b0a0f"/><path d="${L.chrome}" fill="url(#${i}c)" fill-rule="evenodd"/><path d="${L.violet}" fill="url(#${i}v)" fill-rule="evenodd"/></g>`};
-const lh=(k,w)=>w*LOGO[k].h/LOGO[k].w;
+const grad = (i, y0, y1, st) =>
+  `<linearGradient id="${i}" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="${y0}" y2="${y1}">${st.map(([o, c]) => `<stop offset="${o}" stop-color="${c}"/>`).join('')}</linearGradient>`;
+const logo = (k, x, y, w, R, kind = 'theme') => {
+  const L = LOGO[k],
+    i = 'l' + ++uid,
+    v =
+      kind === 'original'
+        ? ['#e3dfff', '#a79eff', '#5348cd', '#b9b2ff', '#8276f7', '#9b92ff', '#5a50d5']
+        : [R.p[95], R.p[80], R.p[40], R.p[87], R.p[70], R.p[70], R.p[50]];
+  return `<g transform="translate(${N(x)} ${N(y)}) scale(${w / L.w})"><defs>${grad(i + 'r', 0, L.h, [
+    [0, '#f6f6fb'],
+    [0.5, '#9b92ff'],
+    [1, '#5a50d5'],
+  ])}${grad(i + 'c', ...L.gc, [
+    [0, '#fff'],
+    [0.25, '#e9eaef'],
+    [0.44, '#d3d6e0'],
+    [0.5, '#7d7f90'],
+    [0.56, '#eef0f8'],
+    [1, '#b7bac9'],
+  ])}${grad(i + 'v', ...L.gv, [
+    [0, v[0]],
+    [0.44, v[1]],
+    [0.5, v[2]],
+    [0.56, v[3]],
+    [1, v[4]],
+  ])}</defs><path d="${L.outer}" fill="url(#${i}r)"/><path d="${L.plate}" fill="#0b0a0f"/><path d="${L.chrome}" fill="url(#${i}c)" fill-rule="evenodd"/><path d="${L.violet}" fill="url(#${i}v)" fill-rule="evenodd"/></g>`;
+};
+const lh = (k, w) => (w * LOGO[k].h) / LOGO[k].w;
 // version number in the shape of the logo's letters
-const digits=(v,x,y,h,a,b)=>{let q=0,A='',B='',dot=0;for(const c of String(v)){const d=DIGIT[c];if(!d)continue;if(c==='.')dot=1;const s=d[1].map(p=>'M'+p.map(([X,Y])=>N(q+X-.268*(Y-50))+' '+Y).join('L')+'Z').join('');q+=d[0]+13;dot?B+=s:A+=s}
- return {w:(q+14)*h/100,svg:`<g transform="translate(${N(x+14*h/100)} ${N(y)}) scale(${h/100})" fill-rule="evenodd"><path d="${A}" fill="${a}"/><path d="${B}" fill="${b}"/></g>`}};
-const glyph=(n,cx,cy,size,a,b)=>{const g=GLYPH[n]||GLYPH.layers,P=g.flat(2),X=P.map(p=>p[0]),Y=P.map(p=>p[1]),x0=Math.min(...X),x1=Math.max(...X),y0=Math.min(...Y),y1=Math.max(...Y),s=size/Math.max(x1-x0,y1-y0),f=ps=>ps.map(p=>'M'+p.map(([x,y])=>N((x-(x0+x1)/2)*s+cx)+' '+N((y-(y0+y1)/2)*s+cy)).join('L')+'Z').join('');
- return [[g[0],a],[g[1],b]].map(([p,c])=>`<path d="${f(p)}" fill="${c}" stroke="${c}" stroke-width="${N(2.2*s)}" stroke-linejoin="round" fill-rule="evenodd"/>`).join('')};
-const pills=(x,y,h,list,max)=>{let X=x,Y=y,s='';for(const [t,bg,ink] of list.filter(p=>p[0])){let z=h*.42,w=width(t,z,620)+h*.92;if(w>max){z*=(max-h*.92)/(w-h*.92);w=max}if(X>x&&X+w>x+max){X=x;Y+=h*1.16}s+=box(X,Y,w,h,h/2,bg)+T(X+h*.46,Y+h*.5+z*.355,z,t,ink,{wg:620});X+=w+h*.16}return {svg:s,h:Y-y+h}};
-// the block with logo, version, title and labels
-const info=(S,x,y,w,u,{angular=false,color}={})=>{const {R,d}=S;let s='',Y=y;const lw=Math.min(w,50*u);s+=logo('line',x,Y,lw,R,S.logo);Y+=lh('line',lw)+6*u;
- if(d.version){if(angular){const q=digits(d.version,0,0,100,'','').w/100,h=Math.min(33*u,w/q);s+=digits(d.version,x,Y,h,color||R.num,R.light?R.c5:R.c2).svg;Y+=h}else{const o={wg:900,wd:112,ls:-.045},z=fit(d.version,46*u,w,o);s+=T(x-z*.045,Y+z*.70,z,d.version,color||R.num,o);Y+=z*.71}Y+=5.2*u}
- if(d.title){const p=para(x,Y,d.title,d.version?5.6*u:11*u,w,d.version?R.sub:R.ink,{wg:d.version?720:850,wd:106,ls:-.01},1.08,d.version?2:4);s+=p.svg;Y+=p.h+3.4*u}
- const q=pills(x,Y,7*u,[[d.tag,R.light?R.c5:R.c1,R.light?'#fff':R.on1],[d.device,R.bg3,R.light?R.on1:R.on5]],w);return {svg:s+q.svg,h:Y+q.h-y}};
+const digits = (v, x, y, h, a, b) => {
+  let q = 0,
+    A = '',
+    B = '',
+    dot = 0;
+  for (const c of String(v)) {
+    const d = DIGIT[c];
+    if (!d) continue;
+    if (c === '.') dot = 1;
+    const s = d[1]
+      .map((p) => 'M' + p.map(([X, Y]) => N(q + X - 0.268 * (Y - 50)) + ' ' + Y).join('L') + 'Z')
+      .join('');
+    q += d[0] + 13;
+    dot ? (B += s) : (A += s);
+  }
+  return {
+    w: ((q + 14) * h) / 100,
+    svg: `<g transform="translate(${N(x + (14 * h) / 100)} ${N(y)}) scale(${h / 100})" fill-rule="evenodd"><path d="${A}" fill="${a}"/><path d="${B}" fill="${b}"/></g>`,
+  };
+};
+const glyph = (n, cx, cy, size, a, b) => {
+  const g = Object.hasOwn(GLYPH, n) ? GLYPH[n] : GLYPH.star,
+    P = g.flat(2),
+    X = P.map((p) => p[0]),
+    Y = P.map((p) => p[1]),
+    x0 = Math.min(...X),
+    x1 = Math.max(...X),
+    y0 = Math.min(...Y),
+    y1 = Math.max(...Y),
+    s = size / Math.max(x1 - x0, y1 - y0),
+    f = (ps) =>
+      ps
+        .map(
+          (p) =>
+            'M' +
+            p
+              .map(([x, y]) => N((x - (x0 + x1) / 2) * s + cx) + ' ' + N((y - (y0 + y1) / 2) * s + cy))
+              .join('L') +
+            'Z',
+        )
+        .join('');
+  return [
+    [g[0], a],
+    [g[1], b],
+  ]
+    .map(
+      ([p, c]) =>
+        `<path d="${f(p)}" fill="${c}" stroke="${c}" stroke-width="${N(2.2 * s)}" stroke-linejoin="round" fill-rule="evenodd"/>`,
+    )
+    .join('');
+};
+
 // ---- pictures: (S, cx, cy, r)  r is about half the size of the free area
-const seedr=n=>()=>(n=(n*16807)%2147483647)/2147483647;
-const ART={
-orbit(S,x,y,r){const {R}=S,k=r/360,b=c=>`transform="rotate(-20 ${N(x)} ${N(y)})" fill="none" stroke="${c}" stroke-width="${N(22*k)}" stroke-linecap="round"`,a=`M${N(x-540*k)} ${N(y)}A${N(540*k)} ${N(130*k)} 0 0 `,e=` ${N(x+540*k)} ${N(y)}`;
- return `<path d="${a}1${e}" ${b(R.c3)}/>`+circ(x,y,306*k,R.c2)+clip(`<circle cx="${N(x)}" cy="${N(y)}" r="${N(306*k)}"/>`,circ(x-160*k,y-120*k,430*k,R.c1)+circ(x-240*k,y-180*k,330*k,R.light?R.bg3:R.p[87]))+`<path d="${a}0${e}" ${b(R.light?R.c5:R.p[95])}/>`+shape('sunny',x+285*k,y-300*k,150*k,R.acc,10)+shape('cookie7',x-505*k,y+212*k,64*k,R.light?R.c4:R.p[95])+circ(x-330*k,y-330*k,13*k,R.acc)+shape('clover4',x-250*k,y-390*k,44*k,R.c3)+shape('burst',x+330*k,y+345*k,48*k,R.c1)},
-galaxy(S,x,y,r){const {R}=S,nm=['cookie9','circle','sunny','clover4','flower','cookie4','soft','cookie7','gem','clover8','burst'],m=r/450;let s='',k=0;for(let q=0;q<4;q++){const M=q%2===0;let a=0;while(a<4.7){const u=a/4.7,e=((M?176:214)+u**1.15*(M?560:520))*m,z=(M?24+50*Math.sin(Math.PI*Math.min(1,u*.95+.05))**1.2:9+17*Math.sin(Math.PI*Math.min(1,u+.05)))*m,b=a+q*Math.PI/2+.3,X=x+e*Math.cos(b),Y=y+e*Math.sin(b)*.9,c=M?(q===0?(R.light?[R.c5,R.on1,R.c4]:[R.p[95],'#fff',R.p[90]]):[R.c2,R.c3,R.c1,R.acc]):[R.c4,R.c3,R.light?R.c1:R.c5];
- if(!S.keep||!S.keep(X,Y,z/2))s+=shape(M?nm[(k*7+q)%11]:'circle',X,Y,z,c[k%c.length],k*31);k++;a+=z*(M?1.22:1.9)/e}}
- return s+shape('cookie12',x,y,270*m,'#0b0a0f')+logo('mark',x-106*m,y-61*m,212*m,R,S.logo)},
-halo(S,x,y,r){const {R}=S;let s=circ(x,y,r*.98,R.bg2)+ring(x,y,r*.80,R.bg3,r*.03);const C=2*Math.PI*r*.8;s+=ring(x,y,r*.80,R.light?R.c4:R.c1,r*.05,`stroke-dasharray="${N(C*.62)} ${N(C)}" stroke-linecap="round" transform="rotate(-150 ${N(x)} ${N(y)})"`);const a=(-150+.62*360)*Math.PI/180;
- return s+shape('cookie9',x+r*.8*Math.cos(a),y+r*.8*Math.sin(a),r*.24,R.acc,12)+circ(x+r*.8*Math.cos(2.62),y+r*.8*Math.sin(2.62)*-1,0,R.acc)+shape('cookie12',x,y,r*1.16,'#0b0a0f')+logo('mark',x-r*.42,y-r*.42*.575,r*.84,R,S.logo)},
-system(S,x,y,r){const {R}=S,X=x+r*.42,Y=y+r*.5;let s='';[1.62,1.3,1,.72].forEach((q,i)=>s+=ring(X,Y,r*q,R.light?R.bg3:R.p[20],r*.02));s+=shape('cookie12',X,Y,r*.9,R.c2,4)+shape('cookie12',X,Y,r*.62,R.c1,18);
- [[1.62,212,'cookie6',.26,R.c3],[1.62,258,'circle',.13,R.acc],[1.3,190,'circle',.34,R.light?R.c5:R.p[90]],[1.3,238,'clover4',.15,R.c1],[1,222,'sunny',.27,R.acc],[1,170,'circle',.1,R.c3],[.72,256,'soft',.15,R.light?R.c4:R.p[95]],[.72,196,'circle',.12,R.c4]].forEach(([q,a,n,z,c])=>{const A=X+r*q*Math.cos(a*Math.PI/180),B=Y+r*q*Math.sin(a*Math.PI/180);if(!S.keep||!S.keep(A,B,r*z/2))s+=shape(n,A,B,r*z,c,a)});return s},
-warp(S,x,y,r){const {R}=S,q=seedr(77);let s='';for(let i=0;i<120;i++){const a=i*2.39996+q()*.12,e=r*(.52+1.25*q()**.8),l=r*(.06+.26*q())*(e/r),w=r*(.010+.024*q())*(.5+e/r),c=[R.c1,R.c2,R.c3,R.c4,R.acc,R.light?R.c5:R.p[90]][i%6];const X=x+e*Math.cos(a),Y=y+e*Math.sin(a);if(!S.keep||!S.keep(X+l*Math.cos(a)/2,Y+l*Math.sin(a)/2,l/2))s+=`<line x1="${N(X)}" y1="${N(Y)}" x2="${N(X+l*Math.cos(a))}" y2="${N(Y+l*Math.sin(a))}" stroke="${c}" stroke-width="${N(w)}" stroke-linecap="round"/>`}
- return s+shape('burst',x,y,r*1.0,R.c5,4)+shape('cookie12',x,y,r*.74,'#0b0a0f')+logo('mark',x-r*.28,y-r*.161,r*.56,R,S.logo)},
-horizon(S,x,y,r){const {R,w,h}=S,b=S.plain?h*.62:w>h*1.25?h*.80:h/w<1.12?h*.86:Math.max(h*.70,y+r*.35);let s=shape('sunny',x,b-r*.42,r*1.5,R.acc,5)+shape('cookie12',x,b-r*.42,r*1.0,R.acc2,8);const hill=(y0,a,p,c)=>{let d=`M0 ${h}`;for(let i=0;i<=24;i++){const X=w*i/24;d+=`L${N(X)} ${N(y0+a*Math.sin(p+i/24*4.6)+a*.35*Math.sin(p*2+i/24*9))}`}return `<path d="${d}L${w} ${h}Z" fill="${c}"/>`};
- return s+circ(x-r*.95,b-r*1.0,r*.05,R.c1)+shape('clover4',x+r*.86,b-r*1.02,r*.12,R.c3)+hill(b,h*.05,1.2,R.c2)+hill(b+(h-b)*.28,h*.045,3.3,R.c4)+hill(b+(h-b)*.58,h*.04,5.6,R.light?R.on1:R.p[20])},
-stars(S,x,y,r){const {R}=S,L=LOGO.mark,k=r*1.75/L.w,P=L.corners.map(([a,b])=>[x+(a-L.w/2)*k,y+(b-L.h/2)*k]);const q=seedr(5);let s='';for(let i=0;i<46;i++)s+=circ(x+r*2.1*(q()-.5)*1.1,y+r*2.1*(q()-.5),r*(.006+.012*q()),R.light?R.c1:R.p[40]);
- s+=`<path d="M${P.map(p=>p.map(N).join(' ')).join('L')}Z" fill="${R.bg2}" stroke="${R.light?R.c2:R.c4}" stroke-width="${N(r*.016)}" stroke-linejoin="round"/>`;L.parts.forEach((p,j)=>{const Q=p.map(([a,b])=>[x+(a-L.w/2)*k,y+(b-L.h/2)*k]);s+=`<path d="M${Q.map(p=>p.map(N).join(' ')).join('L')}Z" fill="${j?R.c3:(R.light?R.c5:R.p[95])}"/>`});
- P.forEach((p,i)=>s+=shape(['sunny','circle','burst','cookie7'][i%4],p[0],p[1],r*(i%3?.055:.115),i%4===0?R.acc:R.light?R.c4:R.c1,i*20));return s},
-eclipse(S,x,y,r){const {R}=S;return shape('sunny',x,y,r*1.98,R.c5,8)+shape('sunny',x,y,r*1.66,R.c3,-4)+circ(x,y,r*.66,R.acc2)+circ(x+r*.10,y+r*.05,r*.60,R.light?R.on1:R.p[6])+shape('circle',x-r*.94,y+r*.62,r*.16,R.acc)+shape('cookie6',x+r*.95,y-r*.72,r*.13,R.c1)}
+const seedr = (n) => () => (n = (n * 16807) % 2147483647) / 2147483647;
+const ART = {
+  orbit(S, x, y, r) {
+    const { R } = S,
+      k = r / 360,
+      b = (c) =>
+        `transform="rotate(-20 ${N(x)} ${N(y)})" fill="none" stroke="${c}" stroke-width="${N(22 * k)}" stroke-linecap="round"`,
+      a = `M${N(x - 540 * k)} ${N(y)}A${N(540 * k)} ${N(130 * k)} 0 0 `,
+      e = ` ${N(x + 540 * k)} ${N(y)}`;
+    return (
+      `<path d="${a}1${e}" ${b(R.c3)}/>` +
+      circ(x, y, 306 * k, R.c2) +
+      clip(
+        `<circle cx="${N(x)}" cy="${N(y)}" r="${N(306 * k)}"/>`,
+        circ(x - 160 * k, y - 120 * k, 430 * k, R.c1) +
+          circ(x - 240 * k, y - 180 * k, 330 * k, R.light ? R.bg3 : R.p[87]),
+      ) +
+      `<path d="${a}0${e}" ${b(R.light ? R.c5 : R.p[95])}/>` +
+      shape('sunny', x + 285 * k, y - 300 * k, 150 * k, R.acc, 10) +
+      shape('cookie7', x - 505 * k, y + 212 * k, 64 * k, R.light ? R.c4 : R.p[95]) +
+      circ(x - 330 * k, y - 330 * k, 13 * k, R.acc) +
+      shape('clover4', x - 250 * k, y - 390 * k, 44 * k, R.c3) +
+      shape('burst', x + 330 * k, y + 345 * k, 48 * k, R.c1)
+    );
+  },
+  galaxy(S, x, y, r) {
+    const { R } = S,
+      nm = [
+        'cookie9',
+        'circle',
+        'sunny',
+        'clover4',
+        'flower',
+        'cookie4',
+        'soft',
+        'cookie7',
+        'gem',
+        'clover8',
+        'burst',
+      ],
+      m = r / 450;
+    let s = '',
+      k = 0;
+    for (let q = 0; q < 4; q++) {
+      const M = q % 2 === 0;
+      let a = 0;
+      while (a < 4.7) {
+        const u = a / 4.7,
+          e = ((M ? 176 : 214) + u ** 1.15 * (M ? 560 : 520)) * m,
+          z =
+            (M
+              ? 24 + 50 * Math.sin(Math.PI * Math.min(1, u * 0.95 + 0.05)) ** 1.2
+              : 9 + 17 * Math.sin(Math.PI * Math.min(1, u + 0.05))) * m,
+          b = a + (q * Math.PI) / 2 + 0.3,
+          X = x + e * Math.cos(b),
+          Y = y + e * Math.sin(b) * 0.9,
+          c = M
+            ? q === 0
+              ? R.light
+                ? [R.c5, R.on1, R.c4]
+                : [R.p[95], '#fff', R.p[90]]
+              : [R.c2, R.c3, R.c1, R.acc]
+            : [R.c4, R.c3, R.light ? R.c1 : R.c5];
+        if (!S.keep || !S.keep(X, Y, z / 2))
+          s += shape(M ? nm[(k * 7 + q) % 11] : 'circle', X, Y, z, c[k % c.length], k * 31);
+        k++;
+        a += (z * (M ? 1.22 : 1.9)) / e;
+      }
+    }
+    return (
+      s +
+      shape('cookie12', x, y, 270 * m, '#0b0a0f') +
+      logo('mark', x - 106 * m, y - 61 * m, 212 * m, R, S.logo)
+    );
+  },
+  halo(S, x, y, r) {
+    const { R } = S;
+    let s = circ(x, y, r * 0.98, R.bg2) + ring(x, y, r * 0.8, R.bg3, r * 0.03);
+    const C = 2 * Math.PI * r * 0.8;
+    s += ring(
+      x,
+      y,
+      r * 0.8,
+      R.light ? R.c4 : R.c1,
+      r * 0.05,
+      `stroke-dasharray="${N(C * 0.62)} ${N(C)}" stroke-linecap="round" transform="rotate(-150 ${N(x)} ${N(y)})"`,
+    );
+    const a = ((-150 + 0.62 * 360) * Math.PI) / 180;
+    return (
+      s +
+      shape('cookie9', x + r * 0.8 * Math.cos(a), y + r * 0.8 * Math.sin(a), r * 0.24, R.acc, 12) +
+      circ(x + r * 0.8 * Math.cos(2.62), y + r * 0.8 * Math.sin(2.62) * -1, 0, R.acc) +
+      shape('cookie12', x, y, r * 1.16, '#0b0a0f') +
+      logo('mark', x - r * 0.42, y - r * 0.42 * 0.575, r * 0.84, R, S.logo)
+    );
+  },
+  system(S, x, y, r) {
+    const { R } = S,
+      X = x + r * 0.42,
+      Y = y + r * 0.5;
+    let s = '';
+    [1.62, 1.3, 1, 0.72].forEach((q, i) => (s += ring(X, Y, r * q, R.light ? R.bg3 : R.p[20], r * 0.02)));
+    s += shape('cookie12', X, Y, r * 0.9, R.c2, 4) + shape('cookie12', X, Y, r * 0.62, R.c1, 18);
+    [
+      [1.62, 212, 'cookie6', 0.26, R.c3],
+      [1.62, 258, 'circle', 0.13, R.acc],
+      [1.3, 190, 'circle', 0.34, R.light ? R.c5 : R.p[90]],
+      [1.3, 238, 'clover4', 0.15, R.c1],
+      [1, 222, 'sunny', 0.27, R.acc],
+      [1, 170, 'circle', 0.1, R.c3],
+      [0.72, 256, 'soft', 0.15, R.light ? R.c4 : R.p[95]],
+      [0.72, 196, 'circle', 0.12, R.c4],
+    ].forEach(([q, a, n, z, c]) => {
+      const A = X + r * q * Math.cos((a * Math.PI) / 180),
+        B = Y + r * q * Math.sin((a * Math.PI) / 180);
+      if (!S.keep || !S.keep(A, B, (r * z) / 2)) s += shape(n, A, B, r * z, c, a);
+    });
+    return s;
+  },
+  warp(S, x, y, r) {
+    const { R } = S,
+      q = seedr(77);
+    let s = '';
+    for (let i = 0; i < 120; i++) {
+      const a = i * 2.39996 + q() * 0.12,
+        e = r * (0.52 + 1.25 * q() ** 0.8),
+        l = r * (0.06 + 0.26 * q()) * (e / r),
+        w = r * (0.01 + 0.024 * q()) * (0.5 + e / r),
+        c = [R.c1, R.c2, R.c3, R.c4, R.acc, R.light ? R.c5 : R.p[90]][i % 6];
+      const X = x + e * Math.cos(a),
+        Y = y + e * Math.sin(a);
+      if (!S.keep || !S.keep(X + (l * Math.cos(a)) / 2, Y + (l * Math.sin(a)) / 2, l / 2))
+        s += `<line x1="${N(X)}" y1="${N(Y)}" x2="${N(X + l * Math.cos(a))}" y2="${N(Y + l * Math.sin(a))}" stroke="${c}" stroke-width="${N(w)}" stroke-linecap="round"/>`;
+    }
+    return (
+      s +
+      shape('burst', x, y, r * 1.0, R.c5, 4) +
+      shape('cookie12', x, y, r * 0.74, '#0b0a0f') +
+      logo('mark', x - r * 0.28, y - r * 0.161, r * 0.56, R, S.logo)
+    );
+  },
+  horizon(S, x, y, r) {
+    const { R, w, h } = S,
+      b = S.plain ? h * 0.62 : S.wide ? h * 0.88 : y + r * 0.79;
+    let s =
+      shape('sunny', x, b - r * 0.42, r * 1.5, R.acc, 5) +
+      shape('cookie12', x, b - r * 0.42, r * 1.0, R.acc2, 8);
+    const hill = (y0, a, p, c) => {
+      let d = `M0 ${h}`;
+      for (let i = 0; i <= 24; i++) {
+        const X = (w * i) / 24;
+        d += `L${N(X)} ${N(y0 + a * Math.sin(p + (i / 24) * 4.6) + a * 0.35 * Math.sin(p * 2 + (i / 24) * 9))}`;
+      }
+      return `<path d="${d}L${w} ${h}Z" fill="${c}"/>`;
+    };
+    return (
+      s +
+      circ(x - r * 0.95, b - r * 1.0, r * 0.05, R.c1) +
+      shape('clover4', x + r * 0.86, b - r * 1.02, r * 0.12, R.c3) +
+      hill(b, r * 0.1, 1.2, R.c2) +
+      hill(b + (h - b) * 0.28, r * 0.09, 3.3, R.c4) +
+      hill(b + (h - b) * 0.58, r * 0.08, 5.6, R.light ? R.on1 : R.p[20])
+    );
+  },
+  stars(S, x, y, r) {
+    const { R } = S,
+      L = LOGO.mark,
+      k = (r * 1.75) / L.w,
+      P = L.corners.map(([a, b]) => [x + (a - L.w / 2) * k, y + (b - L.h / 2) * k]);
+    const q = seedr(5);
+    let s = '';
+    for (let i = 0; i < 46; i++)
+      s += circ(
+        x + r * 2.1 * (q() - 0.5) * 1.1,
+        y + r * 2.1 * (q() - 0.5),
+        r * (0.006 + 0.012 * q()),
+        R.light ? R.c1 : R.p[40],
+      );
+    s += `<path d="M${P.map((p) => p.map(N).join(' ')).join('L')}Z" fill="${R.bg2}" stroke="${R.light ? R.c2 : R.c4}" stroke-width="${N(r * 0.016)}" stroke-linejoin="round"/>`;
+    L.parts.forEach((p, j) => {
+      const Q = p.map(([a, b]) => [x + (a - L.w / 2) * k, y + (b - L.h / 2) * k]);
+      s += `<path d="M${Q.map((p) => p.map(N).join(' ')).join('L')}Z" fill="${j ? (S.logo === 'original' ? '#a79eff' : R.c3) : '#e9eaef'}"/>`;
+    });
+    P.forEach(
+      (p, i) =>
+        (s += shape(
+          ['sunny', 'circle', 'burst', 'cookie7'][i % 4],
+          p[0],
+          p[1],
+          r * (i % 3 ? 0.055 : 0.115),
+          i % 4 === 0 ? R.acc : R.light ? R.c4 : R.c1,
+          i * 20,
+        )),
+    );
+    return s;
+  },
+  eclipse(S, x, y, r) {
+    const { R } = S;
+    return (
+      shape('sunny', x, y, r * 1.98, R.c5, 8) +
+      shape('sunny', x, y, r * 1.66, R.c3, -4) +
+      circ(x, y, r * 0.66, R.acc2) +
+      circ(x + r * 0.1, y + r * 0.05, r * 0.6, R.light ? R.on1 : R.p[6]) +
+      shape('circle', x - r * 0.94, y + r * 0.62, r * 0.16, R.acc) +
+      shape('cookie6', x + r * 0.95, y - r * 0.72, r * 0.13, R.c1)
+    );
+  },
 };
-const framed=(art,opt={})=>S=>{const {w,h}=S;let s='';if(S.plain){const r=Math.min(w,h)*.56;return art(S,w*(w>h?.62:.5),h*(w>h?.5:.6),r)}
- if(w/h>1.25){const u=h/100,W=w*.42,x=w*.054,m=info(S,x,0,W,u,opt),k=Math.min(1,h*(opt.maxh||.86)/m.h),y0=opt.maxh?h*.075:(h-m.h*k)/2;S.keep=(X,Y,z)=>X-z<x+W*k+2*u&&Y+z>y0-3*u&&Y-z<y0+m.h*k+3*u;s=art(S,w*(opt.cx||(w/h>2.4?.76:.72)),h*.5,h*(opt.r||.47));return s+`<g transform="translate(${N(x*(1-k))} ${N(y0)}) scale(${k})">${info(S,x,0,W,u,opt).svg}</g>`}
- const u=w/76,x=7*u,m=info(S,x,0,w-14*u,u,opt),q=h/w,sq=q<1.12,room=sq?.53:q<1.5?.47:.45,k=Math.min(1,h*room/m.h),top=(sq?7:6)*u,bot=top+m.h*k;S.keep=(X,Y,z)=>Y-z<bot+2*u&&X-z<x+(Y-z<top+46*u*k?58:46)*u*k+1.5*u;const r=sq?w*.275:Math.min(w*.46,(h-bot)*.47);
- const cy=sq?h*.715:(bot+h)/2;return art(S,sq?w*.70:w*.5,cy,r)+`<g transform="translate(${N(x*(1-k))} ${top}) scale(${k})">${m.svg}</g>`};
-const LAYOUT={
-'Orbit':framed(ART.orbit,{cx:.765,r:.40}),'Shape galaxy':framed(ART.galaxy),'Halo':framed(ART.halo,{angular:true}),'Solar system':framed(ART.system),'Warp':framed(ART.warp,{angular:true}),'Horizon':framed(ART.horizon,{maxh:.66}),'Constellation':framed(ART.stars),'Eclipse':framed(ART.eclipse),
-'Tiles'(S){const {w,h,R,d}=S,wide=w/h>1.25,g=Math.min(w,h)*.026,rad=Math.min(w,h)*.048;const tile=(x,y,W,H,c,b)=>`<g transform="translate(${N(x)} ${N(y)})">${clip(`<rect width="${N(W)}" height="${N(H)}" rx="${N(rad)}"/>`,box(0,0,W,H,0,c)+b(W,H,Math.min(W,H)))}</g>`;
- const num=(W,H,m)=>shape('cookie12',W*.72,H*.5,H*1.7,R.p[87],8)+(()=>{const o={wg:900,wd:112,ls:-.045},z=Math.min(H*1.22,fit(d.version||'S',H*1.22,W*.88,o));return T(W*.05,H/2+z*.355,z,d.version,R.p[20],o)})(),lg=(W,H)=>{const q=Math.min(W*.84,H*.66*LOGO.line.w/LOGO.line.h);return logo('line',(W-q)/2,(H-lh('line',q))/2,q,R,S.logo)},
- and=(W,H,m)=>{const a=String(d.tag||'').match(/^(\D*)(\d+)\s*(.*)$/)||['','','','' ];const q=Math.min(W*.92,H*.80);return shape('sunny',W/2,H*.44,q,R.t[30],6)+T(W/2,H*.44+q*.13,q*.38,a[2]||'17',R.t[90],{wg:850,wd:112,a:'middle'})+T(W/2,H*.945,H*.085,(a[1].trim()+' '+a[3]).trim(),R.t[20],{wg:720,a:'middle'})},
- kind=(W,H,m)=>circ(W*.82,H*.86,m*.42,R.p[50])+para(m*.12,m*.13,d.title,Math.max(m*.17,W*.105),W-m*.24,'#fff',{wg:760,wd:104},1.08,4).svg,dev=(W,H,m)=>{const [a,...b]=String(d.device||'').split(' / ');const z=fit(a,H*.36,W*.60,{wg:850,wd:110});return circ(W*.9,H*.62,H*.86,R.p[80])+shape('cookie9',W*.86,H*.5,H*.56,R.acc)+T(W*.06,H*(b.length?.49:.62),z,a,R.p[20],{wg:850,wd:110,ls:-.02})+T(W*.062,H*.76,fit(b.join(' / ')||' ',H*.165,W*.62,{wg:550}),b.join(' / '),R.p[30],{wg:550})},
- mini=(i,c,c2,ink,sh)=>(W,H,m)=>{const q=(d.items||[])[i]||['layers','',''];return shape(sh,W*.72,H*.70,m*.86,c2,10)+glyph(q[0],W*.74,H*.70,m*.36,ink,c)+para(m*.12,m*.12,q[1],Math.max(m*.17,W*.088),W-m*.24,ink,{wg:800,wd:104},1.04,2).svg};
- if(wide){const W=w-2*g,H=h-2*g,c1=(W-g)*.6,c2=W-g-c1,x2=g+c1+g,h1=(H-g)*.66,h2=H-g-h1,s2=(c2-g)/2,a=(H-2*g)*.40,b=(H-2*g)*.255,c=H-2*g-a-b;return tile(g,g,c1,h1,R.p[80],num)+tile(g,g+h1+g,c1,h2,'#0b0a0f',lg)+tile(x2,g,s2,a,R.acc,and)+tile(x2+s2+g,g,s2,a,R.p[40],kind)+tile(x2,g+a+g,c2,b,R.p[90],dev)+tile(x2,g+a+b+2*g,s2,c,R.acc2,mini(1,R.t[90],R.acc,R.t[20],'flower'))+tile(x2+s2+g,g+a+b+2*g,s2,c,R.p[30],mini(4,R.p[80],R.p[50],R.p[90],'soft'))}
- const W=w-2*g,H=h-2*g,s2=(W-g)/2,q=[.33,.13,.25,.13,.16].map(v=>v*(H-4*g));let y=g,o='';o+=tile(g,y,W,q[0],R.p[80],num);y+=q[0]+g;o+=tile(g,y,W,q[1],'#0b0a0f',lg);y+=q[1]+g;o+=tile(g,y,s2,q[2],R.acc,and)+tile(g+s2+g,y,s2,q[2],R.p[40],kind);y+=q[2]+g;o+=tile(g,y,W,q[3],R.p[90],dev);y+=q[3]+g;return o+tile(g,y,s2,q[4],R.acc2,mini(1,R.t[90],R.acc,R.t[20],'flower'))+tile(g+s2+g,y,s2,q[4],R.p[30],mini(4,R.p[80],R.p[50],R.p[90],'soft'))},
-'Big number'(S){const {w,h,R,d}=S,wide=w/h>1.25,u=wide?h/100:w/76,bg=R.light?R.p[80]:R.p[50],b2=R.light?R.p[87]:R.p[60],ink=R.light?R.p[20]:'#fff';let s=box(0,0,w,h,0,bg)+shape('cookie12',w*(wide?.19:.3),h*(wide?.30:.26),Math.max(w,h)*(wide?.62:.72),b2)+circ(w*.86,-h*.0,u*15,R.p[80])+shape('sunny',w*(wide?.77:.88),u*(wide?17:23),u*(wide?17:12),R.acc,8);const x=(wide?6:7)*u,sq=h/w<1.12,cw=wide?Math.min(w*.37,h*.68):w*(sq?.40:.52),ch=wide?h*.42:w*(sq?.27:.34),py=sq?5.6:6.8;s+=logo('line',x,(wide?9:sq?6.5:9)*u,(sq?46:52)*u,R,S.logo);
- const q=digits(d.version||'1.0',0,0,100,'','').w/100,y=(wide?26:sq?19.5:27)*u,H=Math.min((wide?47:46)*u,(w-2*x)/q,wide?1e9:h-y-(sq?31:36)*u);s+=digits(d.version||'1.0',x,y,H,R.light?R.p[20]:'#fff',R.light?R.p[40]:R.p[20]).svg;const y2=y+H+(sq?5:7)*u,m=wide?w*.54:w-x-cw-3*u,t=para(x,y2,d.title,(sq?4.6:5.4)*u,wide?m:Math.max(m,w-2*x),ink,{wg:760,wd:106},1.08,2);s+=t.svg+pills(x,y2+t.h+2.4*u,py*u,[[d.tag,R.p[20],R.p[90]],[d.device,R.p[90],R.p[20]]],m).svg;
- const cx=w-cw,cy=h-ch;return s+`<path d="M${N(w)} ${N(cy)}H${N(cx+8*u)}A${N(8*u)} ${N(8*u)} 0 0 0 ${N(cx)} ${N(cy+8*u)}V${h}H${w}Z" fill="#0b0a0f"/>`+logo('mark',cx+cw*.17,cy+(ch-lh('mark',cw*.68))/2,cw*.68,R,S.logo)},
-'Dots'(S){const {w,h,R,d}=S,wide=w/h>1.25,u=wide?h/100:w/76,txt=d.version||'S',c=document.createElement('canvas'),g=c.getContext('2d',{willReadFrequently:true}),step=(wide?2.55:2.2)*u,cols=Math.ceil(w/step),rows=Math.ceil(h/step),q=digits(txt,0,0,100,'','').w/100;c.width=cols*4;c.height=rows*4;const sq=h/w<1.12,y0=wide?h*.21:(sq?20:h/w<1.5?24:40)*u,H=Math.min((wide?52:44)*u,(w*.86)/q,wide?1e9:h-y0-34*u),x0=wide?w*.055:7*u;let X=x0+14*H/100;g.fillStyle='#fff';for(const ch of txt){const D=DIGIT[ch];if(!D)continue;g.beginPath();for(const p of D[1])p.forEach(([a,b],i)=>{const A=(X+(a-.268*(b-50))*H/100)/step*4,B=(y0+b*H/100)/step*4;i?g.lineTo(A,B):g.moveTo(A,B)});g.fill('evenodd');X+=(D[0]+13)*H/100}
- const P=g.getImageData(0,0,c.width,c.height).data;let s='',half=X-(DIGIT[txt.slice(-1)]?.[0]??0)*H/100-H*.42;for(let r=0;r<rows;r++)for(let k=0;k<cols;k++){let v=0;for(let i=0;i<16;i++)v+=P[4*((r*4+(i>>2))*c.width+k*4+(i&3))+3];v/=16*255;const px=(k+.5)*step,py=(r+.5)*step,e=Math.hypot(px-w*.92,py-h*1.02)/Math.hypot(w,h);s+=v>.45?circ(px,py,step*.44,px<x0+H*.62?(R.light?R.p[20]:'#fff'):(k*7+r*3)%23===0?R.acc:R.light?R.c4:R.c2):circ(px,py,step*Math.max(.06,.30-e*.55),R.light?R.p[87]:R.p[20])}
- const x=(wide?5.4:7)*u,lw=(wide?48:50)*u,yb=wide?h*.80:y0+H+7*u;const back=(a,b,W,H2)=>box(a-2*u,b-2*u,W+4*u,H2+4*u,3*u,R.bg);s+=back(x,wide?6*u:7*u,lw,lh('line',lw))+logo('line',x,wide?6*u:7*u,lw,R,S.logo);const tw=wide?w*.60:w-2*x,t=para(x,yb,d.title,5.4*u,tw,R.ink,{wg:740,wd:106},1.08,2),p=pills(x,yb+t.h+2*u,6.6*u,[[d.tag,R.light?R.c5:R.c1,R.light?'#fff':R.on1],[d.device,R.bg3,R.light?R.on1:R.on5]],tw);return s+back(x,yb,Math.min(tw,60*u),t.h+2*u+p.h)+t.svg+p.svg},
-'Buttons'(S){const {w,h,R,d}=S,wide=w/h>1.25,m=Math.min(w,h)*.045,g=Math.min(w,h)*.022,rows=wide?3:5,H=(h-2*m-(rows-1)*g)/rows,W=w-2*m;let y=m,s='';const o={wg:850,wd:112,ls:-.03},cap=(x,W,c,t,ink,f=.62)=>{const z=Math.min(H*f*1.35,fit(t,H*f*1.35,W-H*.5,o));return box(x,y,W,H,H/2,c)+T(x+W/2,y+H/2+z*.355,z,t,ink,{...o,a:'middle'})},blob=(n,x,c,b)=>shape(n,x+H/2,y+H/2,H*1.02,c)+(b||'');
- const lg=(x,W)=>{const q=Math.min(W*.82,H*.56*LOGO.line.w/LOGO.line.h);return box(x,y,W,H,H/2,'#0b0a0f')+logo('line',x+(W-q)/2,y+(H-lh('line',q))/2,q,R,S.logo)},tag=String(d.tag||''),dev=String(d.device||'').split(' / ')[0];
- if(wide){s+=lg(m,W-2*(H+g))+blob('cookie9',m+W-2*H-g,R.acc)+blob('circle',m+W-H,R.c3);y+=H+g;const a=W*.34;s+=blob('sunny',m,R.c1,'')+cap(m+H+g,a,R.light?R.p[20]:'#fff',d.version||'1.0',R.light?'#fff':R.p[20],.72)+cap(m+H+a+2*g,W-H-a-2*g,R.p[40],d.title,'#fff',.34);y+=H+g;const b=(W-H-2*g)/2;s+=cap(m,b,R.p[80],tag,R.p[20],.34)+blob('clover4',m+b+g,R.acc2)+cap(m+b+H+2*g,b,R.light?R.p[87]:R.p[30],dev,R.light?R.p[20]:R.p[90],.34);return s}
- s+=lg(m,W);y+=H+g;s+=cap(m,W-H-g,R.light?R.p[20]:'#fff',d.version||'1.0',R.light?'#fff':R.p[20],.78)+blob('sunny',m+W-H,R.acc);y+=H+g;s+=cap(m,W,R.p[40],d.title,'#fff',.34);y+=H+g;s+=blob('cookie9',m,R.c3)+cap(m+H+g,W-H-g,R.p[80],tag,R.p[20],.32);y+=H+g;return s+cap(m,W-H-g,R.light?R.p[87]:R.p[30],dev,R.light?R.p[20]:R.p[90],.32)+blob('clover4',m+W-H,R.acc2)},
-'List'(S){const {w,h,R,d}=S,wide=w/h>1.25,u=wide?h/100:w/76,m=(wide?6:6)*u,it=(d.items||[]).filter(i=>i[1]),cols=wide?2:1,rows=Math.ceil(it.length/cols),lw=(wide?40:44)*u;let s=shape('cookie12',w*.97,h*.03,Math.max(w,h)*.42,R.bg2)+shape('sunny',w*(wide?.60:.88),(wide?14:12)*u,11*u,R.acc,8);const head=para(m,m,d.listTitle||d.title,(wide?9.6:h/w<1.5?8:10)*u,wide?w*.52:w-2*m-15*u,R.ink,{wg:850,wd:108,ls:-.02},1.02,wide||h/w>1.5?2:1);s+=head.svg;if(wide)s+=logo('line',w-m-lw,m+1*u,lw,R,S.logo);
- const top=m+Math.max(head.h,8*u)+5*u,bot=wide?h-m:h-m-lh('line',lw)-5*u,g=.9*u,H=(bot-top-(rows-1)*g)/rows,W=(w-2*m-(cols-1)*g*2.4)/cols,sh=['cookie9','circle','clover4','sunny','soft','cookie7'],tone=[[R.c1,R.on1,R.c4],[R.acc,R.accInk,R.accDeep],[R.p[60],'#fff',R.p[90]]];
- it.forEach((q,i)=>{const c=i%cols,r=Math.floor(i/cols),x=m+c*(W+g*2.4),y=top+r*(H+g),a=r===0?4.4*u:1*u,b=r===rows-1||i>=it.length-cols?4.4*u:1*u,k=tone[i%3],z=Math.min(H*.70,15*u),tx=x+3*u+z+3*u,tw=W-(tx-x)-3*u;s+=`<path d="M${N(x+a)} ${N(y)}H${N(x+W-a)}Q${N(x+W)} ${N(y)} ${N(x+W)} ${N(y+a)}V${N(y+H-b)}Q${N(x+W)} ${N(y+H)} ${N(x+W-b)} ${N(y+H)}H${N(x+b)}Q${N(x)} ${N(y+H)} ${N(x)} ${N(y+H-b)}V${N(y+a)}Q${N(x)} ${N(y)} ${N(x+a)} ${N(y)}Z" fill="${R.light?'#fff':R.bg2}"/>`+shape(sh[i%6],x+3*u+z/2,y+H/2,z,k[0])+glyph(q[0],x+3*u+z/2,y+H/2,z*.48,k[1],k[2]);const A=lines(q[1],Math.min(4.0*u,H*.32),tw,{wg:740,wd:104},1),B=lines(q[2]||'',Math.min(2.9*u,H*.225),tw,{wg:480},H>13*u?2:1),th=A.z*.8+(q[2]?Math.min(1.5*u,H*.10)+B.z*(.8+(B.out.length-1)*1.25):0);let Y=y+(H-th)/2;s+=T(tx,Y+A.z*.76,A.z,A.out[0],R.ink,{wg:740,wd:104});Y+=A.z*.8+Math.min(1.5*u,H*.10);B.out.forEach((l,j)=>s+=T(tx,Y+B.z*(.76+j*1.25),B.z,l,R.light?R.sub:R.p[80],{wg:480}))});
- return s+(wide?'':logo('line',m,h-m-lh('line',lw),lw,R,S.logo))}
+const rad = Math.PI / 180,
+  pline = (P, c) => `<path d="M${P.map((p) => p.map(N).join(' ')).join('L')}Z" fill="${c}"/>`;
+const phone = (S, cx, cy, H, maxW = 1e9) => {
+  const { R } = S,
+    p = S.d.photo;
+  if (p?.src && (!p.codename || p.codename === S.d.codename) && p.w > 0 && p.h > 0) {
+    const k = Math.min(H / p.h, maxW / p.w),
+      w = p.w * k,
+      h = p.h * k;
+    return `<image href="${esc(p.src)}" x="${N(cx - w / 2)}" y="${N(cy - h / 2)}" width="${N(w)}" height="${N(h)}"/>`;
+  }
+  return markInstead(S, cx, cy, Math.min(maxW, H * 0.86), H * 0.64);
 };
-const PLAIN={'Orbit':ART.orbit,'Solar system':ART.system,'Horizon':ART.horizon,'Eclipse':ART.eclipse,'Shape galaxy':ART.galaxy,'Halo':ART.halo,'Warp':ART.warp,'Constellation':ART.stars};
-function render({layout='Orbit',theme='Violet',mode='dark',logo:lk='theme',w=1920,h=1080,data={},plain=false,font=true}){uid=0;if(!data.version&&(typeof NUMBERED==='undefined'?['Tiles','Big number','Dots','Buttons']:NUMBERED).includes(layout))data={...data,version:(String(data.tag||'').match(/\d+(\.\d+)*/)||['17'])[0]};const R=roles(theme,mode),S={w,h,R,d:data,logo:lk,plain,theme,mode},b=plain?framed(PLAIN[layout])(S):LAYOUT[layout](S);
- return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${font?`<style>@font-face{font-family:G;src:url(${FONT}) format('woff2')}</style>`:''}${box(0,0,w,h,0,R.bg)}${clip(`<rect width="${w}" height="${h}"/>`,b)}</svg>`}
-// More styles: space pictures, designs with the phone, designs around the highlights.
-const rad=Math.PI/180, pline=(P,c)=>`<path d="M${P.map(p=>p.map(N).join(' ')).join('L')}Z" fill="${c}"/>`;
-const phone=(S,cx,cy,H,maxW=1e9)=>{const {R}=S,p=S.d.photo;if(p){const k=Math.min(H/p.h,maxW/p.w),w=p.w*k,h=p.h*k;return `<image href="${p.src}" x="${N(cx-w/2)}" y="${N(cy-h/2)}" width="${N(w)}" height="${N(h)}"/>`}
- H=Math.min(H,maxW*2);const w=H*.47,x=cx-w/2,y=cy-H/2;return box(x,y,w,H,w*.17,R.light?R.on1:R.p[95])+clip(`<rect x="${N(x+w*.04)}" y="${N(y+w*.04)}" width="${N(w*.92)}" height="${N(H-w*.08)}" rx="${N(w*.14)}"/>`,box(x,y,w,H,0,R.p[30])+shape('cookie12',cx,cy+H*.12,w*1.15,R.p[50])+shape('cookie12',cx,cy+H*.12,w*.72,R.p[80],10))+circ(cx,y+w*.13,w*.032,R.p[95])+logo('mark',cx-w*.27,cy+H*.12-w*.155,w*.54,R,S.logo)};
-Object.assign(ART,{
-phone(S,x,y,r){const {R}=S;return shape('cookie12',x,y,r*2.05,R.c5,6)+shape('cookie12',x,y,r*1.62,R.c3,-6)+phone(S,x,y,r*1.86,r*1.7)},
-phoneorbit(S,x,y,r){const {R}=S,b=c=>`transform="rotate(-18 ${N(x)} ${N(y+r*.12)})" fill="none" stroke="${c}" stroke-width="${N(r*.055)}" stroke-linecap="round"`,A=`M${N(x-r*1.12)} ${N(y+r*.12)}A${N(r*1.12)} ${N(r*.3)} 0 0 `,e=` ${N(x+r*1.12)} ${N(y+r*.12)}`;return circ(x,y,r*.84,R.c4)+clip(`<circle cx="${N(x)}" cy="${N(y)}" r="${N(r*.84)}"/>`,circ(x-r*.4,y-r*.35,r*.95,R.c3))+`<path d="${A}1${e}" ${b(R.c1)}/>`+phone(S,x,y,r*1.74,r*1.5)+`<path d="${A}0${e}" ${b(R.light?R.c5:R.p[95])}/>`+shape('cookie7',x-r*1.06,y+r*.47,r*.17,R.acc2)},
-moons(S,x,y,r){const {R}=S;let s=ring(x,y+r*.55,r*1.12,R.light?R.bg3:R.p[20],r*.02);[-68,-34,0,34,68].forEach((a,i)=>{const X=x+r*1.12*Math.sin(a*rad),Y=y+r*.55-r*1.12*Math.cos(a*rad),q=i===2?r*.36:r*.19;s+=circ(X,Y,q,i===2?R.acc2:R.c1)+(i===2?circ(X-q*.3,Y-q*.25,q*.16,R.acc)+circ(X+q*.28,Y+q*.2,q*.24,R.acc)+circ(X-q*.1,Y+q*.55,q*.1,R.acc):clip(`<circle cx="${N(X)}" cy="${N(Y)}" r="${N(q*1.02)}"/>`,circ(X+(i<2?-1:1)*q*[.55,1.05,0,1.05,.55][i],Y,q*1.02,R.light?R.on1:R.p[20])))});return s+shape('cookie12',x,y+r*.52,r*.86,'#0b0a0f')+logo('mark',x-r*.32,y+r*.52-r*.184,r*.64,R,S.logo)},
-comet(S,x,y,r){const {R}=S,q=seedr(12);let s='';for(let i=0;i<15;i++){const d=(i-7)*r*.082,l=r*(1.9-Math.abs(i-7)*.17)*(.72+.4*q()),c=[R.c1,R.c2,R.c3,R.c4,R.acc][i%5],X=x-r*.42+d*.7,Y=y+r*.42+d*.7;s+=`<line x1="${N(X)}" y1="${N(Y)}" x2="${N(X+l*.72)}" y2="${N(Y-l*.72)}" stroke="${c}" stroke-width="${N(r*.062)}" stroke-linecap="round"/>`}return s+shape('cookie12',x-r*.5,y+r*.5,r*.96,R.light?R.on1:R.p[95],5)+shape('cookie9',x-r*.5,y+r*.5,r*.66,R.acc,15)+shape('burst',x-r*.95,y-r*.55,r*.13,R.c1)+shape('clover4',x+r*.75,y+r*.62,r*.15,R.c3)+circ(x+r*.35,y+r*.9,r*.04,R.acc)},
-hole(S,x,y,r){const {R}=S,c=R.light?[R.p[90],R.p[80],R.p[70],R.p[60],R.p[50],R.p[30]]:[R.p[17],R.p[30],R.p[40],R.p[60],R.p[80],R.p[95]];let s='';c.forEach((k,i)=>s+=shape('cookie9',x,y,r*(2.1-i*.24),k,i*9));return s+shape('cookie9',x,y,r*.78,'#0b0a0f',54)+logo('mark',x-r*.27,y-r*.155,r*.54,R,S.logo)+shape('sunny',x+r*.98,y-r*.78,r*.24,R.acc)},
-grid(S,x,y,r){const {R}=S,n=Object.keys(SHAPE),g=r*1.96/5,c=[R.c1,R.c3,R.c2,R.c4,R.acc,R.c5];let s='';for(let i=0;i<25;i++){const X=x+(i%5-2)*g,Y=y+(Math.floor(i/5)-2)*g;s+=i===12?'':shape(n[(i*5+3)%n.length],X,Y,g*.84,c[(i*7+Math.floor(i/5))%6],i*13)}return s+shape('soft',x,y,g*1.42,'#0b0a0f')+logo('mark',x-g*.5,y-g*.288,g,R,S.logo)},
-retro(S,x,y,r){const {R}=S;let b='';for(let i=0;i<8;i++)b+=box(x-r,y-r+i*r*.25,r*2,r*.25*(1-i*.085),0,[R.acc2,R.acc,R.acc,R.c1,R.c1,R.c2,R.c3,R.c4][i]);return circ(x,y,r*1.0,R.bg2)+clip(`<circle cx="${N(x)}" cy="${N(y)}" r="${N(r*.9)}"/>`,b)+shape('burst',x-r*.95,y-r*.8,r*.16,R.c1)+circ(x+r*.98,y-r*.62,r*.05,R.acc)},
-pulse(S,x,y,r){const {R}=S,c=R.light?[R.p[90],R.p[87],R.p[80],R.p[70],R.p[60]]:[R.p[12],R.p[20],R.p[30],R.p[40],R.p[60]];let s='';c.forEach((k,i)=>s+=circ(x,y,r*(1.35-i*.22),k));return s+shape('cookie12',x,y,r*.80,'#0b0a0f')+logo('mark',x-r*.29,y-r*.167,r*.58,R,S.logo)+[20,95,170,235,310].map((a,i)=>shape(['circle','cookie7','sunny','circle','clover4'][i],x+r*(i%2?.91:1.13)*Math.cos(a*rad),y+r*(i%2?.91:1.13)*Math.sin(a*rad),r*(i%2?.15:.10),i%2?R.acc:R.light?R.c5:R.p[95])).join('')},
-aurora(S,x,y,r){const {R}=S,q=seedr(31);let s='';const n=13,w=r*2.1/n;for(let i=0;i<n;i++){const X=x-r*1.05+i*w,m=Math.sin(i/n*5.2+.6),h=r*(.92+.28*m),Y=y-r*.72+r*.24*Math.sin(i/n*7.1)+r*.05*q();s+=box(X+w*.12,Y,w*.76,h,w,[R.c4,R.c3,R.c2,R.c1,R.acc2,R.acc,R.acc,R.acc2,R.c1,R.c2,R.c3,R.c4,R.c5][i])+box(X+w*.12,Y+h*.62,w*.76,h*.55,w,[R.c5,R.c4,R.c3,R.c2,R.c1,R.c1,R.c2,R.c3,R.c3,R.c4,R.c4,R.c5,R.c5][i])}return s+shape('burst',x+r*.9,y-r*.98,r*.13,R.c1)+circ(x-r*.98,y-r*.92,r*.045,R.acc)},
-planets(S,x,y,r){const {R}=S,pl=(a,b,q,c1,c2,c3)=>circ(a,b,q,c1)+clip(`<circle cx="${N(a)}" cy="${N(b)}" r="${N(q)}"/>`,`<g transform="rotate(-18 ${N(a)} ${N(b)})">`+box(a-q*1.2,b-q*.42,q*2.4,q*.3,q,c2)+box(a-q*.5,b+q*.10,q*2,q*.22,q,c3)+box(a-q*1.4,b+q*.5,q*1.8,q*.26,q,c2)+'</g>');return pl(x+r*.12,y+r*.1,r*.78,R.c2,R.c1,R.c3)+pl(x-r*.72,y-r*.62,r*.34,R.acc,R.acc2,R.accDeep)+pl(x+r*.86,y-r*.74,r*.2,R.c4,R.c3,R.c5)+shape('sunny',x-r*.86,y+r*.66,r*.22,R.acc2)+shape('burst',x+r*.98,y+r*.68,r*.13,R.c1)},
-rocket(S,x,y,r){const {R}=S,P=d=>`<path d="${d}"`;let s=circ(x-r*.1,y+r*.12,r*.92,R.bg2)+shape('cookie9',x+r*.72,y-r*.62,r*.42,R.c4)+shape('burst',x-r*.92,y-r*.55,r*.13,R.c1)+circ(x+r*.95,y+r*.35,r*.05,R.acc);s+=`<g transform="translate(${N(x)} ${N(y)}) rotate(38) scale(${N(r/100)})">`+P('M-20 62Q-16 84 0 104Q16 84 20 62Z')+` fill="${R.acc}"/>`+P('M-10 62Q-8 76 0 88Q8 76 10 62Z')+` fill="${R.acc2}"/>`+P('M-30 22L-52 52V68L-26 58ZM30 22L52 52V68L26 58Z')+` fill="${R.c3}"/>`+P('M0 -88C30 -62 38 -20 30 40Q28 58 20 62H-20Q-28 58 -30 40C-38 -20 -30 -62 0 -88Z')+` fill="${R.light?R.on1:R.p[95]}"/>`+P('M0 -88C16 -74 26 -56 30.500 -36H-30.500C-26 -56 -16 -74 0 -88Z')+` fill="${R.c3}"/><circle cy="-6" r="16" fill="${R.c1}"/><circle cy="-6" r="10" fill="#0b0a0f"/></g>`;return s},
-blocks(S,x,y,r){const {R}=S,g=r*1.92/4,c=[R.c1,R.c3,R.acc,R.c4,R.light?R.on1:R.p[95],R.c2,R.acc2,R.c5];let s='';for(let i=0;i<16;i++){const X=x+(i%4-2)*g,Y=y+(Math.floor(i/4)-2)*g,a=c[(i*3+1)%8],b=c[(i*5+4)%8],k=(i*7)%5,q=(i*3)%4;s+=box(X,Y,g+.5,g+.5,0,a)+(k<2?`<path d="M0 0H${N(g)}A${N(g)} ${N(g)} 0 0 1 0 ${N(g)}Z" fill="${b}" transform="translate(${N(X+g/2)} ${N(Y+g/2)}) rotate(${q*90}) translate(${N(-g/2)} ${N(-g/2)})"/>`:k===2?circ(X+g/2,Y+g/2,g*.34,b):k===3?`<path d="M0 0H${N(g)}L0 ${N(g)}Z" fill="${b}" transform="translate(${N(X+g/2)} ${N(Y+g/2)}) rotate(${q*90}) translate(${N(-g/2)} ${N(-g/2)})"/>`:shape('cookie9',X+g/2,Y+g/2,g*.8,b))}return clip(`<rect x="${N(x-g*2)}" y="${N(y-g*2)}" width="${N(g*4)}" height="${N(g*4)}" rx="${N(r*.16)}"/>`,s)}
+Object.assign(ART, {
+  phone(S, x, y, r) {
+    const { R } = S;
+    return (
+      shape('cookie12', x, y, r * 2.05, R.c5, 6) +
+      shape('cookie12', x, y, r * 1.62, R.c3, -6) +
+      phone(S, x, y, r * 1.86, r * 1.7)
+    );
+  },
+  phoneorbit(S, x, y, r) {
+    const { R } = S,
+      b = (c) =>
+        `transform="rotate(-18 ${N(x)} ${N(y + r * 0.12)})" fill="none" stroke="${c}" stroke-width="${N(r * 0.055)}" stroke-linecap="round"`,
+      A = `M${N(x - r * 1.12)} ${N(y + r * 0.12)}A${N(r * 1.12)} ${N(r * 0.3)} 0 0 `,
+      e = ` ${N(x + r * 1.12)} ${N(y + r * 0.12)}`;
+    return (
+      circ(x, y, r * 0.84, R.c4) +
+      clip(
+        `<circle cx="${N(x)}" cy="${N(y)}" r="${N(r * 0.84)}"/>`,
+        circ(x - r * 0.4, y - r * 0.35, r * 0.95, R.c3),
+      ) +
+      `<path d="${A}1${e}" ${b(R.c1)}/>` +
+      phone(S, x, y, r * 1.74, r * 1.5) +
+      `<path d="${A}0${e}" ${b(R.light ? R.c5 : R.p[95])}/>` +
+      shape('cookie7', x - r * 1.06, y + r * 0.47, r * 0.17, R.acc2)
+    );
+  },
+  moons(S, x, y, r) {
+    const { R } = S;
+    let s = ring(x, y + r * 0.55, r * 1.12, R.light ? R.bg3 : R.p[20], r * 0.02);
+    [-68, -34, 0, 34, 68].forEach((a, i) => {
+      const X = x + r * 1.12 * Math.sin(a * rad),
+        Y = y + r * 0.55 - r * 1.12 * Math.cos(a * rad),
+        q = i === 2 ? r * 0.36 : r * 0.19;
+      s +=
+        circ(X, Y, q, i === 2 ? R.acc2 : R.c1) +
+        (i === 2
+          ? circ(X - q * 0.3, Y - q * 0.25, q * 0.16, R.acc) +
+            circ(X + q * 0.28, Y + q * 0.2, q * 0.24, R.acc) +
+            circ(X - q * 0.1, Y + q * 0.55, q * 0.1, R.acc)
+          : clip(
+              `<circle cx="${N(X)}" cy="${N(Y)}" r="${N(q * 1.02)}"/>`,
+              circ(
+                X + (i < 2 ? -1 : 1) * q * [0.55, 1.05, 0, 1.05, 0.55][i],
+                Y,
+                q * 1.02,
+                R.light ? R.on1 : R.p[20],
+              ),
+            ));
+    });
+    return (
+      s +
+      shape('cookie12', x, y + r * 0.52, r * 0.86, '#0b0a0f') +
+      logo('mark', x - r * 0.32, y + r * 0.52 - r * 0.184, r * 0.64, R, S.logo)
+    );
+  },
+  comet(S, x, y, r) {
+    const { R } = S,
+      q = seedr(12);
+    let s = '';
+    for (let i = 0; i < 15; i++) {
+      const d = (i - 7) * r * 0.082,
+        l = r * (1.9 - Math.abs(i - 7) * 0.17) * (0.72 + 0.4 * q()),
+        c = [R.c1, R.c2, R.c3, R.c4, R.acc][i % 5],
+        X = x - r * 0.42 + d * 0.7,
+        Y = y + r * 0.42 + d * 0.7;
+      s += `<line x1="${N(X)}" y1="${N(Y)}" x2="${N(X + l * 0.72)}" y2="${N(Y - l * 0.72)}" stroke="${c}" stroke-width="${N(r * 0.062)}" stroke-linecap="round"/>`;
+    }
+    return (
+      s +
+      shape('cookie12', x - r * 0.5, y + r * 0.5, r * 0.96, R.light ? R.on1 : R.p[95], 5) +
+      shape('cookie9', x - r * 0.5, y + r * 0.5, r * 0.66, R.acc, 15) +
+      shape('burst', x - r * 0.95, y - r * 0.55, r * 0.13, R.c1) +
+      shape('clover4', x + r * 0.75, y + r * 0.62, r * 0.15, R.c3) +
+      circ(x + r * 0.35, y + r * 0.9, r * 0.04, R.acc)
+    );
+  },
+  hole(S, x, y, r) {
+    const { R } = S,
+      c = R.light
+        ? [R.p[90], R.p[80], R.p[70], R.p[60], R.p[50], R.p[30]]
+        : [R.p[17], R.p[30], R.p[40], R.p[60], R.p[80], R.p[95]];
+    let s = '';
+    c.forEach((k, i) => (s += shape('cookie9', x, y, r * (2.1 - i * 0.24), k, i * 9)));
+    return (
+      s +
+      shape('cookie9', x, y, r * 0.78, '#0b0a0f', 54) +
+      logo('mark', x - r * 0.27, y - r * 0.155, r * 0.54, R, S.logo) +
+      shape('sunny', x + r * 0.98, y - r * 0.78, r * 0.24, R.acc)
+    );
+  },
+  grid(S, x, y, r) {
+    const { R } = S,
+      n = Object.keys(SHAPE),
+      g = (r * 1.96) / 5,
+      c = [R.c1, R.c3, R.c2, R.c4, R.acc, R.c5];
+    let s = '';
+    for (let i = 0; i < 25; i++) {
+      const X = x + ((i % 5) - 2) * g,
+        Y = y + (Math.floor(i / 5) - 2) * g;
+      s +=
+        i === 12
+          ? ''
+          : shape(n[(i * 5 + 3) % n.length], X, Y, g * 0.84, c[(i * 7 + Math.floor(i / 5)) % 6], i * 13);
+    }
+    return (
+      s + shape('soft', x, y, g * 1.42, '#0b0a0f') + logo('mark', x - g * 0.5, y - g * 0.288, g, R, S.logo)
+    );
+  },
+  retro(S, x, y, r) {
+    const { R } = S;
+    let b = '';
+    for (let i = 0; i < 8; i++)
+      b += box(
+        x - r,
+        y - r + i * r * 0.25,
+        r * 2,
+        r * 0.25 * (1 - i * 0.085),
+        0,
+        [R.acc2, R.acc, R.acc, R.c1, R.c1, R.c2, R.c3, R.c4][i],
+      );
+    return (
+      circ(x, y, r * 1.0, R.bg2) +
+      clip(`<circle cx="${N(x)}" cy="${N(y)}" r="${N(r * 0.9)}"/>`, b) +
+      shape('burst', x - r * 0.95, y - r * 0.8, r * 0.16, R.c1) +
+      circ(x + r * 0.98, y - r * 0.62, r * 0.05, R.acc)
+    );
+  },
+  pulse(S, x, y, r) {
+    const { R } = S,
+      c = R.light
+        ? [R.p[90], R.p[87], R.p[80], R.p[70], R.p[60]]
+        : [R.p[12], R.p[20], R.p[30], R.p[40], R.p[60]];
+    let s = '';
+    c.forEach((k, i) => (s += circ(x, y, r * (1.35 - i * 0.22), k)));
+    return (
+      s +
+      shape('cookie12', x, y, r * 0.8, '#0b0a0f') +
+      logo('mark', x - r * 0.29, y - r * 0.167, r * 0.58, R, S.logo) +
+      [20, 95, 170, 235, 310]
+        .map((a, i) =>
+          shape(
+            ['circle', 'cookie7', 'sunny', 'circle', 'clover4'][i],
+            x + r * (i % 2 ? 0.91 : 1.13) * Math.cos(a * rad),
+            y + r * (i % 2 ? 0.91 : 1.13) * Math.sin(a * rad),
+            r * (i % 2 ? 0.15 : 0.1),
+            i % 2 ? R.acc : R.light ? R.c5 : R.p[95],
+          ),
+        )
+        .join('')
+    );
+  },
+  aurora(S, x, y, r) {
+    const { R } = S,
+      q = seedr(31);
+    let s = '';
+    const n = 13,
+      w = (r * 2.1) / n;
+    for (let i = 0; i < n; i++) {
+      const X = x - r * 1.05 + i * w,
+        m = Math.sin((i / n) * 5.2 + 0.6),
+        h = r * (0.92 + 0.28 * m),
+        Y = y - r * 0.72 + r * 0.24 * Math.sin((i / n) * 7.1) + r * 0.05 * q();
+      s +=
+        box(
+          X + w * 0.12,
+          Y,
+          w * 0.76,
+          h,
+          w,
+          [R.c4, R.c3, R.c2, R.c1, R.acc2, R.acc, R.acc, R.acc2, R.c1, R.c2, R.c3, R.c4, R.c5][i],
+        ) +
+        box(
+          X + w * 0.12,
+          Y + h * 0.62,
+          w * 0.76,
+          h * 0.55,
+          w,
+          [R.c5, R.c4, R.c3, R.c2, R.c1, R.c1, R.c2, R.c3, R.c3, R.c4, R.c4, R.c5, R.c5][i],
+        );
+    }
+    return (
+      s +
+      shape('burst', x + r * 0.9, y - r * 0.98, r * 0.13, R.c1) +
+      circ(x - r * 0.98, y - r * 0.92, r * 0.045, R.acc)
+    );
+  },
+  planets(S, x, y, r) {
+    const { R } = S,
+      pl = (a, b, q, c1, c2, c3) =>
+        circ(a, b, q, c1) +
+        clip(
+          `<circle cx="${N(a)}" cy="${N(b)}" r="${N(q)}"/>`,
+          `<g transform="rotate(-18 ${N(a)} ${N(b)})">` +
+            box(a - q * 1.2, b - q * 0.42, q * 2.4, q * 0.3, q, c2) +
+            box(a - q * 0.5, b + q * 0.1, q * 2, q * 0.22, q, c3) +
+            box(a - q * 1.4, b + q * 0.5, q * 1.8, q * 0.26, q, c2) +
+            '</g>',
+        );
+    return (
+      pl(x + r * 0.12, y + r * 0.1, r * 0.78, R.c2, R.c1, R.c3) +
+      pl(x - r * 0.72, y - r * 0.62, r * 0.34, R.acc, R.acc2, R.accDeep) +
+      pl(x + r * 0.86, y - r * 0.74, r * 0.2, R.c4, R.c3, R.c5) +
+      shape('sunny', x - r * 0.86, y + r * 0.66, r * 0.22, R.acc2) +
+      shape('burst', x + r * 0.98, y + r * 0.68, r * 0.13, R.c1)
+    );
+  },
+  rocket(S, x, y, r) {
+    const { R } = S,
+      P = (d) => `<path d="${d}"`;
+    let s =
+      circ(x - r * 0.1, y + r * 0.12, r * 0.92, R.bg2) +
+      shape('cookie9', x + r * 0.72, y - r * 0.62, r * 0.42, R.c4) +
+      shape('burst', x - r * 0.92, y - r * 0.55, r * 0.13, R.c1) +
+      circ(x + r * 0.95, y + r * 0.35, r * 0.05, R.acc);
+    s +=
+      `<g transform="translate(${N(x)} ${N(y)}) rotate(38) scale(${N(r / 100)})">` +
+      P('M-20 62Q-16 84 0 104Q16 84 20 62Z') +
+      ` fill="${R.acc}"/>` +
+      P('M-10 62Q-8 76 0 88Q8 76 10 62Z') +
+      ` fill="${R.acc2}"/>` +
+      P('M-30 22L-52 52V68L-26 58ZM30 22L52 52V68L26 58Z') +
+      ` fill="${R.c3}"/>` +
+      P('M0 -88C30 -62 38 -20 30 40Q28 58 20 62H-20Q-28 58 -30 40C-38 -20 -30 -62 0 -88Z') +
+      ` fill="${R.light ? R.on1 : R.p[95]}"/>` +
+      P('M0 -88C16 -74 26 -56 30.500 -36H-30.500C-26 -56 -16 -74 0 -88Z') +
+      ` fill="${R.c3}"/><circle cy="-6" r="16" fill="${R.c1}"/><circle cy="-6" r="10" fill="#0b0a0f"/></g>`;
+    return s;
+  },
+  blocks(S, x, y, r) {
+    const { R } = S,
+      g = (r * 1.92) / 4,
+      c = [R.c1, R.c3, R.acc, R.c4, R.light ? R.on1 : R.p[95], R.c2, R.acc2, R.c5];
+    let s = '';
+    for (let i = 0; i < 16; i++) {
+      const X = x + ((i % 4) - 2) * g,
+        Y = y + (Math.floor(i / 4) - 2) * g,
+        a = c[(i * 3 + 1) % 8],
+        b = c[(i * 5 + 4) % 8],
+        k = (i * 7) % 5,
+        q = (i * 3) % 4;
+      s +=
+        box(X, Y, g + 0.5, g + 0.5, 0, a) +
+        (k < 2
+          ? `<path d="M0 0H${N(g)}A${N(g)} ${N(g)} 0 0 1 0 ${N(g)}Z" fill="${b}" transform="translate(${N(X + g / 2)} ${N(Y + g / 2)}) rotate(${q * 90}) translate(${N(-g / 2)} ${N(-g / 2)})"/>`
+          : k === 2
+            ? circ(X + g / 2, Y + g / 2, g * 0.34, b)
+            : k === 3
+              ? `<path d="M0 0H${N(g)}L0 ${N(g)}Z" fill="${b}" transform="translate(${N(X + g / 2)} ${N(Y + g / 2)}) rotate(${q * 90}) translate(${N(-g / 2)} ${N(-g / 2)})"/>`
+              : shape('cookie9', X + g / 2, Y + g / 2, g * 0.8, b));
+    }
+    return clip(
+      `<rect x="${N(x - g * 2)}" y="${N(y - g * 2)}" width="${N(g * 4)}" height="${N(g * 4)}" rx="${N(r * 0.16)}"/>`,
+      s,
+    );
+  },
 });
-const numText=(S,x,y,size,max,c,a='start')=>{const o={wg:900,wd:112,ls:-.045,a},z=fit(S.d.version||'',size,max,o);return {svg:T(a==='middle'?x+z*.02:x-z*.045,y+z*.71,z,S.d.version,c,o),h:z*.71,w:width(S.d.version||'',z,900,112,-.045)}};
-const hls=(S,n)=>(S.d.items||[]).filter(i=>i[1]).slice(0,n), SHN=['cookie9','circle','clover4','sunny','soft','cookie7','flower','cookie12'];
-const card=(S,x,y,w,h,q,i,{fillc,ink,sub,k}={})=>{const {R}=S,m=Math.min(h*.13,w*.08),z=Math.min(h*.40,w*.34),iw=w>h*1.2?w-2.6*m-z:w-2*m,t=lines(q[1],Math.min(h*.165,w*.115),iw,{wg:780,wd:104},2),b=q[2]?lines(q[2],Math.min(h*.105,w*.075),iw,{wg:500},2):{out:[],z:0},th=t.out.length*t.z*1.06+(b.out.length?b.z*(.4+b.out.length*1.25):0);let Y=y+h-m-th;return `<g>${box(x,y,w,h,Math.min(S.w,S.h)*.036,fillc)}${shape(SHN[i%8],x+w-m-z/2,y+m+z/2,z,k[0],i*11)}${glyph(q[0],x+w-m-z/2,y+m+z/2,z*.5,k[1],k[2])}${t.out.map((l,j)=>T(x+m,Y+t.z*(.8+j*1.06),t.z,l,ink,{wg:780,wd:104})).join('')}${b.out.map((l,j)=>T(x+m,Y+t.out.length*t.z*1.06+b.z*(1.15+j*1.25),b.z,l,sub,{wg:500})).join('')}</g>`};
-const tones=(R,i)=>[{fillc:R.p[80],ink:R.p[20],sub:R.p[30],k:[R.p[95],R.p[20],R.p[50]]},{fillc:R.p[30],ink:'#fff',sub:R.p[87],k:[R.p[50],'#fff',R.t[80]]},{fillc:R.t[80],ink:R.t[20],sub:R.t[30],k:[R.t[95],R.t[30],R.p[50]]},{fillc:R.p[50],ink:'#fff',sub:R.p[95],k:[R.p[70],R.p[20],'#fff']},{fillc:R.t[90],ink:R.t[20],sub:R.t[30],k:[R.t[80],R.t[20],R.p[40]]},{fillc:R.p[90],ink:R.p[20],sub:R.p[30],k:[R.p[80],R.p[20],R.p[50]]},{fillc:R.p[40],ink:'#fff',sub:R.p[90],k:[R.p[60],'#fff',R.p[90]]},{fillc:R.p[70],ink:R.p[10],sub:R.p[17],k:[R.p[87],R.p[20],R.p[40]]}][i%8];
-Object.assign(LAYOUT,{
-'Phone':framed(ART.phone,{cx:.735}),'Phone orbit':framed(ART.phoneorbit,{cx:.74,r:.44}),'Moon phases':framed(ART.moons,{cx:.765,r:.40}),'Comet':framed(ART.comet),'Black hole':framed(ART.hole),'Shape grid':framed(ART.grid),'Retro sun':framed(ART.retro),'Pulse':framed(ART.pulse,{angular:true}),'Aurora':framed(ART.aurora,{cx:.745}),'Planets':framed(ART.planets),'Rocket':framed(ART.rocket),'Blocks':framed(ART.blocks,{angular:true}),
-'Highlight cards'(S){const {w,h,R,d}=S,wide=w/h>1.25,g=Math.min(w,h)*.02,W=w-2*g,H=h-2*g,it=hls(S,wide?8:h/w<1.15?4:h/w<1.5?6:8),rr=Math.min(w,h)*.036;let s='';const lead=(x,y,LW,LH)=>{const u=Math.min(LW/50,LH/ (LH>LW*.9?62:47)),lw=Math.min(LW*.80,40*u);let o=box(x,y,LW,LH,rr,'#0b0a0f')+logo('line',x+4.5*u,y+5*u,lw,R,S.logo);const n=numText(S,x+4.5*u,y+5*u+lh('line',lw)+5*u,Math.min(LH*.42,34*u)/.71*.8,(LW-9*u)*(LH>LW*.9?1:.55),'#fff');const tl=LH>LW*.9,ty=y+5*u+lh('line',lw)+5*u;o+=n.svg+(tl?para(x+4.5*u,ty+n.h+3.4*u,d.title,3.7*u,LW-9*u,R.p[87],{wg:700,wd:104},1.08,3).svg:para(x+4.5*u+n.w+3*u,ty+n.h*.12,d.title,4.3*u,LW-n.w-12*u,R.p[87],{wg:720,wd:104},1.1,3).svg);const q=pills(x+4.5*u,y+LH-4.5*u-5.6*u*(LH>LW*.9?2.16:1),5.6*u,[[d.tag,R.p[80],R.p[20]],[String(d.device||'').split(' / ')[0],R.p[30],R.p[90]]],LW-9*u);return o+q.svg};
- if(wide){const c=it.length>6?4:it.length>4||it.length===3?3:2,rw=it.length<=c?1:2,a=W*(c===4?.30:.36),cw=(W-a-g-(c-1)*g)/c,ch=(H-(rw-1)*g)/rw;s+=lead(g,g,a,H);const last=it.length-c,cw2=last>0?(W-a-g-(last-1)*g)/last:cw;it.forEach((q,i)=>{const x=i<c?cw:cw2;s+=card(S,g+a+g+(i%c)*(x+g),g+Math.floor(i/c)*(ch+g),x,ch,q,i,tones(R,i))});return s}
- const rows=Math.ceil(it.length/2),a=H*(h/w<1.15?.40:h/w<1.5?.33:.30),cw=(W-g)/2,ch=(H-a-g*rows)/rows;s+=lead(g,g,W,a);it.forEach((q,i)=>s+=card(S,g+(i%2)*(cw+g),g+a+g+Math.floor(i/2)*(ch+g),i===it.length-1&&i%2===0?W:cw,ch,q,i,tones(R,i)));return s},
-'Highlight pills'(S){const {w,h,R,d}=S,wide=w/h>1.25,u=wide?h/100:w/76,m=(wide?7:6.5)*u,it=hls(S,h/w<1.15&&!wide?5:8),L=wide?w*.40:w-2*m;let s=shape('cookie12',wide?w*.10:w*.92,wide?h*.98:h*.04,(wide?70:56)*u,R.bg2,8);const i0=info(S,m,0,L,u*(wide?1:.78)),k=Math.min(1,h*(wide?.84:h/w<1.15?.40:h/w<1.5?.38:.40)/i0.h),top=wide?(h-i0.h*k)/2:m;s+=`<g transform="translate(${N(m*(1-k))} ${N(top)}) scale(${N(k)})">${i0.svg}</g>`;
- const x=wide?w*.50:m,W=wide?w*.50-m:w-2*m,y0=wide?m:top+i0.h*k+4*u,H=(h-y0-m),g=(wide?1.5:1.1)*u,ph=Math.min((H-(it.length-1)*g)/it.length,14*u),off=wide?(H-(ph*it.length+g*(it.length-1)))/2:0;it.forEach((q,i)=>{const y=y0+off+i*(ph+g),t=tones(R,[0,2,3,5,1,4,6][i%7]),z=ph*.84,tx=x+ph*.08+z+ph*.26,tw=W-(tx-x)-ph*.45,A=lines(q[1],ph*.33,tw,{wg:760,wd:104},1),B=q[2]?lines(q[2],ph*.215,tw,{wg:500},1):null;s+=box(x,y,W,ph,ph/2,t.fillc)+circ(x+ph*.08+z/2,y+ph/2,z/2,t.k[0])+glyph(q[0],x+ph*.08+z/2,y+ph/2,z*.48,t.k[1],t.k[2])+T(tx,y+ph*(B?.46:.5)+(B?0:A.z*.35),A.z,A.out[0],t.ink,{wg:760,wd:104})+(B?T(tx,y+ph*.755,B.z,B.out[0],t.sub,{wg:500}):'')});return s},
-'Phone and highlights'(S){const {w,h,R,d}=S,wide=w/h>1.25,u=wide?h/100:w/76,m=(wide?7:6)*u,it=hls(S,wide?8:h/w<1.15?5:8);let s='';const row=(x,y,W,H,q,i)=>{const z=H*.80,t=[[R.c1,R.on1,R.c4],[R.acc,R.accInk,R.accDeep],[R.p[60],'#fff',R.p[90]]][i%3],tx=x+z+H*.28,A=lines(q[1],Math.min(H*.41,4.6*u),W-(tx-x),{wg:750,wd:104},1),B=q[2]?lines(q[2],Math.min(H*.285,3.2*u),W-(tx-x),{wg:480},1):null;return shape(SHN[i%8],x+z/2,y+H/2,z,t[0],i*9)+glyph(q[0],x+z/2,y+H/2,z*.48,t[1],t[2])+T(tx,y+H*(B?.45:.5)+(B?0:A.z*.35),A.z,A.out[0],R.ink,{wg:750,wd:104})+(B?T(tx,y+H*.79,B.z,B.out[0],R.light?R.sub:R.p[80],{wg:480}):'')};
- if(wide){const px=w*.235;s+=shape('cookie12',px,h*.5,h*1.02,R.c4,6)+shape('cookie12',px,h*.5,h*.78,R.c3,-5)+phone(S,px,h*.5,h*.86,w*.36);const x=w*.485,W=w-m-x;s+=logo('line',x,m,40*u,R,S.logo);const n=numText(S,x,m+10.5*u,21*u,W*.4,R.ink);s+=n.svg;const nx=x+n.w+3*u,p=para(nx,m+10.3*u,d.title,4.6*u,w-m-nx,R.sub,{wg:720,wd:104},1.08,2);s+=p.svg+pills(nx,m+10.3*u+p.h+1.2*u,4.9*u,[[d.tag,R.light?R.c5:R.c1,R.light?'#fff':R.on1]],w-m-nx).svg;const y=m+10.5*u+Math.max(n.h,p.h+6*u)+4*u,H=(h-m-y)/it.length;it.forEach((q,i)=>s+=row(x,y+i*H,W,Math.min(H*.90,12*u),q,i));return s}
- const ph=h*(h/w<1.15?.40:h/w<1.5?.36:.34),px=w*.755;s+=shape('cookie12',px,ph*.56,ph*1.02,R.c4,6)+shape('cookie12',px,ph*.56,ph*.80,R.c3,-5)+phone(S,px,ph*.56,ph*.86,w*.40);const lw=36*u;s+=logo('line',m,m,lw,R,S.logo);const n=numText(S,m,m+lh('line',lw)+4*u,26*u,w*.44,R.ink);s+=n.svg;let y=m+lh('line',lw)+4*u+n.h+3*u;const p=para(m,y,d.title,3.9*u,w*.45,R.sub,{wg:720,wd:104},1.08,2);s+=p.svg+pills(m,y+p.h+1.6*u,4.7*u,[[d.tag,R.light?R.c5:R.c1,R.light?'#fff':R.on1]],w*.45).svg;y=Math.max(ph+3*u,y+p.h+9*u);const H=(h-m-y)/it.length;it.forEach((q,i)=>s+=row(m,y+i*H,w-2*m,Math.min(H*.88,12*u),q,i));return s},
-'Terminal'(S){const {w,h,R,d}=S,wide=w/h>1.25,u=wide?h/100:w/76,m=(wide?7:5)*u,it=hls(S,wide?7:8),W=w-2*m,H=h-2*m,dark='#0d0b16',o={wg:520,wd:100};let s=shape('cookie12',w*.95,h*.05,Math.max(w,h)*.40,R.light?R.c1:R.c5)+shape('sunny',w*.06,h*.96,24*u,R.acc)+box(m,m,W,H,4*u,dark)+box(m,m,W,8*u,4*u,R.p[20])+box(m,m+4*u,W,4*u,0,R.p[20])+circ(m+5*u,m+4*u,1.25*u,R.t[80])+circ(m+9*u,m+4*u,1.25*u,R.p[80])+circ(m+13*u,m+4*u,1.25*u,R.p[60])+T(m+W/2,m+5.1*u,2.9*u,(d.codename||'synkaeon')+' : update',R.p[90],{wg:600,a:'middle'});const x=m+5*u,lw=(wide?44:50)*u;let y=m+13*u;s+=logo('line',x,y,lw,R,S.logo);y+=lh('line',lw)+6*u;const z=Math.min((wide?4.1:3.5)*u,(m+H-y-6*u)/((it.length+3)*1.55)),l=z*1.55;const put=(a,c,X=x,q=o)=>{s+=T(X,y+z*.76,z,a,c,q)};put('$',R.t[80]);put('synkaeon --update '+(d.version||''),'#fff',x+z*1.1,{wg:680,wd:100});y+=l;const bw=width('[ ok ]',z,640)+z*.6;put('[ ok ]',R.p[70],x,{wg:640,wd:100});put([d.tag,String(d.device||'').split(' / ')[0]].filter(Boolean).join(', '),R.p[95],x+bw);y+=l;const room=W-10*u-bw,F=it.map(q=>[q[1],q[2]].filter(Boolean).join(', ')),big=Math.max(...F.map(f=>width(f,z,520)),1),short=big>room*1.22,E=short?it.map(q=>q[1]):F,zz=Math.min(z,z*room/Math.max(...E.map(f=>width(f,z,520)),1));for(const f of E){put('[ ok ]',R.p[70],x,{wg:640,wd:100});s+=T(x+bw,y+z*.76,zz,f,R.p[90],o);y+=l}put('>',R.t[80]);put(d.title||'ready','#fff',x+z*1.1,{wg:760,wd:104});s+=box(x+z*1.1+width(d.title||'ready',z,760,104)+z*.35,y-z*.02,z*.55,z*.95,z*.08,R.p[80]);return s},
-'Ticket'(S){if(S.w/S.h<=1.25&&S.h/S.w<1.12){const H=S.w*.66;return shape('cookie12',S.w*.1,S.h*.92,S.w*.6,S.R.bg3)+`<g transform="translate(0 ${N((S.h-H)/2)})">${LAYOUT.Ticket({...S,h:H})}</g>`}const {w,h,R,d}=S,wide=w/h>1.25,u=wide?h/100:w/76,m=(wide?9:5)*u,W=w-2*m,H=wide?h-2*m-4*u:h-2*m,y0=(h-H)/2,cut=wide?m+W*.70:y0+H*.66,rr=4.5*u,n=3.4*u;let s=shape('cookie12',w*.08,h*.95,Math.max(w,h)*.42,R.light?R.c1:R.p[20],5)+shape('sunny',w*.93,h*.10,26*u,R.acc,9);const pc=R.light?'#fff':R.p[90],ink=R.p[10],sb=R.p[40];s+=wide?`<path fill-rule="evenodd" d="M${m+rr} ${y0}H${cut-n}A${n} ${n} 0 0 0 ${cut+n} ${y0}H${m+W-rr}Q${m+W} ${y0} ${m+W} ${y0+rr}V${y0+H-rr}Q${m+W} ${y0+H} ${m+W-rr} ${y0+H}H${cut+n}A${n} ${n} 0 0 0 ${cut-n} ${y0+H}H${m+rr}Q${m} ${y0+H} ${m} ${y0+H-rr}V${y0+rr}Q${m} ${y0} ${m+rr} ${y0}Z" fill="${pc}"/>`:`<path d="M${m+rr} ${y0}H${m+W-rr}Q${m+W} ${y0} ${m+W} ${y0+rr}V${cut-n}A${n} ${n} 0 0 0 ${m+W} ${cut+n}V${y0+H-rr}Q${m+W} ${y0+H} ${m+W-rr} ${y0+H}H${m+rr}Q${m} ${y0+H} ${m} ${y0+H-rr}V${cut+n}A${n} ${n} 0 0 0 ${m} ${cut-n}V${y0+rr}Q${m} ${y0} ${m+rr} ${y0}Z" fill="${pc}"/>`;
- s+=`<line ${wide?`x1="${cut}" x2="${cut}" y1="${y0+n*1.8}" y2="${y0+H-n*1.6}"`:`y1="${cut}" y2="${cut}" x1="${m+n*1.8}" x2="${m+W-n*1.6}"`} stroke="${R.p[60]}" stroke-width="${.55*u}" stroke-dasharray="0 ${1.9*u}" stroke-linecap="round"/>`;
- const x=m+5.5*u,lw=(wide?48:46)*u,mw=(wide?cut-x:W-6*u)-5*u;s+=logo('line',x,y0+5.5*u,lw,R,S.logo);const nt=numText(S,x,y0+5.5*u+lh('line',lw)+4.5*u,(wide?38:42)*u,mw*(wide?.62:.56),ink);s+=nt.svg+shape('cookie12',wide?cut-20*u:m+W-17*u,y0+5.5*u+lh('line',lw)+4.5*u+nt.h/2,(wide?26:22)*u,R.p[70])+((q)=>glyph('updater',...q,(wide?12:10)*u,'#fff',R.p[20]))([wide?cut-20*u:m+W-17*u,y0+5.5*u+lh('line',lw)+4.5*u+nt.h/2]);let y=y0+5.5*u+lh('line',lw)+4.5*u+nt.h+4*u;const tt=para(x,y,d.title,5*u,mw,ink,{wg:760,wd:106},1.06,1);s+=tt.svg;y+=tt.h+3.2*u;
- const fld=(X,Y,a,b,W2,z=3.7)=>b?T(X,Y,2.1*u,a,sb,{wg:600})+T(X,Y+(z+.9)*u,fit(b,z*u,W2,{wg:760,wd:102}),b,ink,{wg:760,wd:102}):'';const c=mw/2;s+=fld(x,y+1.6*u,'Device',String(d.device||'').split(' / ')[0],c-2*u)+fld(x+c,y+1.6*u,'System',d.tag,c-2*u);
- const X=wide?cut+5*u:x,Y=wide?y0+8*u:cut+7*u,w2=wide?m+W-X-4*u:W/2-7*u;if(wide){s+=fld(X,Y,'Codename',d.codename,w2,5)+fld(X,Y+12*u,'Date',d.date,w2)+fld(X,Y+23*u,'Maintainer',d.maintainer,w2)}else{s+=fld(X,Y,'Codename',d.codename,w2,4.6)+fld(X,Y+11*u,'Date',d.date,w2)+fld(X+w2+4*u,Y,'Maintainer',d.maintainer,w2)}
- const mk=(wide?w2:w2*.94);return s+logo('mark',wide?X:X+w2+4*u,wide?y0+H-6*u-lh('mark',mk):Math.min(y0+H-5*u-lh('mark',mk*.8),Y+8*u),wide?mk:mk*.8,R,S.logo)},
-'Split'(S){const {w,h,R,d}=S,wide=w/h>1.25,u=wide?h/100:w/76,a=wide?[[w*.60,0],[w,0],[w,h],[w*.44,h]]:[[0,h*.60],[w,h*.44],[w,h],[0,h]];let s=box(0,0,w,h,0,R.light?R.p[95]:R.p[10])+pline(a,R.light?R.p[80]:R.p[50])+clip(pline(a,'#000'),shape('cookie12',w*.92,h*(wide?.2:.98),(wide?90:80)*u,R.light?R.p[87]:R.p[60],7)+shape('sunny',wide?w*.92:w*.86,wide?h*.86:h*.66,24*u,R.acc,8));const m=info(S,(wide?6:7)*u,0,wide?w*.40:w-14*u,u*(wide?1:.82),{angular:true}),k=Math.min(1,h*(wide?.86:.44)/m.h);s+=`<g transform="translate(${N((wide?6:7)*u*(1-k))} ${N(wide?(h-m.h*k)/2:7*u)}) scale(${N(k)})">${m.svg}</g>`;const q=wide?w*.36:w*.62;return s+logo('mark',wide?w*.575:w*.19,(wide?h*.5:h*.755)-lh('mark',q)/2,q,R,S.logo)},
-'Glitch'(S){const {w,h,R,d}=S,wide=w/h>1.25,u=wide?h/100:w/76,v=d.version||'1.0',q=digits(v,0,0,100,'','').w/100,H=Math.min((wide?54:50)*u,w*.84/q),W=H*q,x=(w-W)/2,y=wide?h*.235:h*(h/w<1.15?.22:.30);let s='';const bars=[[0,.17,0],[.17,.30,-5],[.30,.36,9],[.36,.55,0],[.55,.62,-10],[.62,.80,4],[.80,1.001,0]],one=(dx,a,b)=>bars.map(([p,e,o])=>clip(`<rect x="0" y="${N(y+p*H)}" width="${w}" height="${N((e-p)*H)}"/>`,digits(v,x+(o*u)+dx*(o?1.7:.9),y,H,a,b).svg)).join('');s+=one(-1.5*u,R.acc,R.acc)+one(1.5*u,R.c3,R.c3)+one(0,R.light?R.p[20]:'#fff',R.light?R.p[40]:R.p[80]);for(let i=0;i<7;i++){const g=seedr(i*91+7);g();s+=box(x-9*u+g()*(W+6*u),y+g()*H,(4+10*g())*u,1.1*u,0,[R.acc,R.c2,R.c3][i%3])}
- const lw=(wide?44:48)*u;s+=logo('line',(w-lw)/2,wide?7*u:h*(h/w<1.15?.07:.10),lw,R,S.logo);const tz=fit(d.title||'',5.6*u,w*.84,{wg:740,wd:106});s+=T(w/2,y+H+9.5*u,tz,d.title,R.sub,{wg:740,wd:106,a:'middle'});const p=[[d.tag,R.light?R.c5:R.c1,R.light?'#fff':R.on1],[wide?d.device:String(d.device||'').split(' / ')[0],R.bg3,R.light?R.on1:R.on5]].filter(i=>i[0]),pw=p.reduce((a,i)=>a+width(i[0],6.4*u*.42,620)+6.4*u*1.08,-6.4*u*.16);return s+pills((w-pw)/2,y+H+14*u,6.4*u,p,w).svg},
-'Type wall'(S){const {w,h,R,d}=S,wide=w/h>1.25,u=wide?h/100:w/76,o={wg:900,wd:112,ls:-.04},z=(wide?33:30)*u,l=z*.80,v=(d.version||'')+' ',vw=width(v+'\u00a0',z,900,112,-.04)*.92,n=Math.ceil(h/l)+1;let s='';for(let r=0;r<n;r++)for(let i=-1;i<Math.ceil(w/vw)+1;i++)s+=T(i*vw+(r%2?vw/2:0),r*l+z*.66,z,d.version,(r*3+i+7)%7===0&&wide&&i*vw+(r%2?vw/2:0)>w*.62?R.acc:R.light?((r+i)%2?R.p[90]:R.p[87]):((r+i)%2?R.p[17]:R.p[20]),o);const cw=wide?w*.52:w-10*u,f=wide?.82:h/w<1.15?.62:.86,m=info(S,0,0,cw-12*u,u*f),H=m.h+13*u,x=wide?6*u:5*u,y=wide?(h-H)/2:h-H-5*u;return s+box(x,y,cw,H,5*u,'#0b0a0f')+`<g transform="translate(${N(x+6*u)} ${N(y+6.5*u)})">${info({...S,R:roles(S.theme,'dark')},0,0,cw-12*u,u*f).svg}</g>`},
-'Poster'(S){const {w,h,R,d}=S,wide=w/h>1.25,u=wide?h/100:w/76,bg=R.light?R.t[90]:R.p[20];let s=box(0,0,w,h,0,bg)+shape('sunny',w/2,h*(wide?.52:h/w<1.15?.44:.46),(wide?122:h/w<1.15?88:104)*u,R.light?R.t[80]:R.p[30],5)+shape('cookie12',w/2,h*(wide?.52:h/w<1.15?.44:.46),(wide?88:h/w<1.15?64:78)*u,R.light?R.p[80]:R.p[50],3);const lw=(wide?46:50)*u;s+=logo('line',(w-lw)/2,(wide?6:8)*u,lw,R,S.logo);const o={wg:900,wd:118,ls:-.05,a:'middle'},z=fit(d.version||'',(wide?68:h/w<1.15?46:58)*u,w*.86,o);s+=T(w/2+z*.02,h*(wide?.52:h/w<1.15?.44:.46)+z*.355,z,d.version,R.light?R.p[20]:'#fff',o);const p=[[d.title,'#0b0a0f','#fff'],[d.tag,R.p[80],R.p[20]],[String(d.device||'').split(' / ')[0],R.t[80],R.t[20]]].filter(i=>i[0]),H=(wide?8:h/w<1.15?6.2:7.4)*u;if(wide){const pw=p.reduce((a,i)=>a+width(i[0],H*.42,620)+H*1.08,-H*.16);return s+pills((w-pw)/2,h-H-6*u,H,p,w).svg}p.forEach((i,k)=>{const W=width(i[0],H*.42,620)+H*.92;s+=pills((w-W)/2,h-6*u-(p.length-k)*H*1.16,H,[i],w).svg});return s},
-'All devices'(S){const {w,h,R,d}=S,wide=w/h>1.25,u=wide?h/100:w/76,m=(wide?6:6)*u,D=d.devices||[],n=Math.max(1,D.length),cols=wide?(n<3?n:n<7?Math.min(3,n):4):(n<(h/w<1.15?4:5)?1:2),rows=Math.ceil(n/cols),lw=(wide?40:40)*u,g=1.8*u;let s=shape('cookie12',w*.97,h*.02,Math.max(w,h)*.40,R.bg2);const hd=para(m,m,'Official devices',(wide?9:8)*u,wide?w*.52:w-2*m,R.ink,{wg:850,wd:108,ls:-.02},1.02,wide?1:2);s+=hd.svg+(wide?logo('line',w-m-lw,m+.6*u,lw,R,S.logo):'');const top=m+hd.h+5*u,bot=wide?h-m:h-m-lh('line',lw)-4*u,W=(w-2*m-(cols-1)*g)/cols,H=(bot-top-(rows-1)*g)/rows;D.forEach((q,i)=>{const x=m+(i%cols)*(W+g),y=top+Math.floor(i/cols)*(H+g),t=tones(R,[0,3,2,5,1,4,6,7][i%8]),side=W>H*1.25,P={...S,d:{photo:q.photo}};s+=`<g>${box(x,y,W,H,3.6*u,t.fillc)}`+clip(`<rect x="${N(x)}" y="${N(y)}" width="${N(W)}" height="${N(H)}" rx="${N(3.6*u)}"/>`,side?shape('cookie12',x+W-H*.36,y+H/2,H*1.0,t.k[0],i*9)+phone(P,x+W-H*.36,y+H/2,H*.86,H*.62):shape('cookie12',x+W/2,y+H*.34,Math.min(W*.86,H*.66),t.k[0],i*9)+phone(P,x+W/2,y+H*.34,H*.58,W*.7));const tw=side?W-H*.80-3*u:W-5*u,[a,b]=String(q.device).split(' / '),A=lines(a,Math.min(H*.15,tw*.15,5.4*u),tw,{wg:800,wd:104},2),z=Math.min(A.z*.62,3*u),ln=[b,q.codename].filter(Boolean);let Y=side?y+H/2-(A.out.length*A.z*1.05+ln.length*z*1.3+z*2.3)/2:y+H-2.5*u-(A.out.length*A.z*1.05+ln.length*z*1.3);const X=x+2.8*u;A.out.forEach((l,j)=>s+=T(X,Y+A.z*(.78+j*1.05),A.z,l,t.ink,{wg:800,wd:104}));Y+=A.out.length*A.z*1.05;ln.forEach((l,j)=>s+=T(X,Y+z*(1+j*1.3),fit(l,z,tw,{wg:540}),l,t.sub,{wg:540}));if(side&&q.version)s+=pills(X,Y+ln.length*z*1.3+z*.6,z*1.75,[[q.version,'#0b0a0f','#fff']],tw).svg;s+='</g>'});return s+(wide?'':logo('line',m,h-m-lh('line',lw),lw,R,S.logo))}
-});
-Object.assign(PLAIN,{'Moon phases':ART.moons,'Comet':ART.comet,'Black hole':ART.hole,'Shape grid':ART.grid,'Retro sun':ART.retro,'Pulse':ART.pulse,'Aurora':ART.aurora,'Planets':ART.planets,'Rocket':ART.rocket,'Blocks':ART.blocks});
-const GROUPS={Space:['Orbit','Shape galaxy','Solar system','Horizon','Constellation','Eclipse','Moon phases','Comet','Black hole','Planets','Rocket','Retro sun'],Highlights:['List','Highlight cards','Highlight pills','Phone and highlights','Terminal','Tiles'],Phone:['Phone','Phone orbit','Phone and highlights','All devices'],Boot:['Halo','Warp','Pulse','Aurora','Dots','Glitch','Terminal'],Bold:['Big number','Poster','Type wall','Split','Buttons','Blocks','Shape grid','Ticket']};
-const NUMBERED=['Tiles','Big number','Dots','Buttons','Glitch','Type wall','Poster','Ticket','Highlight cards','Phone and highlights'];
+
+const GROUPS = {
+  Space: [
+    'Orbit',
+    'Shape galaxy',
+    'Solar system',
+    'Horizon',
+    'Constellation',
+    'Eclipse',
+    'Moon phases',
+    'Comet',
+    'Black hole',
+    'Planets',
+    'Rocket',
+    'Retro sun',
+  ],
+  Highlights: ['List', 'Highlight cards', 'Highlight pills', 'Phone and highlights', 'Terminal', 'Tiles'],
+  Phone: ['Phone', 'Phone orbit', 'Phone and highlights', 'All devices'],
+  Boot: ['Halo', 'Warp', 'Pulse', 'Aurora', 'Dots', 'Glitch', 'Terminal'],
+  Bold: ['Big number', 'Poster', 'Type wall', 'Split', 'Buttons', 'Blocks', 'Shape grid', 'Ticket'],
+};
 // own colour: CIE LCh tones, pulled into sRGB
-const lch=(L,C,h)=>{for(let c=C;;c-=2){const a=c*Math.cos(h*rad),b=c*Math.sin(h*rad),y=(L+16)/116,f=t=>t>6/29?t**3:3*(6/29)**2*(t-4/29),X=.95047*f(y+a/500),Y=f(y),Z=1.08883*f(y-b/200),q=[3.2406*X-1.5372*Y-.4986*Z,-.9689*X+1.8758*Y+.0415*Z,.0557*X-.204*Y+1.057*Z];if(c<=0||q.every(v=>v>=-.002&&v<=1.002))return '#'+q.map(v=>{v=Math.min(1,Math.max(0,v));return Math.round(255*(v<=.0031308?12.92*v:1.055*v**(1/2.4)-.055)).toString(16).padStart(2,'0')}).join('')}};
-const ownTheme=hex=>{const v=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255).map(c=>c<=.04045?c/12.92:((c+.055)/1.055)**2.4),X=(.4124*v[0]+.3576*v[1]+.1805*v[2])/.95047,Y=.2126*v[0]+.7152*v[1]+.0722*v[2],Z=(.0193*v[0]+.1192*v[1]+.9505*v[2])/1.08883,f=t=>t>.008856?Math.cbrt(t):7.787*t+16/116,a=500*(f(X)-f(Y)),b=200*(f(Y)-f(Z)),h=(Math.atan2(b,a)/rad+360)%360,C=Math.min(68,Math.max(4,Math.hypot(a,b))),mk=(h,c)=>Object.fromEntries([4,6,10,12,17,20,30,40,50,60,70,80,87,90,95,98].map(t=>[t,lch(t,t<60?Math.min(c,(14+t*.75)*Math.max(.2,c/60)):c,h)]));return {p:mk(h,C),t:mk((h+75)%360,Math.max(C*.8,6))}};
-// in tall stories these two stay compact and centred
-const short_=n=>{const f=LAYOUT[n];LAYOUT[n]=S=>S.h/S.w>1.5?shape('cookie12',S.w*.9,S.h*.06,S.w*.8,S.R.bg3)+shape('cookie9',S.w*.08,S.h*.95,S.w*.6,S.R.bg3)+`<g transform="translate(0 ${N((S.h-S.w*1.3)/2)})">${f({...S,h:S.w*1.3})}</g>`:f(S)};short_('Ticket');short_('Terminal');
+const lch = (L, C, h) => {
+  for (let c = C; ; c -= 2) {
+    const a = c * Math.cos(h * rad),
+      b = c * Math.sin(h * rad),
+      y = (L + 16) / 116,
+      f = (t) => (t > 6 / 29 ? t ** 3 : 3 * (6 / 29) ** 2 * (t - 4 / 29)),
+      X = 0.95047 * f(y + a / 500),
+      Y = f(y),
+      Z = 1.08883 * f(y - b / 200),
+      q = [
+        3.2406 * X - 1.5372 * Y - 0.4986 * Z,
+        -0.9689 * X + 1.8758 * Y + 0.0415 * Z,
+        0.0557 * X - 0.204 * Y + 1.057 * Z,
+      ];
+    if (c <= 0 || q.every((v) => v >= -0.002 && v <= 1.002))
+      return (
+        '#' +
+        q
+          .map((v) => {
+            v = Math.min(1, Math.max(0, v));
+            return Math.round(255 * (v <= 0.0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - 0.055))
+              .toString(16)
+              .padStart(2, '0');
+          })
+          .join('')
+      );
+  }
+};
+const ownTheme = (hex) => {
+  const v = [1, 3, 5]
+      .map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
+      .map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)),
+    X = (0.4124 * v[0] + 0.3576 * v[1] + 0.1805 * v[2]) / 0.95047,
+    Y = 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2],
+    Z = (0.0193 * v[0] + 0.1192 * v[1] + 0.9505 * v[2]) / 1.08883,
+    f = (t) => (t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116),
+    a = 500 * (f(X) - f(Y)),
+    b = 200 * (f(Y) - f(Z)),
+    h = (Math.atan2(b, a) / rad + 360) % 360,
+    C = Math.min(68, Math.max(4, Math.hypot(a, b))),
+    mk = (h, c) =>
+      Object.fromEntries(
+        [4, 6, 10, 12, 17, 20, 30, 40, 50, 60, 70, 80, 87, 90, 95, 98].map((t) => [
+          t,
+          lch(t, t < 60 ? Math.min(c, (14 + t * 0.75) * Math.max(0.2, c / 60)) : c, h),
+        ]),
+      );
+  return { p: mk(h, C), t: mk((h + 75) % 360, Math.max(C * 0.8, 6)) };
+};
+
+// Measured type. All text lives in a region with a fixed height. A very long
+// title wraps first, then loses its tail instead of shrinking to a hairline.
+const measure = (s, o = {}) => width(s, 1, o.wg, o.wd, o.ls);
+const clean = (s) =>
+  String(s ?? '')
+    .trim()
+    .replace(/\s+/g, ' ');
+function shorten(s, room, o) {
+  if (measure(s, o) <= room) return s;
+  const chars = Array.from(s);
+  let l = 0,
+    r = chars.length;
+  while (l < r) {
+    const k = Math.ceil((l + r) / 2);
+    if (measure(chars.slice(0, k).join('') + '…', o) <= room) l = k;
+    else r = k - 1;
+  }
+  return chars.slice(0, l).join('').trimEnd() + '…';
+}
+function typeset(label, z, max, o = {}, limit = 1, min = 0.74) {
+  const s = clean(label);
+  if (!s || max <= 0 || z <= 0) return { out: [], z: 0, cut: false };
+  const room = max * 0.975;
+  if (limit === 1) {
+    const size = Math.min(z, Math.max(z * min, room / measure(s, o)));
+    const t = shorten(s, room / size + 0.0001, o);
+    return { out: [t], z: size, cut: t !== s };
+  }
+  const words = s.split(' ');
+  for (let scale = 1; ; scale = Math.max(min, scale - 0.07)) {
+    const size = z * scale,
+      ems = room / size;
+    const out = [];
+    let line = '',
+      cut = false;
+    for (let i = 0; i < words.length; i++) {
+      const word = words[i],
+        next = line ? line + ' ' + word : word;
+      if (line && measure(next, o) > ems) {
+        if (out.length === limit - 1) {
+          line = shorten(line + ' ' + words.slice(i).join(' '), ems, o);
+          cut = true;
+          break;
+        }
+        out.push(line);
+        line = '';
+      }
+      if (measure(word, o) > ems) {
+        line = shorten(word, ems, o);
+        cut = true;
+        if (scale === min) break;
+      } else line = line ? line + ' ' + word : word;
+    }
+    if (line) out.push(line);
+    if (!cut || scale === min) return { out, z: size, cut };
+  }
+}
+const heavy = { wg: 830, wd: 104, ls: -0.026 },
+  regular = { wg: 540, ls: -0.006 };
+function printType(p, x, cy, c, o, leading = 1.13) {
+  return p.out
+    .map((s, i) =>
+      T(x, cy + p.z * (0.345 + (i - (p.out.length - 1) / 2) * leading), p.z, s, c, {
+        ...o,
+        x2: p.cut && i === p.out.length - 1 ? 'data-truncated="true"' : '',
+      }),
+    )
+    .join('');
+}
+function label(x, cy, w, z, s, c, o = heavy, lines = 1, min = 0.74) {
+  return printType(typeset(s, z, w, o, lines, min), x, cy, c, o);
+}
+const center = (x, cy, w, z, s, c, o = heavy, lines = 1, min = 0.74) =>
+  label(x, cy, w, z, s, c, { ...o, a: 'middle' }, lines, min);
+function badge(x, cy, max, h, s, bg, ink, { a = 'start', symbol = false } = {}) {
+  if (!s) return '';
+  const z = h * 0.485,
+    pad = h * 0.42,
+    inset = symbol ? h * 0.75 : 0,
+    o = { wg: 680, ls: -0.01 };
+  const w = Math.min(max, measure(s, o) * z + pad * 2 + inset);
+  const left = a === 'end' ? x - w : a === 'middle' ? x - w / 2 : x;
+  return (
+    box(left, cy - h / 2, w, h, h / 2, bg) +
+    (symbol ? android(left + pad + h * 0.26, cy, h * 0.56, ink) : '') +
+    center(left + w / 2 + inset / 2, cy, w - 2 * pad - inset, z, s, ink, o, 1, 0.8)
+  );
+}
+function android(x, y, size, c) {
+  return `<g transform="translate(${N(x)} ${N(y)}) scale(${size / 24})" fill="${c}">
+ <path fill-rule="evenodd" d="M-12 7a12 12 0 0 1 24 0ZM-7 2a1.25 1.25 0 1 0 2.5 0a1.25 1.25 0 1 0-2.5 0ZM4.5 2a1.25 1.25 0 1 0 2.5 0a1.25 1.25 0 1 0-2.5 0Z"/>
+ <path d="M-5-3 -8-8M5-3 8-8" stroke="${c}" stroke-width="1.6" stroke-linecap="round"/></g>`;
+}
+const firstDevice = (d) => clean(d.device || d.codename).split(/\s+\/\s+/)[0];
+function version(
+  S,
+  x,
+  cy,
+  w,
+  h,
+  { angular = false, a = 'start', ink = S.R.ink, accent = S.R.light ? S.R.c5 : S.R.c1, tag = false } = {},
+) {
+  const v = clean(S.d.version);
+  if (!v) return '';
+  if (angular && /^[0-9.]+$/.test(v)) {
+    const ratio = digits(v, 0, 0, 100, '', '').w / 100,
+      H = Math.min(h, w / ratio);
+    return digits(v, a === 'middle' ? x - (H * ratio) / 2 : x, cy - H / 2, H, ink, accent).svg;
+  }
+  const o = { wg: 860, wd: 105, ls: -0.065, a };
+  const z = Math.min(h / 0.725, (w * 0.966) / measure(v, o));
+  const length = measure(v, o) * z;
+  const mark = tag && w - length > h * 0.44 && z > 0.86 * h;
+  return (
+    T(x + (a === 'middle' ? -z * 0.012 : -z * 0.035), cy + z * 0.346, z, v, ink, o) +
+    (mark ? shape('spark', x + length + h * 0.215, cy - h * 0.31, h * 0.35, S.R.acc, 9) : '')
+  );
+}
+function wordmark(S, x, cy, w, a = 'start') {
+  return logo(
+    'line',
+    a === 'middle' ? x - w / 2 : a === 'end' ? x - w : x,
+    cy - lh('line', w) / 2,
+    w,
+    S.R,
+    S.logo,
+  );
+}
+const special = (S, x, y, r) =>
+  shape('spark', x, y, r, S.R.light ? S.R.c5 : S.R.p[95], 6) +
+  shape('spark', x + r * 0.4, y - r * 0.42, r * 0.34, S.R.acc, -8);
+const highlightItems = (S) => (S.d.items || []).filter((q) => q && clean(q[1])).slice(0, 12);
+const section = (x, y, w, h, content) => clip(box(x, y, w, h, 0, '#000'), content);
+
+// Keep all ornament behind the device. The second arc of Phone orbit is
+// the only foreground element crossing a handset.
+function handset(S, x, y, r, orbit = false) {
+  const { R } = S;
+  let art = '';
+  if (orbit) {
+    art +=
+      ring(x, y, r * 0.96, R.bg3, r * 0.009) +
+      shape('spark', x + r * 0.82, y - r * 0.54, r * 0.17, R.acc) +
+      shape('sunny', x - r * 0.87, y - r * 0.69, r * 0.28, R.acc, 12) +
+      circ(x - r * 0.76, y - r * 0.86, r * 0.03, R.c2);
+    return art + ART.phoneorbit(S, x, y, r);
+  }
+  const fill = R.light ? R.p[80] : R.p[40];
+  art += circ(x + r * 0.53, y + r * 0.36, r * 1.43, fill);
+  art += shape('cookie9', x + r * 0.29, y + r * 0.05, r * 2.68, R.light ? R.p[70] : R.c3, 20);
+  art += shape('cookie9', x + r * 0.29, y + r * 0.05, r * 2.15, R.light ? R.p[60] : R.c2, 4);
+  for (let i = 0; i < 3; i++) {
+    art += `<ellipse cx="${x}" cy="${y}" rx="${r * (1.33 + i * 0.065)}" ry="${r * (0.52 + i * 0.05)}" transform="rotate(-35 ${x} ${y})" fill="none" stroke="${R.light ? R.p[40] : R.p[90]}" stroke-width="${r * 0.005}" opacity=".72"/>`;
+  }
+  art +=
+    shape('sunny', x + r * 0.91, y - r * 0.54, r * 0.47, R.acc, 15) +
+    circ(x + r * 0.91, y - r * 0.54, r * 0.095, R.accDeep);
+  art +=
+    special(S, x - r * 0.83, y - r * 0.61, r * 0.3) +
+    shape('spark', x + r * 0.85, y + r * 0.63, r * 0.31, R.p[95], 10) +
+    shape('flower', x - r * 0.8, y + r * 0.72, r * 0.3, R.acc, -10) +
+    circ(x - r * 0.8, y + r * 0.72, r * 0.053, R.accInk);
+  const angle = S.wide ? 7 : 5;
+  return art + `<g transform="rotate(${angle} ${x} ${y})">` + phone(S, x, y, r * 1.78, r * 1.45) + '</g>';
+}
+// Portrait has three independent bands. There is no overlapping stack of
+// absolutely positioned labels sharing the bottom of the picture.
+function coverText(S, angular = false) {
+  const { w, h, R, d, wide } = S;
+  if (wide) {
+    const x = w * 0.055,
+      W = w * 0.425,
+      u = Math.min(h, W / 0.83),
+      has = d.version;
+    const mid = d.title || d.device || d.tag || 'Synkaeon';
+    const lw = Math.min(W * 0.81, u * 0.53),
+      vH = 0.31 * u;
+    const deck = clean(d.device || d.codename);
+    let out = wordmark(S, x, 0.144 * h, lw);
+    if (has)
+      out += version(S, x, h * 0.406, W, vH, { angular, tag: true, ink: R.light ? R.p[10] : R.p[98] });
+    out += label(
+      x,
+      has ? 0.65 * h : 0.432 * h,
+      W,
+      has ? u * 0.067 : u * 0.116,
+      mid,
+      R.ink,
+      heavy,
+      has ? 2 : 3,
+    );
+    if (deck && mid !== deck)
+      out += label(
+        x,
+        has ? 0.771 * h : 0.665 * h,
+        W,
+        u * 0.044,
+        deck,
+        R.light ? R.p[30] : R.p[80],
+        { wg: 580, ls: -0.012 },
+        1,
+        0.73,
+      );
+    const tagY = h * (has ? 0.89 : 0.824),
+      t = clean(d.tag);
+    if (t && t !== mid)
+      out += badge(x, tagY, W, u * 0.084, t, R.light ? R.p[30] : R.c1, R.light ? '#fff' : R.p[10], {
+        symbol: /^Android/i.test(t),
+      });
+    return out;
+  }
+  const sq = h / w < 1.12,
+    tall = h / w > 1.5,
+    tag = clean(d.tag),
+    margin = 0.067 * w;
+  const logoW = tag ? w * 0.423 : w * 0.49;
+  const y = sq ? 0.105 * h : 0.078 * h;
+  let out = wordmark(S, tag ? margin : w / 2, y, logoW, tag ? 'start' : 'middle');
+  out += badge(
+    w - margin,
+    y,
+    w * 0.405,
+    w * 0.078,
+    tag,
+    R.light ? R.p[30] : R.c1,
+    R.light ? '#fff' : R.p[10],
+    { a: 'end', symbol: /^android/i.test(tag) },
+  );
+  if (sq) {
+    const x = margin,
+      W = w * 0.394;
+    if (d.version) out += version(S, x, h * 0.415, W, h * 0.23, { angular });
+    else out += logo('mark', x, h * 0.313, w * 0.344, R, S.logo);
+    return (
+      out +
+      label(x, h * 0.755, w * 0.86, w * 0.087, d.title, R.ink, heavy, 2) +
+      label(
+        x,
+        h * 0.897,
+        w * 0.86,
+        w * 0.041,
+        d.device || d.codename,
+        R.light ? R.p[30] : R.p[80],
+        regular,
+        1,
+        0.65,
+      )
+    );
+  }
+  const bottom = tall ? 0.842 : 0.845;
+  if (d.version)
+    out += version(S, w / 2, h * (tall ? 0.207 : 0.206), w * 0.84, h * (tall ? 0.136 : 0.129), {
+      angular,
+      a: 'middle',
+    });
+  return (
+    out +
+    center(w / 2, h * bottom, w * 0.876, w * (tall ? 0.088 : 0.076), d.title, R.ink, heavy, 2) +
+    center(
+      w / 2,
+      h * 0.934,
+      w * 0.87,
+      w * (tall ? 0.047 : 0.043),
+      d.device || d.codename,
+      R.light ? R.p[30] : R.p[80],
+      regular,
+      1,
+      0.77,
+    )
+  );
+}
+function framed(art, { angular = false, factor = 1, offset = 0 } = {}) {
+  return (S) => {
+    const { w, h, wide, d, R } = S,
+      sq = !wide && h / w < 1.12;
+    if (S.plain) return art(S, w * 0.5, h * 0.5, Math.min(w, h) * 0.46 * factor);
+    let x, y, r, zone;
+    if (wide) {
+      x = w * (0.748 + offset);
+      y = h * 0.5;
+      r = Math.min(h * 0.466, w * 0.234) * factor;
+      zone = [w * 0.49, 0, w * 0.51, h];
+      S.keep = (X, Y, z) => X - z < w * 0.5;
+    } else if (sq) {
+      x = w * 0.73;
+      y = h * 0.413;
+      r = w * 0.216 * factor;
+      zone = [w * 0.475, h * 0.17, w * 0.525, h * 0.475];
+      S.keep = (X, Y, z) => X - z < w * 0.47 || Y - z < h * 0.177 || Y + z > h * 0.65;
+    } else {
+      const top = h * (d.version ? 0.325 : 0.153),
+        end = h * 0.748;
+      x = w / 2;
+      y = (top + end) / 2;
+      r = Math.min((end - top) * 0.486, w * 0.447) * factor;
+      zone = [0, top, w, end - top];
+      S.keep = (X, Y, z) => Y - z < top || Y + z > end;
+    }
+    let content = art(S, x, y, r);
+    // Horizon has a full-bleed landscape in the wide composition.
+    if (art === ART.horizon && wide) {
+      const sky = art({ ...S, h: h * 1.08 }, x, y, r * 0.96);
+      content = sky;
+    } else if (art === ART.phone) {
+      const a = wide ? 1.025 : sq ? 1.04 : 1.0;
+      content = handset(S, x, y, r * a);
+      if (!wide) {
+        const m = sq ? w * 0.24 : Math.min(w * 0.45, r * 1.35);
+        content = clip(box(x - m, y - r * 1.055, 2 * m, r * 2.11, r * 0.54, '#000'), content);
+      }
+    } else if (art === ART.phoneorbit) content = handset(S, x, y, r, true);
+    else if ([ART.warp, ART.pulse, ART.system, ART.galaxy, ART.horizon].includes(art)) {
+      if (!wide && art === ART.horizon) {
+        const [X, Y, W, H] = zone;
+        content = clip(box(X, Y, W, H, w * 0.06, '#000'), content);
+      } else content = section(...zone, content);
+    }
+    return content + coverText(S, angular);
+  };
+}
+const PLAIN = {
+  Orbit: ART.orbit,
+  'Shape galaxy': ART.galaxy,
+  Halo: ART.halo,
+  'Solar system': ART.system,
+  Warp: ART.warp,
+  Horizon: ART.horizon,
+  Constellation: ART.stars,
+  Eclipse: ART.eclipse,
+  'Moon phases': ART.moons,
+  Comet: ART.comet,
+  'Black hole': ART.hole,
+  'Shape grid': ART.grid,
+  'Retro sun': ART.retro,
+  Pulse: ART.pulse,
+  Aurora: ART.aurora,
+  Planets: ART.planets,
+  Rocket: ART.rocket,
+  Blocks: ART.blocks,
+};
+const LAYOUT = {};
+for (const [key, fn] of Object.entries(PLAIN)) {
+  const factor =
+    {
+      Orbit: 0.79,
+      'Moon phases': 0.84,
+      Aurora: 0.91,
+      Planets: 0.91,
+      'Retro sun': 0.94,
+      'Black hole': 0.94,
+      'Shape galaxy': 1.08,
+    }[key] || 1;
+  LAYOUT[key] = framed(fn, { factor, angular: ['Warp', 'Halo', 'Blocks', 'Pulse'].includes(key) });
+}
+LAYOUT.Phone = framed(ART.phone);
+LAYOUT['Phone orbit'] = framed(ART.phoneorbit, { factor: 0.922 });
+
+// Release summaries and icon tiles
+const SHN = ['cookie9', 'circle', 'clover4', 'sunny', 'soft', 'cookie7', 'flower', 'cookie12'];
+function tone(R, i) {
+  const { p, t } = R;
+  return [
+    [p[80], p[10], p[20], p[95], p[20], p[50]],
+    [t[90], t[10], t[30], t[80], t[20], t[40]],
+    [p[30], '#fff', p[90], p[80], p[20], p[40]],
+    [p[90], p[10], p[30], p[80], p[20], p[40]],
+    [t[80], t[10], t[20], t[95], t[20], t[40]],
+    [p[40], '#fff', p[95], p[90], p[20], p[50]],
+    [p[70], p[10], p[17], p[87], p[20], p[50]],
+  ][i % 7];
+}
+function icon(i, key, x, y, z, colors) {
+  return shape(SHN[i % 8], x, y, z, colors[3], i * 7) + glyph(key, x, y, z * 0.47, colors[4], colors[5]);
+}
+// The last row gets an equal share of the entire width, even for odd counts.
+function grid(items, x, y, w, h, cols, g, draw) {
+  const rows = Math.ceil(items.length / cols);
+  if (!rows) return '';
+  const H = (h - g * (rows - 1)) / rows;
+  return items
+    .map((item, i) => {
+      const row = Math.floor(i / cols),
+        count = Math.min(cols, items.length - row * cols),
+        W = (w - g * (count - 1)) / count;
+      return draw(item, i, x + (i % cols) * (W + g), y + row * (H + g), W, H);
+    })
+    .join('');
+}
+function feature(S, q, i, x, y, w, h, kind) {
+  const { R, u } = S,
+    colors = tone(R, i),
+    pill = kind === 'pills',
+    card = kind === 'cards',
+    list = kind === 'list',
+    free = kind === 'plain';
+  const [bg, ink, sub] =
+    card || pill ? colors : [R.light ? '#fff' : R.bg2, R.ink, R.light ? R.p[30] : R.p[80]];
+  const vertical = (card || list || free) && h > w * 0.63;
+  const m = Math.min(h * (pill ? 0.09 : 0.14), w * 0.066),
+    r = pill ? h / 2 : Math.min(u * 0.034, h * 0.26, w * 0.15);
+  const z = vertical
+    ? Math.min(h * 0.35, w * 0.54)
+    : Math.min(h * (pill ? 0.81 : free ? 0.8 : 0.705), w * 0.253);
+  const col = free ? 0 : m;
+  const tx = x + col + (vertical ? 0 : z + Math.min(h * 0.21, w * 0.05));
+  const tw = w - (tx - x) - (pill ? Math.min(h * 0.36, w * 0.11) : col);
+  const icX = vertical ? x + w / 2 : x + col + z / 2;
+  const icY = vertical ? y + m + z * 0.5 : y + h / 2;
+  const shapeColors =
+    card || pill ? colors : [0, 0, 0, ...tone(R, [0, 4, 3, 6, 1][i % 5]).slice(0, 1), R.p[10], R.p[40]];
+  let out = free ? '' : box(x, y, w, h, r, bg);
+  out += icon(i, q[0], icX, icY, z, shapeColors);
+  const areaH = vertical ? h - z - m * 2.5 : h * 0.86;
+  const cy = vertical ? y + h - m - areaH / 2 : y + h / 2;
+  const align = vertical ? 'middle' : 'start',
+    X = vertical ? x + w / 2 : tx;
+  const A = { wg: 750, ls: -0.014, a: align },
+    B = { wg: 480, a: align };
+  const maxZ = Math.min(u * 0.078, tw * 0.117),
+    titleSize = Math.min(maxZ, areaH * 0.465);
+  const bodySize = Math.min(titleSize * 0.745, areaH * 0.32);
+  const showBody = !!q[2] && bodySize >= u * 0.021;
+  // Prefer a complete headline before showing secondary copy.
+  const title = typeset(q[1], titleSize, tw, A, 1, 0.78);
+  let b = showBody ? typeset(q[2], bodySize, tw, B, 1, 0.83) : null;
+  const canWrap = areaH >= titleSize * 2.28;
+  if (title.cut || !b) {
+    const n = typeset(
+      q[1],
+      Math.min(maxZ, areaH * 0.409),
+      tw,
+      A,
+      canWrap && areaH > titleSize * 3.4 ? 3 : 2,
+      0.79,
+    );
+    if (n.out.length > 1 || !b) {
+      if (!b || n.z * n.out.length * 1.13 + bodySize * 1.27 > areaH)
+        return out + printType(n, X, cy, ink, A);
+      Object.assign(title, n);
+    }
+  }
+  if (b?.cut && areaH > title.out.length * title.z * 1.13 + bodySize * 2.55)
+    b = typeset(q[2], bodySize, tw, B, 2, 0.83);
+  if (!b) return out + printType(title, X, cy, ink, A);
+  const ah = title.out.length * title.z * 1.13,
+    bh = b.out.length * b.z * 1.13,
+    gap = Math.min(title.z * 0.15, (areaH - ah - bh) / 2);
+  return (
+    out + printType(title, X, cy - (bh + gap) / 2, ink, A) + printType(b, X, cy + (ah + gap) / 2, sub, B)
+  );
+}
+function featureGrid(S, it, kind, x, y, W, H) {
+  const { u } = S,
+    n = it.length;
+  let cols = 1;
+  if (kind === 'cards') cols = Math.min(n, Math.max(1, Math.round(Math.sqrt(((n * W) / H) * 0.83))));
+  else if (kind === 'list') cols = Math.min(n, Math.max(1, Math.round(Math.sqrt((n * W) / H / 5.2))));
+  else if ((n > 8 && W > H * 0.96) || (n > 5 && W > H * 1.65)) cols = 2;
+  if (n === 1) cols = 1;
+  if (kind === 'pills' && n <= 2 && H / n > W * 0.46) {
+    return featureGrid(S, it, 'cards', x, y, W, H);
+  }
+  const rows = Math.ceil(n / cols);
+  const gap = Math.min(u * (kind === 'plain' ? 0.006 : kind === 'list' ? 0.011 : 0.017), (H / rows) * 0.13);
+  return grid(it, x, y, W, H, cols, gap, (q, i, X, Y, w, h) => feature(S, q, i, X, Y, w, h, kind));
+}
+// Two-row masthead, shared with the horizontal changelog styles.
+function heading(S, x, y, W, H) {
+  const { R, d } = S;
+  const big = W > H * 2.25;
+  const logoW = Math.min(W * 0.49, H * 1.29);
+  let s = wordmark(S, x, y + H * 0.13, logoW);
+  if (d.tag)
+    s += badge(
+      x + W,
+      y + H * 0.13,
+      W * 0.455,
+      Math.min(H * 0.255, W * 0.087),
+      d.tag,
+      R.light ? R.p[30] : R.p[80],
+      R.light ? '#fff' : R.p[10],
+      { a: 'end', symbol: big && /^Android/i.test(d.tag) },
+    );
+  const num = d.version ? Math.min(W * 0.36, H * 0.98) : 0;
+  if (num) s += version(S, x, y + H * 0.646, num, H * 0.55);
+  const left = x + (num ? num + W * 0.04 : 0),
+    available = x + W - left;
+  const device = clean(d.device || d.codename);
+  s += label(
+    left,
+    y + H * (device ? 0.529 : 0.62),
+    available,
+    Math.min(H * 0.235, W * 0.068),
+    d.title,
+    R.ink,
+    heavy,
+    2,
+    0.72,
+  );
+  if (device)
+    s += label(
+      left,
+      y + H * 0.852,
+      available,
+      Math.min(H * 0.17, W * 0.046),
+      device,
+      R.light ? R.p[30] : R.p[80],
+      regular,
+      1,
+      0.7,
+    );
+  return s;
+}
+function simpleHeader(S, title, m) {
+  const { w, u, R } = S,
+    lw = Math.min(w * 0.34, u * 0.43),
+    y = m + u * 0.059;
+  return (
+    label(m, y, w - 2 * m - lw - u * 0.036, u * 0.092, title, R.ink, heavy, 1, 0.58) +
+    wordmark(S, w - m, y, lw, 'end')
+  );
+}
+function highlights(S, kind) {
+  const { w, h, wide, d, R, u } = S,
+    it = highlightItems(S),
+    m = u * 0.052,
+    n = it.length;
+  if (!n) return kind === 'plain' ? LAYOUT.Phone(S) : LAYOUT.Orbit(S);
+  if (kind === 'list') {
+    const top = m + u * 0.164;
+    return (
+      simpleHeader(S, d.listTitle || d.title, m) + featureGrid(S, it, kind, m, top, w - 2 * m, h - m - top)
+    );
+  }
+  if (kind === 'plain') {
+    const x = wide ? w * 0.417 : m,
+      side = Math.min(0.405 * w, h * 0.78),
+      W = wide ? w - m - x : w * 0.535;
+    const H = wide ? h * 0.252 : Math.min(h * 0.3, w * 0.36);
+    const r = wide ? Math.min(w * 0.204, h * 0.431) : Math.min(H * 0.63, w * 0.205);
+    const cx = wide ? w * 0.207 : w * 0.783,
+      cy = wide ? h * 0.5 : m + H * 0.53;
+    let s =
+      shape('cookie9', cx, cy, r * 2.1, R.light ? R.p[80] : R.p[40], 7) +
+      shape('cookie9', cx, cy, r * 1.83, R.light ? R.p[70] : R.p[60], -7) +
+      special(S, cx - r * 0.72, cy - r * 0.76, r * 0.26) +
+      shape('flower', cx + r * 0.72, cy + r * 0.63, r * 0.32, R.acc);
+    s += phone(S, cx, cy, r * 1.74, r * 1.5);
+    const top = m + H + u * 0.035;
+    s += heading(S, x, m, W, H);
+    const right = wide ? W : w - 2 * m;
+    return s + featureGrid(S, it, kind, x, top, right, h - top - m);
+  }
+  const pad = kind === 'cards' ? u * 0.027 : m;
+  const top = wide ? pad : pad + Math.min(h * 0.243, u * 0.315) + u * 0.035;
+  const left = wide ? w * (kind === 'cards' ? 0.338 : 0.445) : pad;
+  const W = w - left - pad;
+  let s = '';
+  if (wide) {
+    const lw = left - pad - u * 0.034;
+    const inset = kind === 'cards' ? u * 0.035 : 0;
+    const x = pad + inset,
+      L = lw - 2 * inset;
+    if (kind === 'cards') s += box(pad, pad, lw, h - 2 * pad, u * 0.038, R.light ? '#fff' : R.bg2);
+    const has = d.version;
+    s += wordmark(S, x, h * 0.153, Math.min(L * 0.92, h * 0.48));
+    if (has) s += version(S, x, h * 0.369, L, h * 0.244, { tag: true });
+    s += label(
+      x,
+      h * (has ? 0.6 : 0.414),
+      L,
+      u * (has ? 0.063 : 0.085),
+      d.title,
+      R.ink,
+      heavy,
+      has ? 2 : 3,
+    );
+    s += label(
+      x,
+      h * 0.746,
+      L,
+      u * 0.041,
+      d.device || d.codename,
+      R.light ? R.p[30] : R.p[80],
+      regular,
+      2,
+      0.75,
+    );
+    s += badge(x, h * 0.87, L, u * 0.081, d.tag, R.light ? R.p[30] : R.p[80], R.light ? '#fff' : R.p[10], {
+      symbol: /^Android/i.test(d.tag),
+    });
+  } else s += heading(S, pad + u * 0.02, pad + u * 0.014, W - u * 0.04, top - pad - u * 0.052);
+  return s + featureGrid(S, it, kind, left, top, W, h - top - pad);
+}
+for (const [layout, kind] of Object.entries({
+  List: 'list',
+  'Highlight cards': 'cards',
+  'Highlight pills': 'pills',
+  'Phone and highlights': 'plain',
+}))
+  LAYOUT[layout] = (S) => highlights(S, kind);
+LAYOUT['All devices'] = (S) => {
+  const { w, h, R, u, wide, d } = S,
+    D = d.devices || [],
+    n = D.length;
+  if (!n) return LAYOUT.Phone(S);
+  const m = u * 0.05,
+    top = m + u * 0.16,
+    W = w - 2 * m,
+    H = h - top - m;
+  let cols = Math.max(1, Math.min(n, Math.round(Math.sqrt((n * W) / H / (n > 8 ? 2.14 : 1.34)))));
+  if (n <= 2) cols = wide ? n : 1;
+  const rows = Math.ceil(n / cols),
+    gap = Math.min(u * 0.019, (H / rows) * 0.078);
+  const s = simpleHeader(S, 'Official devices', m);
+  return (
+    s +
+    grid(D, m, top, W, H, cols, gap, (q, i, x, y, cw, ch) => {
+      const [bg, ink, sub, dec] = tone(R, i),
+        side = cw > ch * 1.18,
+        compact = n > 8 || ch < u * 0.19;
+      const pad = Math.min(cw * 0.074, ch * 0.114);
+      const phW = side ? Math.min(ch * 0.695, cw * 0.39) : cw * 0.76,
+        phH = side ? ch * 0.82 : ch * 0.53;
+      const cx = side ? x + cw - pad - phW / 2 : x + cw / 2,
+        cy = side ? y + ch / 2 : y + ch * 0.323;
+      const tw = side ? cw - 2 * pad - phW - pad * 0.65 : cw - pad * 2;
+      const lines = String(q.device || q.codename).split(/\s+\/\s+/);
+      const z = Math.min(u * 0.063, ch * (side ? 0.209 : 0.108), tw * 0.165);
+      const X = side ? x + pad : x + cw / 2;
+      const a = side ? 'start' : 'middle',
+        mid = side ? y + ch * 0.5 : y + ch * 0.786;
+      let c = box(x, y, cw, ch, Math.min(ch * 0.21, u * 0.036), bg);
+      if (!compact) c += shape('cookie9', cx, cy, Math.min(phW * 1.26, phH * 1.06), dec, 11 * i);
+      c += phone({ ...S, d: { photo: q.photo, codename: q.codename } }, cx, cy, phH, phW);
+      const alt = !compact && lines[1],
+        meta = [q.codename, !compact && q.version].filter(Boolean).join('   /   ');
+      const title = typeset(lines[0], z, tw, heavy, compact || !alt ? 2 : 1, 0.77);
+      const small = z * (compact ? 0.76 : 0.66),
+        titleH = title.z * title.out.length * 1.13;
+      const blockH = titleH + (alt ? 2 : 1) * small * 1.35;
+      const y0 = mid - blockH / 2;
+      c += printType(title, X, y0 + titleH / 2, ink, { ...heavy, a });
+      if (alt) c += label(X, y0 + titleH + small * 0.72, tw, small, alt, sub, { ...regular, a });
+      return c + label(X, y0 + blockH - small * 0.55, tw, small, meta, sub, { wg: 640, a });
+    })
+  );
+};
+
+// The display styles have the same vertical budget for the masthead,
+// number and caption. A non-release post uses the mark instead of a
+// guessed version number.
+function displayHeader(S) {
+  const { w, h, u, R, d } = S;
+  const y = h * 0.117;
+  return (
+    wordmark(S, w * 0.061, y, Math.min(u * 0.53, w * 0.454)) +
+    badge(
+      w * 0.94,
+      y,
+      w * 0.414,
+      u * 0.076,
+      d.tag,
+      R.light ? R.p[30] : R.p[80],
+      R.light ? '#fff' : R.p[10],
+      { a: 'end', symbol: /^Android/i.test(d.tag) },
+    )
+  );
+}
+function displayCaption(S, ink = S.R.ink, sub = S.R.light ? S.R.p[30] : S.R.p[80]) {
+  const { w, h, u, d } = S;
+  const title = clean(d.title),
+    device = clean(d.device || d.codename);
+  return (
+    center(w / 2, h * (device ? 0.803 : 0.85), w * 0.86, u * 0.076, title, ink, heavy, 2, 0.68) +
+    center(w / 2, h * 0.927, w * 0.86, u * 0.041, device, sub, regular, 1, 0.65)
+  );
+}
+function markInstead(S, x, y, w, h) {
+  const size = Math.min(w, (h / LOGO.mark.h) * LOGO.mark.w);
+  return logo('mark', x - size / 2, y - lh('mark', size) / 2, size, S.R, S.logo);
+}
+function display(S, art) {
+  const { w, h, u, d, R } = S;
+  const cy = h * 0.445;
+  const panel = clean(d.version)
+    ? art(S, w / 2, cy, w * 0.825, Math.min(h * 0.442, u * 0.58))
+    : markInstead(S, w / 2, cy, w * 0.6, h * 0.35);
+  return panel + displayHeader(S) + displayCaption(S);
+}
+LAYOUT.Poster = (S) => {
+  const { w, h, R, u } = S;
+  const bg = R.light ? R.t[95] : R.p[10],
+    cy = h * 0.444;
+  let out = box(0, 0, w, h, 0, bg);
+  const size = Math.min(h * 0.824, w * 1.13);
+  out +=
+    shape('sunny', w / 2, cy, size, R.light ? R.acc : R.p[30], 8) +
+    shape('cookie12', w / 2, cy, size * 0.79, R.light ? R.acc2 : R.p[40], -5);
+  for (const sign of [-1, 1])
+    out += shape(
+      'spark',
+      w / 2 + sign * size * 0.527,
+      cy + sign * size * 0.24,
+      u * 0.127,
+      R.light ? R.p[40] : R.acc,
+      8,
+    );
+  return (
+    out +
+    display(S, (S, x, y, W, H) =>
+      version(S, x, y, W, H * 0.89, { a: 'middle', ink: R.light ? R.p[10] : '#fff' }),
+    )
+  );
+};
+LAYOUT.Glitch = (S) =>
+  display(S, (S, x, y, W, H) => {
+    const { R, u } = S,
+      v = S.d.version,
+      ratio = digits(v, 0, 0, 100, '', '').w / 100;
+    const height = Math.min(H, W / ratio),
+      ww = ratio * height,
+      X = x - ww / 2,
+      Y = y - height / 2;
+    const stripes = [
+      [0, 0.11, 0],
+      [0.11, 0.235, -0.055],
+      [0.235, 0.283, 0.128],
+      [0.283, 0.5, 0],
+      [0.5, 0.579, -0.155],
+      [0.579, 0.665, 0.064],
+      [0.665, 0.825, 0],
+      [0.825, 0.885, 0.093],
+      [0.885, 1, 0],
+    ];
+    let out = '';
+    for (const [start, end, shift] of stripes) {
+      const draw = (dx, a, b = a) => digits(v, X + (shift + dx) * height, Y, height, a, b).svg;
+      out += section(
+        0,
+        Y + height * start,
+        S.w,
+        height * (end - start) + 0.6,
+        draw(-0.036, R.acc) +
+          draw(0.035, R.c3) +
+          draw(0, R.light ? R.p[20] : '#fff', R.light ? R.p[40] : R.p[80]),
+      );
+    }
+    const rand = seedr(41);
+    for (let i = 0; i < 10; i++)
+      out += box(
+        X + ww * rand() * 0.94,
+        Y + height * rand(),
+        u * (0.02 + 0.086 * rand()),
+        u * 0.008,
+        0,
+        [R.acc, R.c2, R.c4][i % 3],
+      );
+    return out;
+  });
+function dotted(S, x, y, W, H) {
+  const { R, d, u } = S;
+  const ratio = digits(d.version, 0, 0, 100, '', '').w / 100;
+  const h = Math.min(H, W / ratio),
+    w = ratio * h;
+  const step = h / 20,
+    cols = Math.ceil(w / step);
+  // Rasterize the digit outlines on a tiny, supersampled mask, independent of export resolution.
+  const cv = document.createElement('canvas');
+  cv.width = cols * 4;
+  cv.height = 80;
+  const g = cv.getContext('2d', { willReadFrequently: true });
+  let p = 14;
+  for (const ch of d.version) {
+    const digit = DIGIT[ch];
+    if (!digit) continue;
+    g.beginPath();
+    for (const poly of digit[1])
+      poly.forEach(([a, b], i) => {
+        const X = (p + a - 0.268 * (b - 50)) * 0.8,
+          Y = b * 0.8;
+        if (i) g.lineTo(X, Y);
+        else g.moveTo(X, Y);
+      });
+    g.fill('evenodd');
+    p += digit[0] + 13;
+  }
+  const pixels = g.getImageData(0, 0, cv.width, cv.height).data;
+  let out = '';
+  for (let row = 0; row < 20; row++)
+    for (let col = 0; col < cols; col++) {
+      let a = 0;
+      for (let i = 0; i < 16; i++)
+        a += pixels[4 * ((row * 4 + (i >> 2)) * cv.width + col * 4 + (i & 3)) + 3];
+      const active = a > 16 * 255 * 0.45;
+      const ink = col < 14 ? R.ink : (row * 9 + col * 7) % 31 === 0 ? R.acc : R.light ? R.p[40] : R.p[70];
+      out += circ(
+        x + (col + 0.5 - cols / 2) * step,
+        y + (row - 9.5) * step,
+        step * (active ? 0.445 : 0.088),
+        active ? ink : R.bg3,
+      );
+    }
+  return out;
+}
+LAYOUT.Dots = (S) => display(S, dotted);
+LAYOUT['Big number'] = (S) => {
+  const { w, h, u, d, R, wide } = S;
+  const x = w * 0.06,
+    bg = R.light ? R.p[80] : R.p[30],
+    ink = R.light ? R.p[10] : '#fff';
+  const cy = h * 0.446;
+  let out =
+    box(0, 0, w, h, 0, bg) +
+    shape('cookie12', w * 0.21, h * 0.25, u * 1.38, R.light ? R.p[87] : R.p[40], 10);
+  out +=
+    shape('sunny', w * 0.911, h * 0.32, u * 0.21, R.acc, 9) +
+    circ(w * 0.911, h * 0.32, u * 0.054, R.accInk);
+  const vw = w * 0.76;
+  out += d.version
+    ? version(S, x, cy, vw, h * 0.42, { angular: true, ink, accent: R.light ? R.p[30] : R.p[80] })
+    : markInstead(S, w * 0.43, cy, w * 0.52, h * 0.32);
+  const panel = wide ? u * 0.52 : w * 0.27;
+  out +=
+    box(w - panel, h * 0.7, panel + u * 0.1, h * 0.42, u * 0.07, '#0b0a0f') +
+    markInstead(S, w - panel / 2, h * 0.85, panel * 0.76, h * 0.21);
+  const W = w - panel - x - w * 0.04;
+  out +=
+    label(x, h * 0.79, W, u * 0.073, d.title, ink, heavy, 2, 0.68) +
+    label(x, h * 0.92, W, u * 0.044, d.device || d.codename, ink, regular, 2);
+  return out + displayHeader(S);
+};
+LAYOUT.Split = (S) => {
+  const { w, h, R, wide } = S;
+  const points = wide
+    ? [
+        [w * 0.587, 0],
+        [w, 0],
+        [w, h],
+        [w * 0.46, h],
+      ]
+    : [
+        [0, h * 0.36],
+        [w, h * 0.315],
+        [w, h * 0.681],
+        [0, h * 0.735],
+      ];
+  const x = wide ? w * 0.766 : w * 0.5,
+    y = wide ? h * 0.5 : h * 0.528;
+  const q = wide ? Math.min(h * 0.89, w * 0.4) : Math.min(w * 0.7, h * 0.54);
+  let s = pline(points, R.light ? R.p[80] : R.p[40]);
+  s += clip(
+    pline(points, '#000'),
+    shape('cookie12', x + q * 0.165, y - q * 0.12, q * 1.16, R.light ? R.p[70] : R.p[50], 11) +
+      shape('sunny', x + q * 0.452, y + q * 0.301, q * 0.31, R.acc, 11),
+  );
+  s += markInstead(S, x, y, q * 0.82, h * 0.253 + (wide ? h * 0.28 : 0));
+  if (!wide && h / w < 1.12)
+    return (
+      s +
+      displayHeader(S) +
+      center(w / 2, h * 0.247, w * 0.78, w * 0.12, S.d.version, R.ink) +
+      displayCaption(S)
+    );
+  return s + coverText(S, true);
+};
+LAYOUT['Type wall'] = (S) => {
+  const { w, h, u, R, wide, d } = S,
+    o = { wg: 900, wd: 110, ls: -0.042 };
+  const v = d.version || 'S',
+    z = u * 0.269,
+    delta = measure(v, o) * z + z * 0.15,
+    line = z * 0.79;
+  let pattern = '';
+  for (let row = 0; row <= h / line + 1; row++) {
+    for (let i = -1; i < w / delta + 1; i++) {
+      const c = (i + row * 3 + 8) % 7 === 0 ? R.acc : (row + i) % 2 ? R.c2 : R.light ? R.c1 : R.c5;
+      pattern += T(delta * (i + (row % 2 ? 0.42 : 0)), line * row - z * 0.046, z, v, c, o);
+    }
+  }
+  const a = wide ? w * 0.59 : w * 0.88,
+    b = wide ? h * 0.75 : Math.min(h * 0.692, w * 0.882),
+    x = (w - a) / 2,
+    y = (h - b) / 2;
+  let card = box(x, y, a, b, u * 0.065, R.light ? '#fff' : R.bg);
+  card += wordmark(S, w / 2, y + b * 0.164, Math.min(a * 0.6, u * 0.5), 'middle');
+  if (d.version) card += version(S, w / 2, y + b * 0.454, a * 0.81, b * 0.286, { a: 'middle' });
+  card += center(
+    w / 2,
+    y + b * (d.version ? 0.714 : 0.51),
+    a * 0.872,
+    d.version ? b * 0.078 : b * 0.146,
+    d.title,
+    R.ink,
+    heavy,
+    2,
+  );
+  card += center(
+    w / 2,
+    y + b * 0.857,
+    a * 0.876,
+    b * 0.057,
+    [firstDevice(d), d.tag].filter(Boolean).join('  ·  '),
+    R.light ? R.p[30] : R.p[80],
+    regular,
+    2,
+  );
+  return '<g aria-hidden="true">' + pattern + '</g>' + card;
+};
+// Full-width units on tighter canvases avoid type running into the lobes.
+LAYOUT.Buttons = (S) => {
+  const { u, w, h, R, d, wide } = S;
+  const m = u * 0.045,
+    g = u * 0.018,
+    W = w - m * 2,
+    rows = wide ? 3 : 5,
+    H = (h - m * 2 - g * (rows - 1)) / rows;
+  const unit = (row, x, ww, bg, c, s, size, lines = 1) => {
+    const y = m + row * (H + g),
+      cx = x + ww / 2,
+      cy = y + H / 2;
+    let t = '';
+    if (s === null) t = wordmark(S, cx, cy, Math.min(ww * 0.8, H * 3.45), 'middle');
+    else if (s) t = center(cx, cy, ww - H * 0.36, size * H, s, c, heavy, lines, 0.55);
+    else t = markInstead(S, cx, cy, ww * 0.7, H * 0.68);
+    return box(x, y, ww, H, H / 2, bg) + t;
+  };
+  const a = W - (wide ? 2 : 1) * (H + g),
+    sun = (row, x, c, n) => shape(n, x + H / 2, m + row * (H + g) + H / 2, H, c, 10);
+  let s = unit(0, m, a, '#0b0a0f', '#fff', null) + sun(0, m + a + g, R.acc, 'cookie9');
+  if (wide) {
+    const left = (W - H - g * 2) * 0.47,
+      right = W - H - 2 * g - left;
+    s += sun(0, m + W - H, R.c3, 'clover4') + sun(1, m, R.c1, 'sunny');
+    s +=
+      unit(1, m + H + g, left, R.p[95], R.p[20], d.version, 0.69) +
+      unit(1, m + H + left + 2 * g, right, R.p[40], '#fff', d.title, 0.268, 2);
+    return (
+      s +
+      unit(2, m, left, R.p[80], R.p[10], d.tag, 0.287, 2) +
+      sun(2, m + left + g, R.acc2, 'flower') +
+      unit(
+        2,
+        m + left + H + 2 * g,
+        right,
+        R.light ? R.p[30] : R.p[90],
+        R.light ? '#fff' : R.p[10],
+        firstDevice(d),
+        0.302,
+        2,
+      )
+    );
+  }
+  s += sun(1, m, R.c3, 'sunny') + unit(1, m + H + g, a, R.p[95], R.p[20], d.version, 0.77);
+  s += unit(2, m, W, R.p[40], '#fff', d.title, 0.322, 2);
+  s += unit(3, m, a, R.p[80], R.p[10], d.tag, 0.302, 2) + sun(3, m + a + g, R.acc, 'flower');
+  return (
+    s +
+    sun(4, m, R.c2, 'clover4') +
+    unit(4, m + H + g, a, R.light ? R.p[30] : R.p[90], R.light ? '#fff' : R.p[10], firstDevice(d), 0.299, 2)
+  );
+};
+LAYOUT.Tiles = (S) => {
+  const { w, h, u, wide, R, d } = S,
+    items = highlightItems(S),
+    m = 0.025 * u,
+    g = 0.017 * u,
+    r = 0.042 * u;
+  const W = w - 2 * m,
+    H = h - 2 * m,
+    fraction = wide ? 0.566 : 1;
+  const A = wide ? (W - g) * fraction : W,
+    B = wide ? W - g - A : W;
+  const top = wide ? H : (H - g) * 0.418,
+    big = (top - g) * 0.702;
+  let s =
+    box(m, m, A, big, r, R.p[80]) +
+    clip(
+      box(m, m, A, big, r, '#000'),
+      shape('cookie12', m + A * 0.74, m + big * 0.57, big * 1.55, R.p[87], 8),
+    );
+  const cx = m + A / 2,
+    cy = m + big / 2;
+  s += d.version
+    ? version(S, cx, cy, A * 0.883, big * 0.565, { a: 'middle', ink: R.p[20] })
+    : markInstead(S, cx, cy, A * 0.56, big * 0.56);
+  s +=
+    box(m, m + big + g, A, top - big - g, r, '#0b0a0f') +
+    wordmark(S, cx, m + (top + big + g) / 2, Math.min(A * 0.78, (top - big - g) * 3.58), 'middle');
+  const x = wide ? m + A + g : m,
+    y = wide ? m : m + top + g,
+    L = wide ? H : H - top - g;
+  const b = (B - g) / 2,
+    T = (L - g * 2) * 0.393,
+    D = (L - g * 2) * 0.286,
+    F = L - T - D - 2 * g;
+  const tag = d.tag || d.codename;
+  s += box(x, y, b, T, r, R.acc) + box(x + b + g, y, b, T, r, R.p[30]);
+  const q = Math.min(T * 0.51, b * 0.62);
+  s +=
+    shape('sunny', x + b / 2, y + T * 0.369, q, R.accInk, 5) +
+    glyph(
+      tag && tag.includes('Android') ? 'layers' : 'star',
+      x + b / 2,
+      y + T * 0.369,
+      q * 0.466,
+      R.t[90],
+      R.p[80],
+    );
+  s += center(x + b / 2, y + T * 0.793, b * 0.85, T * 0.151, tag, R.t[10], heavy, 2);
+  s += center(
+    x + b * 1.5 + g,
+    y + T / 2,
+    b * 0.84,
+    Math.min(T * 0.236, b * 0.155),
+    d.title,
+    '#fff',
+    heavy,
+    3,
+    0.69,
+  );
+  const devY = y + T + g;
+  s +=
+    box(x, devY, B, D, r, R.p[90]) + shape('flower', x + B - D * 0.53, devY + D / 2, D * 0.727, R.p[70], 4);
+  const [main, alt] = clean(d.device || d.codename).split(/\s+\/\s+/),
+    tw = B - D - B * 0.09;
+  s += label(
+    x + B * 0.06,
+    devY + D * (alt ? 0.37 : 0.5),
+    tw,
+    D * 0.29,
+    main,
+    R.p[10],
+    heavy,
+    alt ? 1 : 2,
+    0.68,
+  );
+  s += label(x + B * 0.06, devY + D * 0.739, tw, D * 0.196, alt, R.p[30], regular);
+  const picks = items.length ? [items[0], items[1]].filter(Boolean) : [['star', d.codename || d.title, '']];
+  return (
+    s +
+    grid(picks, x, devY + D + g, B, F, picks.length, g, ([ico, title], i, X, Y, ww, hh) => {
+      const t = tone(R, i ? 2 : 1),
+        z = Math.min(ww * 0.264, hh * 0.62);
+      return (
+        box(X, Y, ww, hh, r, t[0]) +
+        icon(i, ico, X + ww * 0.08 + z / 2, Y + hh / 2, z, t) +
+        label(
+          X + ww * 0.137 + z,
+          Y + hh / 2,
+          ww * 0.801 - z,
+          Math.min(hh * 0.23, ww * 0.109),
+          title,
+          t[1],
+          heavy,
+          3,
+          0.74,
+        )
+      );
+    })
+  );
+};
+LAYOUT.Ticket = (S) => {
+  const { u, w, h, wide, R, d } = S,
+    m = u * 0.067,
+    X = w - m,
+    Y = h - m,
+    W = w - 2 * m,
+    H = h - 2 * m;
+  const cut = wide ? m + W * 0.656 : m + H * 0.621,
+    n = u * 0.036,
+    A = wide ? cut - m : W,
+    B = wide ? H : cut - m;
+  const ink = R.p[10],
+    muted = R.p[30],
+    paper = R.light ? '#fff' : R.p[90];
+  const x = m + u * 0.058,
+    y = m + u * 0.06;
+  let s =
+    shape('cookie9', w * 0.037, h * 0.962, u * 0.78, R.c3, 5) +
+    shape('sunny', w * 0.935, h * 0.074, u * 0.397, R.acc, 7);
+  s += box(m, m, W, H, u * 0.052, paper);
+  const punch = (a, b) => circ(a, b, n, R.bg);
+  s += wide ? punch(cut, m) + punch(cut, Y) : punch(m, cut) + punch(X, cut);
+  const dash = wide ? [cut, m + n * 1.65, cut, Y - 1.65 * n] : [m + n * 1.65, cut, X - n * 1.65, cut];
+  s += `<line x1="${dash[0]}" y1="${dash[1]}" x2="${dash[2]}" y2="${dash[3]}" stroke="${R.c3}" stroke-width="${u * 0.0055}" stroke-dasharray="0 ${u * 0.019}" stroke-linecap="round"/>`;
+  const room = A - 2 * (x - m);
+  s += wordmark(S, x, m + B * 0.137, Math.min(room * 0.685, u * 0.493));
+  const star = Math.min(B * 0.31, A * 0.21);
+  s +=
+    shape('cookie9', x + room - star / 2, m + B * 0.385, star, R.p[70], 13) +
+    glyph('updater', x + room - star / 2, m + B * 0.385, star * 0.49, ink, R.p[40]);
+  s += d.version
+    ? version(S, x, m + B * 0.38, room - star * 1.21, B * 0.265, { ink })
+    : markInstead(S, x + room * 0.248, m + B * 0.38, room * 0.478, B * 0.236);
+  s += label(x, m + B * 0.65, room, B * 0.088, d.title, ink, heavy, 2, 0.76);
+  function field(x, cy, max, key, value, z) {
+    if (!value) return '';
+    return (
+      label(x, cy - z * 0.668, max, z * 0.747, key.toUpperCase(), muted, { wg: 680, ls: 0.07 }) +
+      label(x, cy + z * 0.657, max, z, value, ink, { wg: 735 })
+    );
+  }
+  s +=
+    field(x, m + B * 0.853, room * 0.507, 'Device', firstDevice(d), B * 0.061) +
+    field(x + room * 0.55, m + B * 0.853, room * 0.45, 'System', d.tag, B * 0.061);
+  const stub = wide ? X - cut : Y - cut;
+  const L = wide ? cut + 0.05 * u : x,
+    F = wide ? stub - 0.103 * u : room * 0.475,
+    z = Math.min(u * 0.048, stub * 0.128);
+  if (wide) {
+    const items = [
+      ['Codename', d.codename],
+      ['Date', d.date],
+      ['Maintainer', d.maintainer],
+    ].filter((i) => i[1]);
+    items.forEach(([a, b], i) => (s += field(L, m + H * (0.149 + i * 0.175), F, a, b, z)));
+    s += markInstead(S, L + F / 2, m + H * (items.length ? 0.781 : 0.5), F * 0.86, H * 0.28);
+  } else {
+    s +=
+      field(L, cut + stub * 0.287, F, 'Codename', d.codename, z) +
+      field(L, cut + stub * 0.704, F, 'Date', d.date, z);
+    s += field(L + room * 0.525, cut + stub * 0.287, F, 'Maintainer', d.maintainer, z);
+    s += markInstead(S, L + room * 0.763, cut + stub * 0.699, F * 0.87, stub * 0.334);
+  }
+  return s;
+};
+LAYOUT.Terminal = (S) => {
+  const { w, h, R, d, u } = S,
+    items = highlightItems(S);
+  const m = u * 0.058,
+    x = m + u * 0.05,
+    W = w - 2 * m,
+    H = h - 2 * m,
+    ink = '#fff',
+    bar = u * 0.079;
+  const dark = '#10101b';
+  let s =
+    shape('cookie9', w, h * 0.06, u * 0.62, R.c3) +
+    shape('sunny', m, h - m, u * 0.29, R.acc) +
+    box(m, m, W, H, u * 0.043, dark);
+  s += box(m, m, W, bar, bar / 2, R.p[20]) + box(m, m + bar / 2, W, bar / 2, 0, R.p[20]);
+  for (let i = 0; i < 3; i++) s += circ(x + u * 0.037 * i, m + bar / 2, u * 0.011, [R.acc, R.c1, R.c3][i]);
+  s += center(
+    w / 2,
+    m + bar / 2,
+    W * 0.54,
+    u * 0.032,
+    (d.codename || 'synkaeon') + '  /  update',
+    R.p[90],
+    { wg: 580 },
+  );
+  const top = m + bar + H * 0.207,
+    end = h - m - H * 0.058;
+  s += wordmark(S, x, m + bar + H * 0.108, Math.min(W * 0.57, u * 0.494));
+  const commands = [
+    ['$', ['synkaeon --update', d.version].filter(Boolean).join(' ')],
+    ['[ok]', [d.tag, firstDevice(d)].filter(Boolean).join('  /  ')],
+    ...items.map((q) => ['[ok]', q[1], q[2]]),
+    ['>', d.title || 'Ready'],
+  ].filter((c) => c[1]);
+  const step = (end - top) / commands.length;
+  const z = Math.min(u * 0.052, step * 0.617),
+    pad = z * 2.23,
+    room = w - 2 * x - pad;
+  for (const [i, [prefix, title, detail]] of commands.entries()) {
+    const cy = top + step * (i + 0.5);
+    const o = { wg: prefix === '[ok]' ? 530 : 730, ls: -0.012 };
+    const full = detail ? title + '  ·  ' + detail : title;
+    const t = measure(full, o) * z <= room ? full : title;
+    const wrapped = step >= 2.52 * z;
+    s +=
+      label(x, cy, pad * 0.919, z, prefix, prefix === '[ok]' ? R.p[70] : R.acc, { wg: 720 }) +
+      label(x + pad, cy, room, z, t, prefix === '[ok]' ? R.p[90] : ink, o, wrapped ? 2 : 1, 0.76);
+  }
+  return s;
+};
+
+const collection = {
+  Cinema: [
+    'First light',
+    'Spiral galaxy',
+    'Liquid alloy',
+    'Supernova',
+    'Binary suns',
+    'Starlanes',
+    'Deep field',
+  ],
+  Metal: ['Titanium', 'Silver disc', 'Chrome wave', 'Machined', 'Platinum', 'Spectrum'],
+  Material: [
+    'Bloom',
+    'Ripple',
+    'Kaleidoscope',
+    'Wavelength',
+    'Confetti',
+    'Switchboard',
+    'Pinwheel',
+    'Terraces',
+  ],
+};
+const product = ['Studio glow', 'Stage lights', 'Record', 'Petals', 'After dark', 'Blueprint'];
+GROUPS.Phone.unshift(...product);
+const curated = [
+  'First light',
+  'Studio glow',
+  'Liquid alloy',
+  'Bloom',
+  'Spiral galaxy',
+  'Titanium',
+  'Stage lights',
+  'Wavelength',
+  'Phone and highlights',
+  'Phone orbit',
+  'Highlight cards',
+  'Chrome wave',
+];
+const filters = { Featured: curated, Phone: GROUPS.Phone, ...collection, ...GROUPS };
+function gradient(stops, radial = false, vertical = false) {
+  const id = 'k' + ++uid,
+    tag = radial ? 'radialGradient' : 'linearGradient';
+  return [
+    `<${tag} id="${id}" ${vertical ? 'x2="0" y2="1"' : ''}>${stops.map(([o, c, a = 1]) => `<stop offset="${o}" stop-color="${c}" stop-opacity="${a}"/>`).join('')}</${tag}>`,
+    'url(#' + id + ')',
+  ];
+}
+function scenic(S, name) {
+  const { R, w, h, u, wide, d } = S;
+  const photo = product.includes(name),
+    material = collection.Material.includes(name),
+    metal = collection.Metal.includes(name);
+  const x = wide ? w * 0.745 : w * 0.5,
+    y = wide ? h * 0.5 : h * 0.516,
+    r = wide ? Math.min(h * 0.425, w * 0.215) : Math.min(w * 0.406, h * 0.212);
+  const base = R.light ? R.p[95] : material ? R.bg : '#070812';
+  const ink = R.light ? R.p[10] : '#fff',
+    tint = R.light ? R.p[40] : R.p[80];
+  let out = box(0, 0, w, h, 0, base);
+  const paint = (...args) => {
+    const [a, b] = gradient(...args);
+    out += a;
+    return b;
+  };
+  const silver = paint(
+    [
+      [0, '#fff'],
+      [0.24, '#daddef'],
+      [0.49, '#787e99'],
+      [0.51, '#edf0ff'],
+      [0.67, '#fff'],
+      [1, '#878daa'],
+    ],
+    false,
+    true,
+  );
+  const shine = paint(
+    [
+      [0, R.p[95]],
+      [0.4, R.p[70]],
+      [0.51, R.p[40]],
+      [0.54, R.p[87]],
+      [1, R.p[60]],
+    ],
+    false,
+    true,
+  );
+  const glow = (cx, cy, size, c) => {
+    const g = paint(
+      [
+        [0, c, 0.96],
+        [0.45, c, 0.39],
+        [1, c, 0],
+      ],
+      true,
+    );
+    out += circ(cx, cy, size, g);
+  };
+  const rand = seedr(314);
+  const scene = {
+    'First light': 'perigee',
+    'Spiral galaxy': 'quasar',
+    'Liquid alloy': 'alloy',
+    'After dark': 'quasar',
+  }[name];
+  if (scene) {
+    const H = wide ? Math.max(h, w * 0.5) : Math.min(w * 0.98, h * 0.595),
+      W = H * 2;
+    out += `<image data-scene="${scene}" href="${SCENES[scene]}" x="${x - W * (scene === 'alloy' ? 0.714 : 0.745)}" y="${y - H * 0.5}" width="${W}" height="${H}" preserveAspectRatio="none"/>`;
+    const veil = paint(
+      wide
+        ? [
+            [0, base, 1],
+            [0.34, base, R.light ? 0.99 : 0.6],
+            [0.57, base, 0],
+            [1, base, 0],
+          ]
+        : [
+            [0, base],
+            [0.296, base],
+            [0.407, base, 0],
+            [0.62, base, 0],
+            [0.75, base],
+            [1, base],
+          ],
+      false,
+      !wide,
+    );
+    out += box(0, 0, w, h, 0, veil);
+  } else if (material) {
+    const i = collection.Material.indexOf(name),
+      colors = [R.c1, R.c3, R.acc, R.c5, R.acc2, R.c2];
+    if (i === 0 || i === 2 || i === 6) {
+      const count = [12, 0, 8, 0, 0, 0, 16][i];
+      for (let j = 0; j < count; j++) {
+        const p =
+          i === 0
+            ? box(x - r * 0.19, y - r, r * 0.38, r * 0.92, r * 0.19, colors[j % 3])
+            : i === 2
+              ? shape('clover4', x, y - r * 0.6, r * 0.77, colors[j % 4], 27)
+              : pline(
+                  [
+                    [x, y],
+                    [x, y - r],
+                    [x + r * 0.385, y - r * 0.924],
+                  ],
+                  colors[j % 4],
+                );
+        out += `<g transform="rotate(${(360 * j) / count} ${x} ${y})">${p}</g>`;
+      }
+      out += circ(x, y, r * 0.337, R.p[10]) + markInstead(S, x, y, r * 0.52, r * 0.31);
+    } else if (i === 1) {
+      for (let j = 0; j < 10; j++)
+        out += shape('cookie7', x, y, r * (2.16 - j * 0.2), colors[j % 6], j * 7);
+    } else if (i === 3) {
+      for (let j = -10; j <= 10; j++) {
+        const t = r * (0.55 + 0.33 * Math.cos(j * 0.69));
+        out += box(
+          x + r * (j * 0.099 - 0.041),
+          y - t,
+          r * 0.083,
+          t * 2,
+          r * 0.05,
+          colors[Math.floor((j + 10) / 4)],
+        );
+      }
+    } else if (i === 7) {
+      for (let j = 0; j < 8; j++)
+        out += box(
+          x - r + j * r * 0.12,
+          y - r + j * r * 0.193,
+          r * (2 - j * 0.24),
+          r * (1.92 - j * 0.193),
+          r * 0.45,
+          colors[j % 6],
+        );
+    } else
+      for (let j = 0; j < 16; j++) {
+        const X = x + r * ((j % 4) - 1.5) * 0.5,
+          Y = y + r * (Math.floor(j / 4) - 1.5) * 0.5;
+        out +=
+          i === 4
+            ? shape(SHN[j % 8], X, Y, r * (0.26 + rand() * 0.26), colors[j % 6], j * 15)
+            : box(X - r * 0.235, Y - r * 0.21, r * 0.47, r * 0.42, r * 0.21, colors[j % 6]) +
+              circ(X + (j % 3 ? 0.044 : -0.044) * r, Y, r * 0.163, R.p[10]);
+      }
+  } else {
+    if (!R.light) glow(x, y, r * 1.75, R.p[30]);
+    if (!metal && !photo)
+      for (let i = 0; i < 240; i++)
+        out += circ(rand() * w, rand() * h, rand() * u * 0.002, tint, `opacity="${rand() * 0.55}"`);
+    if (
+      name === 'Supernova' ||
+      name === 'Binary suns' ||
+      name === 'Studio glow' ||
+      name === 'Stage lights'
+    ) {
+      glow(x - r * 0.42, y - r * 0.24, r * 1.19, R.c3);
+      glow(x + r * 0.49, y + r * 0.28, r * 1.23, R.acc);
+      if (!photo) {
+        out += circ(x, y, r * 0.683, base) + ring(x, y, r * 0.686, silver, r * 0.011);
+        if (name === 'Binary suns') out += circ(x + r * 0.47, y + r * 0.39, r * 0.36, shine);
+        else out += shape('spark', x - r * 0.48, y + r * 0.49, r * 0.65, '#fff');
+      } else if (name === 'Stage lights')
+        for (let i = 0; i < 6; i++)
+          out += box(x + r * (i * 0.37 - 1), y - r, r * 0.115, r * 2, r * 0.06, i % 2 ? silver : shine);
+    } else if (name === 'Silver disc' || name === 'Record') {
+      out += circ(x, y, r, silver);
+      for (let i = 0; i < 60; i++)
+        out += ring(x, y, r * (0.31 + i * 0.0114), '#101224', r * 0.003, 'opacity=".52"');
+      out += circ(x, y, r * 0.31, shine) + circ(x, y, r * 0.1, base);
+    } else if (name === 'Chrome wave' || name === 'Spectrum' || name === 'Starlanes') {
+      for (let j = 0; j < 17; j++)
+        out += `<path transform="translate(${x} ${y}) scale(${r}) rotate(${name === 'Chrome wave' ? j * 5 : -22})" d="M-1 ${-0.69 + j * 0.08} Q-.35 -1 0 0 T1 ${0.69 - j * 0.067}" fill="none" stroke="${name === 'Spectrum' ? (j % 2 ? R.acc : R.c3) : name === 'Starlanes' ? tint : silver}" stroke-width="${name === 'Starlanes' ? 0.006 : 0.048}" stroke-linecap="round"/>`;
+    } else if (name === 'Petals')
+      out += shape('flower', x, y, r * 2.45, R.c3) + shape('flower', x, y, r * 2.14, R.acc, 23);
+    else if (name === 'Machined' || name === 'Blueprint') {
+      for (let j = 0; j < 289; j++)
+        out += circ(
+          x + r * ((j % 17) - 8) * 0.114,
+          y + r * (Math.floor(j / 17) - 8) * 0.114,
+          r * 0.029,
+          name === 'Machined' ? silver : tint,
+        );
+      out += markInstead(S, x, y, r * 1.45, r);
+    } else {
+      for (let i = 0; i < 10; i++)
+        out += ring(
+          x,
+          y,
+          r * (1 - i * 0.076),
+          i % 2 ? shine : silver,
+          r * (name === 'Platinum' ? 0.073 : 0.019),
+          `transform="rotate(${i * 15} ${x} ${y}) translate(${r * 0.12} 0)"`,
+        );
+      if (name === 'Titanium') out += markInstead(S, x, y, r * 1.52, r * 0.85);
+      if (name === 'Deep field') out += shape('spark', x, y, r * 0.91, R.acc);
+    }
+  }
+  if (!material && !scene) {
+    const fade = paint(
+      wide
+        ? [
+            [0, base, 0.81],
+            [0.385, base, 0.64],
+            [0.55, base, 0],
+          ]
+        : [
+            [0, base, 0.92],
+            [0.268, base, 0.91],
+            [0.39, base, 0],
+            [0.657, base, 0],
+            [0.762, base, 0.97],
+            [1, base, 1],
+          ],
+      false,
+      !wide,
+    );
+    out += box(0, 0, w, h, 0, fade);
+  }
+  if (photo) out += phone(S, x, y, r * 1.825, r * 1.53);
+  if (material && wide) return out + coverText(S);
+  const W = wide ? w * 0.443 : w * 0.849,
+    mid = wide ? w * 0.277 : w / 2;
+  const metallic = metal || scene === 'alloy' || scene === 'perigee';
+  out += wordmark(S, mid, h * (wide ? 0.175 : 0.081), Math.min(W * 0.73, u * 0.574), 'middle');
+  if (d.version)
+    out += version(S, mid, h * (wide ? 0.427 : 0.202), W * 0.94, h * (wide ? 0.304 : 0.111), {
+      ink: metallic && !R.light ? silver : ink,
+      accent: metallic && !R.light ? shine : tint,
+      angular: metal || scene === 'alloy',
+      a: 'middle',
+    });
+  else out += markInstead(S, mid, h * (wide ? 0.427 : 0.202), W * 0.53, h * (wide ? 0.243 : 0.105));
+  const ty = h * (wide ? 0.674 : 0.805);
+  out += center(
+    mid,
+    ty,
+    W,
+    u * (wide ? 0.045 : 0.05),
+    clean(d.title).toUpperCase(),
+    ink,
+    { wg: 655, ls: 0.113 },
+    2,
+    0.72,
+  );
+  out += center(mid, h * (wide ? 0.787 : 0.888), W, u * 0.044, d.device || d.codename, tint, {
+    wg: 560,
+    ls: 0.006,
+  });
+  out += center(mid, h * (wide ? 0.885 : 0.95), W, u * 0.033, clean(d.tag).toUpperCase(), ink, {
+    wg: 575,
+    ls: 0.16,
+  });
+  return out;
+}
+for (const name of [...Object.values(collection).flat(), ...product]) LAYOUT[name] = (S) => scenic(S, name);
+
+function render({
+  layout = 'Orbit',
+  theme = 'Violet',
+  mode = 'dark',
+  logo: lk = 'theme',
+  w = 1920,
+  h = 1080,
+  data = {},
+  plain = false,
+  font = true,
+  prefix = '',
+}) {
+  uid = 0;
+  const R = roles(theme, mode);
+  const S = { w, h, R, d: data, logo: lk, plain, theme, mode, wide: w / h > 1.25, u: Math.min(w, h) };
+  const paint = plain && PLAIN[layout] ? framed(PLAIN[layout]) : LAYOUT[layout];
+  const body = paint(S);
+  const face = font ? `<style>@font-face{font-family:G;src:url(${FONT}) format('woff2')}</style>` : '';
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${face}${box(0, 0, w, h, 0, R.bg)}${section(0, 0, w, h, body)}</svg>`;
+  return prefix
+    ? svg.replace(/ id="([kl]\d+[a-z]?)"/g, ` id="${prefix}$1"`).replaceAll('url(#', 'url(#' + prefix)
+    : svg;
+}

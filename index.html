@@ -1,15 +1,186 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Synkaeon banners</title><meta name="description" content="Make release banners for the Synkaeon ROM: pick a device, a style and a colour."><meta name="theme-color" content="#12101c"><meta property="og:title" content="Synkaeon banners"><meta property="og:description" content="Pick a device, a style and a colour. Version and highlights fill in by themselves."><meta property="og:image" content="https://synkaeon-bot.github.io/banners/preview.png"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="favicon.ico"><link rel="apple-touch-icon" href="apple-touch-icon.png">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self';script-src 'self';style-src 'self' 'unsafe-inline';img-src 'self' data: blob:;font-src data:;connect-src https://raw.githubusercontent.com https://api.github.com https://data.jsdelivr.com data: blob:;base-uri 'none';form-action 'none'">
-<link rel="stylesheet" href="style.css"></head><body>
-<main><div id="v" role="img" aria-label="Preview of the banner"></div></main>
-<aside><header><h1>Synkaeon banners</h1><button id="lucky">Surprise me</button></header>
-<section><h2>Device</h2><select id="device" aria-label="Device"><option>Loading devices…</option></select><p id="note" role="status"></p></section>
-<section><h2>Style</h2><div class="chips" id="groups"></div><div class="th" id="lay"></div></section>
-<section><h2>Colour</h2><div class="sw" id="sw"></div><div class="two"><div class="seg" id="mode"><button data-v="dark">Dark</button><button data-v="light">Light</button></div><div class="seg" id="logo"><button data-v="theme">Tinted logo</button><button data-v="original">Original</button></div></div></section>
-<section><h2>Size</h2><select id="size" aria-label="Size"></select></section>
-<section id="hl"><h2>Highlights</h2><p class="mut">Tick the ones to show. Tap a line to change it.</p><div id="items"></div><button class="ghost" id="add">Add a highlight</button></section>
-<details><summary>Change the text</summary><label>Post<select id="post"></select></label><label>Version<input id="version" inputmode="decimal"></label><label>Headline<input id="title"></label><label>System<input id="tag"></label><label>Device name<input id="dname"></label></details>
-<div class="go"><button id="png">Save PNG</button><button id="link">Copy link</button><button id="svg">SVG</button></div>
-<footer>Device data: <a href="https://github.com/Synkaeon/OTA">Synkaeon/OTA</a>. Font: Google Sans Flex, OFL.</footer></aside>
-<dialog id="dlg"><p>Press and hold the picture to save it.</p><img id="big" alt="Finished banner"><div class="go"><button id="share">Share</button><button id="close">Close</button></div></dialog>
-<script src="data.js?v=2"></script><script src="kit.js?v=2"></script><script src="ota.js?v=2"></script><script src="snapshot.js?v=2"></script><script src="app.js?v=2"></script></body></html>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <title>Synkaeon Banner Studio</title>
+    <meta
+      name="description"
+      content="Design a Synkaeon release banner with official device photos and changelog highlights. Save a PNG or SVG directly on your device."
+    />
+    <meta name="theme-color" content="#151519" />
+    <meta property="og:title" content="Synkaeon Banner Studio" />
+    <meta
+      property="og:description"
+      content="Choose a device, style and colour. Download a release banner for Telegram, social posts or GitHub."
+    />
+    <meta property="og:image" content="https://synkaeon-bot.github.io/banners/preview.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="favicon.ico" />
+    <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src data:; connect-src 'self' https://raw.githubusercontent.com https://api.github.com https://data.jsdelivr.com data: blob:; base-uri 'none'; form-action 'none'"
+    />
+    <link rel="stylesheet" href="style.css?v=3" />
+  </head>
+  <body>
+    <header class="topbar">
+      <h1><span id="brand" aria-label="Synkaeon" role="img"></span><span>Banner Studio</span></h1>
+      <div class="actions">
+        <button
+          class="quiet"
+          id="lucky"
+          title="Shuffle style and colour"
+          aria-label="Shuffle style and colour"
+        >
+          <i data-icon="shuffle"></i><span>Shuffle</span>
+        </button>
+        <button class="secondary" id="link" title="Copy link" aria-label="Copy link">
+          <i data-icon="link"></i><span>Copy link</span>
+        </button>
+        <div class="save">
+          <button id="png" disabled><i data-icon="download"></i><span>Save PNG</span></button>
+          <button
+            id="more"
+            aria-label="More export options"
+            aria-expanded="false"
+            aria-controls="exportMenu"
+            disabled
+          >
+            <i data-icon="down"></i>
+          </button>
+          <div id="exportMenu" hidden>
+            <button id="svg"><i data-icon="code"></i>Save SVG</button>
+            <button id="openImage"><i data-icon="image"></i>Open PNG</button>
+          </div>
+        </div>
+      </div>
+    </header>
+    <main>
+      <section class="stage" aria-label="Banner preview">
+        <div class="stagebar">
+          <div class="dimensions">
+            <i data-icon="image"></i><span id="current"></span><span id="dims"></span>
+          </div>
+          <button id="expand" aria-label="Expand preview" title="Expand preview">
+            <i data-icon="expand"></i>
+          </button>
+        </div>
+        <div class="canvas"><div id="v" role="img" aria-label="Preview of the banner"></div></div>
+        <div id="fitNote" hidden></div>
+      </section>
+      <section class="gallery" aria-labelledby="styles">
+        <div class="sectionbar">
+          <h2 id="styles">Styles</h2>
+          <div id="groups" role="group" aria-label="Filter styles"></div>
+          <div class="arrows">
+            <button id="prev" aria-label="Previous styles"><i data-icon="left"></i></button>
+            <button id="next" aria-label="More styles"><i data-icon="right"></i></button>
+          </div>
+        </div>
+        <div id="lay" role="group" aria-label="Banner styles"></div>
+      </section>
+    </main>
+    <aside aria-label="Banner settings">
+      <section class="controls">
+        <div>
+          <div class="caption"><label for="device">Device</label><span id="status"></span></div>
+          <div class="picker">
+            <i data-icon="phone"></i>
+            <div><strong id="deviceName">Loading devices…</strong><span id="deviceInfo"></span></div>
+            <i data-icon="down"></i>
+            <select id="device" disabled></select>
+          </div>
+          <p id="note" role="status"></p>
+        </div>
+        <div>
+          <div class="caption"><label for="size">Size</label><span id="ratio"></span></div>
+          <div class="picker size">
+            <i data-icon="size"></i>
+            <div><strong id="sizeName"></strong><span id="pixels"></span></div>
+            <i data-icon="down"></i>
+            <select id="size"></select>
+          </div>
+        </div>
+      </section>
+      <section class="appearance" aria-labelledby="palette">
+        <div class="caption">
+          <h2 id="palette">Colour</h2>
+          <span id="colourName"></span>
+        </div>
+        <div id="sw" role="group" aria-label="Colour presets"></div>
+        <div class="custom">
+          <label class="spectrum"
+            ><input type="color" id="own" value="#8e81f8" aria-label="Pick custom colour"
+          /></label>
+          <label for="own">Custom colour</label>
+          <input
+            type="text"
+            id="hex"
+            aria-label="Custom hex colour"
+            maxlength="7"
+            spellcheck="false"
+            placeholder="#8E81F8"
+          />
+        </div>
+        <div class="seg" id="mode" role="group" aria-label="Banner appearance">
+          <button data-v="dark"><i data-icon="moon"></i>Dark</button>
+          <button data-v="light"><i data-icon="sun"></i>Light</button>
+        </div>
+        <label class="toggle"
+          ><span>Tint logo</span><input type="checkbox" role="switch" id="logo" checked
+        /></label>
+      </section>
+      <details id="copy">
+        <summary><i data-icon="edit"></i>Release details<i data-icon="down"></i></summary>
+        <div class="fields">
+          <label>Post<select id="post"></select></label>
+          <label>Version<input id="version" inputmode="decimal" maxlength="18" /></label>
+          <label>Headline<input id="title" maxlength="200" /></label>
+          <label>System<input id="tag" maxlength="100" /></label>
+          <label>Device name<input id="dname" maxlength="200" /></label>
+        </div>
+      </details>
+      <details id="hl">
+        <summary>
+          <i data-icon="list"></i>Highlights<span id="count"></span><i data-icon="down"></i>
+        </summary>
+        <p id="usage"></p>
+        <button id="useList" class="secondary">Show highlights on banner</button>
+        <div id="items"></div>
+        <button class="secondary" id="add"><i data-icon="plus"></i>Add a highlight</button>
+      </details>
+      <footer>
+        <a href="https://github.com/Synkaeon/OTA" target="_blank" rel="noopener noreferrer"
+          >Synkaeon/OTA <i data-icon="out"></i></a
+        ><a href="OFL.txt" target="_blank" rel="noopener">Google Sans Flex · OFL</a>
+      </footer>
+    </aside>
+    <div id="toast" role="status"></div>
+    <dialog id="dlg" aria-labelledby="help">
+      <div class="dialogbar">
+        <h2 id="help">Preview</h2>
+        <button id="close" aria-label="Close"><i data-icon="close"></i></button>
+      </div>
+      <img id="big" alt="Finished banner" />
+      <div class="actions">
+        <button id="share" class="secondary">Share</button
+        ><a id="saveFile" class="primary" download>Download</a>
+      </div>
+    </dialog>
+    <dialog id="copyDialog" aria-labelledby="copyTitle">
+      <h2 id="copyTitle">Copy banner link</h2>
+      <p id="copyHelp">Select and copy the address below.</p>
+      <input id="address" aria-label="Banner URL" readonly /><button id="done" class="secondary">
+        Done
+      </button>
+    </dialog>
+    <script src="data.js?v=3"></script>
+    <script src="scenes.js?v=3"></script>
+    <script src="kit.js?v=3"></script>
+    <script src="ota.js?v=3"></script>
+    <script src="snapshot.js?v=3"></script>
+    <script src="app.js?v=3"></script>
+  </body>
+</html>

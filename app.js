@@ -1,30 +1,625 @@
-const $=i=>document.getElementById(i),face=document.createElement('style');face.textContent=`@font-face{font-family:G;src:url(${FONT})}`;document.head.append(face);
-const SIZES={'Telegram and X, 1600 x 800':[1600,800],'Wide 16:9, 1920 x 1080':[1920,1080],'Square, 1080 x 1080':[1080,1080],'Portrait 4:5, 1080 x 1350':[1080,1350],'Story 9:16, 1080 x 1920':[1080,1920],'Header 3:1, 1500 x 500':[1500,500],'GitHub, 1280 x 640':[1280,640],'YouTube, 2560 x 1440':[2560,1440],'4K, 3840 x 2160':[3840,2160]};
-const POSTS={'Release':{},'Security update':{version:'',title:'Security update'},'New device':{version:'',title:'Now official'},'Coming soon':{version:'',title:'Coming soon'},'Testers wanted':{version:'',title:'Testers wanted'}};
-const st={style:'Phone and highlights',color:'Violet',mode:'dark',logo:'theme',size:Object.keys(SIZES)[0],post:'Release',group:'Highlights',version:'',title:'',tag:'',device:'',codename:'',items:[],photo:null,devices:[]};let devices=[],own='#7c6ef5';const photos={};
-const theme=()=>{if(st.color.startsWith('#'))THEMES.Own=ownTheme(st.color);return st.color.startsWith('#')?'Own':st.color};
-const data=()=>({version:st.version,title:st.title,tag:st.tag,device:st.device,codename:st.codename,date:st.date,maintainer:st.maintainer,photo:st.photo,devices:st.devices,listTitle:st.version?`Highlights of ${st.version}`:'Highlights',items:st.items.filter(i=>i.on&&i.title).slice(0,8).map(i=>[i.icon,i.title,i.text])});
-const opts=(o={})=>({layout:st.style,theme:theme(),mode:st.mode,logo:st.logo,w:SIZES[st.size][0],h:SIZES[st.size][1],font:false,data:data(),...o});
-const mark=(p,f)=>{for(const b of $(p).children){const y=f(b);b.classList.toggle(p==='lay'||p==='sw'?'on2':'on',y);if(b.tagName==='BUTTON')b.setAttribute('aria-pressed',y)}};
-function draw(){$('v').innerHTML=render(opts());mark('lay',b=>b.dataset.v===st.style);mark('sw',b=>b.dataset.v?b.dataset.v===st.color:st.color.startsWith('#'));for(const i of ['mode','logo'])mark(i,b=>b.dataset.v===st[i]);mark('groups',b=>b.dataset.v===st.group);
- const u=new URLSearchParams;if(st.codename)u.set('device',st.codename);u.set('style',st.style);u.set('color',st.color.replace('#',''));if(st.mode!=='dark')u.set('mode',st.mode);if(st.logo!=='theme')u.set('logo',st.logo);u.set('size',SIZES[st.size].join('x'));if(st.post!=='Release')u.set('post',st.post);try{history.replaceState(null,'','?'+u+location.hash)}catch{}}
-let tm;const thumbs=()=>{clearTimeout(tm);tm=setTimeout(()=>{[...$('lay').children].forEach((b,n)=>b.firstChild.innerHTML=render(opts({layout:b.dataset.v,w:640,h:360})).replace(/ id="([kl]\d+[a-z]?)"/g,` id="t${n}$1"`).replace(/url\(#/g,`url(#t${n}`))},150)},both=()=>{draw();thumbs()};
-function styles(){$('lay').innerHTML='';for(const l of GROUPS[st.group]){const b=document.createElement('button');b.dataset.v=l;b.innerHTML='<div></div><span></span>';b.lastChild.textContent=l;b.onclick=()=>{st.style=l;draw()};$('lay').append(b)}thumbs()}
-function fields(){$('version').value=st.version;$('title').value=st.title;$('tag').value=st.tag;$('dname').value=st.device;$('post').value=st.post;$('items').innerHTML='';st.items.forEach((q,i)=>{const d=document.createElement('div'),mk=(t,c,l)=>{const e=document.createElement('input');e.type=t;e.className=c;e.setAttribute('aria-label',l);return e};d.className='it';const c=mk('checkbox','','Show highlight '+(i+1)),a=mk('text','t','Highlight '+(i+1)),b=mk('text','x','Explanation '+(i+1));c.checked=q.on;a.value=q.title;b.value=q.text;b.placeholder='Explanation (optional)';const f=()=>d.classList.toggle('off',!q.on);f();c.onchange=()=>{q.on=c.checked;f();both()};a.oninput=()=>{q.title=a.value;q.icon=iconFor(a.value+' '+q.text);both()};b.oninput=()=>{q.text=b.value;both()};d.append(c,a,b);$('items').append(d)})}
-async function pick(code){const D=devices.find(d=>d.codename===code);const p=POSTS[st.post]||{};if(!D){Object.assign(st,{codename:'',photo:null,version:p.version??'1.0',title:p.title||'New release',tag:st.tag||'Android 17 QPR2',device:'',date:'',maintainer:''});if(!st.items.length)st.items=[]}
- else Object.assign(st,{codename:D.codename,device:D.device||D.codename,version:p.version??(D.version||''),title:p.title||D.title||'Coming soon',tag:D.android||st.tag||'',date:D.date||'',maintainer:D.maintainer||'',items:(D.items||[]).map(i=>({...i})),photo:photos[D.codename]||null});
- $('note').textContent=D&&!D.ready?'No build is published for this device yet.':'';fields();both();if(D?.hasPhoto&&!photos[D.codename]){photos[D.codename]=await photoOf(D.codename);if(st.codename===D.codename){st.photo=photos[D.codename];both()}}
- if(devices.some(d=>d.ready&&d.hasPhoto&&!photos[d.codename]))Promise.all(devices.filter(d=>d.ready&&d.hasPhoto).map(async d=>d.photo=photos[d.codename]??=await photoOf(d.codename))).then(()=>{st.devices=devices.filter(d=>d.ready);if(st.style==='All devices'||st.group==='Phone')both()})}
-function deviceList(code){const s=$('device');s.innerHTML='';const g=(t,L,f)=>{if(!L.length)return;const o=document.createElement('optgroup');o.label=t;for(const d of L)o.append(new Option(f(d),d.codename));s.append(o)};g('Official',devices.filter(d=>d.ready),d=>`${d.device} (${d.codename}), ${d.version}`);g('No build yet',devices.filter(d=>!d.ready),d=>d.codename);s.append(new Option('Another device, type it yourself',''));s.value=devices.some(d=>d.codename===code)?code:(devices.find(d=>d.ready)?.codename??'');s.onchange=()=>pick(s.value);st.devices=devices.filter(d=>d.ready)}
-const blob=()=>new Promise((ok,no)=>{const o=opts({font:true}),i=new Image,u=URL.createObjectURL(new Blob([render(o)],{type:'image/svg+xml'}));i.onload=async()=>{const c=document.createElement('canvas');c.width=o.w;c.height=o.h;const g=c.getContext('2d');g.drawImage(i,0,0);await new Promise(r=>setTimeout(r,250));g.clearRect(0,0,o.w,o.h);g.drawImage(i,0,0);URL.revokeObjectURL(u);c.toBlob(b=>b?ok(b):no(new Error('empty')),'image/png')};i.onerror=()=>no(new Error('picture'));i.src=u});
-const file=x=>['Synkaeon',st.version,st.codename,st.style,SIZES[st.size].join('x')].filter(Boolean).join(' ').replace(/[\\/:*?"<>|]+/g,' ')+'.'+x, down=(b,n)=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9000)};
-const inApp=()=>!!window.TelegramWebviewProxy||/tgWebApp/.test(location.hash)||/Telegram|Instagram|FBAN/i.test(navigator.userAgent);
-$('png').onclick=async()=>{const b=$('png');b.disabled=true;b.textContent='Saving…';try{const f=await blob();if(inApp()){$('big').src=URL.createObjectURL(f);const F=new File([f],file('png'),{type:'image/png'}),can=navigator.canShare?.({files:[F]});$('share').hidden=!can;$('share').onclick=()=>navigator.share({files:[F]}).catch(()=>{});$('dlg').showModal()}else down(f,file('png'));b.textContent='Saved'}catch{b.textContent='Did not work, try again'}finally{b.disabled=false;setTimeout(()=>b.textContent='Save PNG',2200)}};$('close').onclick=()=>$('dlg').close();
-$('svg').onclick=()=>down(new Blob([render(opts({font:true}))],{type:'image/svg+xml'}),file('svg'));$('link').onclick=async()=>{const b=$('link');try{await navigator.clipboard.writeText(location.href.split('#')[0]);b.textContent='Copied'}catch{b.textContent='Copy the address bar'}setTimeout(()=>b.textContent='Copy link',2200)};
-$('lucky').onclick=()=>{const r=a=>a[Math.floor(Math.random()*a.length)];st.group=r(Object.keys(GROUPS));st.style=r(GROUPS[st.group]);st.color=r(Object.keys(THEMES).filter(t=>t!=='Own'));st.mode=Math.random()<.7?'dark':'light';styles();draw()};$('add').onclick=()=>{st.items.push({on:true,icon:'star',title:'',text:''});fields();$('items').lastChild.children[1].focus()};
-for(const g in GROUPS){const b=document.createElement('button');b.dataset.v=g;b.textContent=g;b.onclick=()=>{st.group=g;styles();draw()};$('groups').append(b)}
-for(const t in THEMES){const b=document.createElement('button');b.dataset.v=t;b.title=t;b.setAttribute('aria-label',t);b.style.background=`linear-gradient(135deg,${THEMES[t].p[70]} 56%,${THEMES[t].t[80]} 56%)`;b.onclick=()=>{st.color=t;both()};$('sw').append(b)}{const l=document.createElement('label'),i=document.createElement('input');i.type='color';i.value=own;i.setAttribute('aria-label','Your own colour');i.oninput=()=>{st.color=own=i.value;both()};l.title='Your own colour';l.append(i);$('sw').append(l)}
-for(const i of ['mode','logo'])for(const b of $(i).children)b.onclick=()=>{st[i]=b.dataset.v;both()};for(const s in SIZES)$('size').add(new Option(s));$('size').onchange=e=>{st.size=e.target.value;draw()};for(const p in POSTS)$('post').add(new Option(p));$('post').onchange=e=>{st.post=e.target.value;pick($('device').value)};
-$('version').oninput=e=>{st.version=e.target.value.replace(/[^\d.]/g,'');both()};for(const [i,k] of [['title','title'],['tag','tag'],['dname','device']])$(i).oninput=e=>{st[k]=e.target.value;both()};
-(async()=>{const q=new URLSearchParams(location.search),v=k=>q.get(k)||'';const low=(o,x)=>Object.keys(o).find(k=>k.toLowerCase()===x.toLowerCase().replace(/[-_+]/g,' '));st.style=low(LAYOUT,v('style'))||st.style;st.color=low(THEMES,v('color'))||(/^[0-9a-f]{6}$/i.test(v('color'))?'#'+v('color').toLowerCase():st.color);if(['dark','light'].includes(v('mode')))st.mode=v('mode');if(v('logo')==='original')st.logo='original';st.size=Object.keys(SIZES).find(s=>SIZES[s].join('x')===v('size'))||st.size;$('size').value=st.size;st.post=low(POSTS,v('post'))||st.post;st.group=Object.keys(GROUPS).find(g=>GROUPS[g].includes(st.style));if(st.style==='All devices')st.group='Phone';
- await document.fonts.load('20px G');try{devices=await loadDevices();if(!devices.length)throw 0}catch{devices=SNAPSHOT;$('note').textContent=''}devices.sort((a,b)=>(b.ready|0)-(a.ready|0)||(a.device||a.codename).localeCompare(b.device||b.codename));deviceList(v('device').toLowerCase());styles();await pick($('device').value);if(devices===SNAPSHOT)$('note').textContent='GitHub cannot be reached, so these details may be out of date.';document.body.dataset.ready=1})();
+const $ = (i) => document.getElementById(i),
+  face = document.createElement('style');
+face.textContent = `@font-face{font-family:G;font-weight:100 1000;src:url(${FONT})}`;
+document.head.append(face);
+const SIZES = {
+  'Telegram and X, 1600 x 800': [1600, 800],
+  'Wide 16:9, 1920 x 1080': [1920, 1080],
+  'Square, 1080 x 1080': [1080, 1080],
+  'Portrait 4:5, 1080 x 1350': [1080, 1350],
+  'Story 9:16, 1080 x 1920': [1080, 1920],
+  'Header 3:1, 1500 x 500': [1500, 500],
+  'GitHub, 1280 x 640': [1280, 640],
+  'YouTube, 2560 x 1440': [2560, 1440],
+  '4K, 3840 x 2160': [3840, 2160],
+};
+const POSTS = {
+  Release: {},
+  'Security update': { version: '', title: 'Security update' },
+  'New device': { version: '', title: 'Now official' },
+  'Coming soon': { version: '', title: 'Coming soon' },
+  'Testers wanted': { version: '', title: 'Testers wanted' },
+};
+const st = {
+  style: 'First light',
+  color: 'Violet',
+  mode: 'dark',
+  logo: 'theme',
+  size: Object.keys(SIZES)[0],
+  post: 'Release',
+  group: 'Featured',
+  version: '',
+  title: '',
+  tag: '',
+  device: '',
+  codename: '',
+  items: [],
+  photo: null,
+  devices: [],
+};
+let devices = [],
+  own = '#7c6ef5';
+const photos = Object.create(null);
+const theme = () => {
+  if (st.color.startsWith('#')) THEMES.Own = ownTheme(st.color);
+  return st.color.startsWith('#') ? 'Own' : st.color;
+};
+const data = () => ({
+  version: st.version,
+  title: st.title,
+  tag: st.tag,
+  device: st.device,
+  codename: st.codename,
+  date: st.date,
+  maintainer: st.maintainer,
+  photo: st.photo,
+  devices: st.devices,
+  listTitle: st.version ? `Highlights of ${st.version}` : 'Highlights',
+  items: st.items
+    .filter((i) => i.on && i.title)
+    .slice(0, 12)
+    .map((i) => [i.icon, i.title, i.text]),
+});
+const opts = (o = {}) => ({
+  layout: st.style,
+  theme: theme(),
+  mode: st.mode,
+  logo: st.logo,
+  w: SIZES[st.size][0],
+  h: SIZES[st.size][1],
+  font: false,
+  data: data(),
+  ...o,
+});
+function fields() {
+  $('version').value = st.version;
+  $('title').value = st.title;
+  $('tag').value = st.tag;
+  $('dname').value = st.device;
+  $('post').value = st.post;
+  $('items').innerHTML = '';
+  st.items.forEach((q, i) => {
+    const d = document.createElement('div'),
+      mk = (t, c, l) => {
+        const e = document.createElement('input');
+        e.type = t;
+        e.className = c;
+        e.setAttribute('aria-label', l);
+        return e;
+      };
+    d.className = 'it';
+    const c = mk('checkbox', '', 'Show highlight ' + (i + 1)),
+      a = mk('text', 't', 'Highlight ' + (i + 1)),
+      b = mk('text', 'x', 'Explanation ' + (i + 1));
+    c.checked = q.on;
+    a.value = q.title;
+    b.value = q.text;
+    b.placeholder = 'Explanation (optional)';
+    const f = () => d.classList.toggle('off', !q.on);
+    f();
+    c.onchange = () => {
+      q.on = c.checked;
+      f();
+      both();
+    };
+    a.oninput = () => {
+      q.title = a.value;
+      q.icon = iconFor(a.value + ' ' + q.text);
+      both();
+    };
+    b.oninput = () => {
+      q.text = b.value;
+      q.icon = iconFor(q.title + ' ' + q.text);
+      both();
+    };
+    const del = document.createElement('button');
+    del.textContent = '×';
+    del.setAttribute('aria-label', 'Remove highlight ' + (i + 1));
+    del.onclick = () => {
+      st.items.splice(i, 1);
+      fields();
+      both();
+      $('add').focus();
+    };
+    d.append(c, a, b, del);
+    $('items').append(d);
+  });
+}
+async function pick(code) {
+  const D = devices.find((d) => d.codename === code);
+  const p = POSTS[st.post] || {};
+  if (!D) {
+    Object.assign(st, {
+      codename: '',
+      photo: null,
+      version: p.version ?? '',
+      title: p.title || 'New release',
+      tag: '',
+      device: '',
+      date: '',
+      maintainer: '',
+      items: [],
+    });
+  } else
+    Object.assign(st, {
+      codename: D.codename,
+      device: D.device || D.codename,
+      version: p.version ?? (D.version || ''),
+      title: p.title || D.title || (D.ready ? 'New release' : 'Coming soon'),
+      tag: D.android || '',
+      date: D.date || '',
+      maintainer: D.maintainer || '',
+      items: (D.items || []).map((i) => ({ ...i })),
+      photo: photos[D.codename] || null,
+    });
+  $('note').textContent =
+    D && !D.ready
+      ? 'No build is published for this device yet.'
+      : offline || D?.error
+        ? 'Using saved release data. Details may be out of date.'
+        : '';
+  fields();
+  if (!D) $('copy').open = true;
+  both();
+  if (D?.hasPhoto && !photos[D.codename]) {
+    photos[D.codename] = await fetchPhoto(D.codename);
+    if (st.codename === D.codename && st.device === (D.device || D.codename)) {
+      st.photo = D.photo = photos[D.codename];
+      both();
+    }
+  }
+  if (st.style === 'All devices')
+    await mapLimited(
+      devices.filter((d) => d.ready && d.hasPhoto),
+      async (d) => (d.photo = photos[d.codename] ??= await fetchPhoto(d.codename)),
+    ).then(() => {
+      st.devices = devices.filter((d) => d.ready);
+      if (st.style === 'All devices' || st.group === 'Phone') both();
+    });
+}
+function deviceList(code) {
+  const s = $('device');
+  s.innerHTML = '';
+  const g = (t, L, f) => {
+    if (!L.length) return;
+    const o = document.createElement('optgroup');
+    o.label = t;
+    for (const d of L) o.append(new Option(f(d), d.codename));
+    s.append(o);
+  };
+  g(
+    'Official',
+    devices.filter((d) => d.ready),
+    (d) => `${d.device} (${d.codename}), ${d.version}`,
+  );
+  g(
+    'No build yet',
+    devices.filter((d) => !d.ready),
+    (d) => d.codename,
+  );
+  s.append(new Option('Another device, type it yourself', ''));
+  s.value = devices.some((d) => d.codename === code)
+    ? code
+    : (devices.find((d) => d.ready)?.codename ?? '');
+  s.onchange = () => pick(s.value);
+  st.devices = devices.filter((d) => d.ready);
+}
+const blob = () =>
+  new Promise((ok, no) => {
+    const o = opts({ font: true }),
+      i = new Image(),
+      u = URL.createObjectURL(new Blob([render(o)], { type: 'image/svg+xml' }));
+    i.onload = async () => {
+      const c = document.createElement('canvas');
+      c.width = o.w;
+      c.height = o.h;
+      const g = c.getContext('2d');
+      g.drawImage(i, 0, 0);
+      await new Promise((r) => setTimeout(r, 250));
+      g.clearRect(0, 0, o.w, o.h);
+      g.drawImage(i, 0, 0);
+      URL.revokeObjectURL(u);
+      c.toBlob((b) => (b ? ok(b) : no(new Error('empty'))), 'image/png');
+    };
+    i.onerror = () => {
+      URL.revokeObjectURL(u);
+      no(new Error('picture'));
+    };
+    i.src = u;
+  });
+const file = (x) =>
+    ['Synkaeon', st.version, st.codename, st.style, SIZES[st.size].join('x')]
+      .filter(Boolean)
+      .join(' ')
+      .replace(/[\\/:*?"<>|]+/g, ' ') +
+    '.' +
+    x,
+  down = (b, n) => {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(b);
+    a.download = n;
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 9000);
+  };
+const inApp = () =>
+  !!window.TelegramWebviewProxy ||
+  /tgWebApp/.test(location.hash) ||
+  /Telegram|Instagram|FBAN/i.test(navigator.userAgent);
+let offline = false,
+  tm;
+const queue = new Map();
+function fetchPhoto(c) {
+  if (!queue.has(c)) queue.set(c, photoOf(c));
+  return queue.get(c);
+}
+const icons = {
+  shuffle: 'M3 6h3c6 0 6 12 12 12h3m-3-3 3 3-3 3M3 18h3q2 0 4-3m4-6q2-3 4-3h3m-3-3 3 3-3 3',
+  link: 'M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-2 2M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l2-2',
+  download: 'M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5',
+  down: 'M6 9l6 6 6-6',
+  code: 'M7 6l-6 6 6 6m10-12 6 6-6 6M14 3l-4 18',
+  image: 'M3 4h18v16H3zM3 17l6-6 5 5 3-3 4 4M16 8h1v1h-1z',
+  expand: 'M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6',
+  left: 'M15 6l-6 6 6 6',
+  right: 'M9 6l6 6-6 6',
+  phone: 'M7 2h10q2 0 2 2v16q0 2-2 2H7q-2 0-2-2V4q0-2 2-2M11 18h2',
+  size: 'M2 8V4h4m12 0h4v4M2 16v4h4m12 0h4v-4M6 8h12v8H6z',
+  moon: 'M20 15A9 9 0 0 1 9 4a9 9 0 1 0 11 11Z',
+  sun: 'M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 1v2m0 18v2M1 12h2m18 0h2M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2',
+  edit: 'M4 20l1-5L17 3l4 4L9 19zM14 6l4 4',
+  list: 'M4 6h1m4 0h12M4 12h1m4 0h12M4 18h1m4 0h12',
+  plus: 'M12 4v16M4 12h16',
+  out: 'M6 18 18 6M7 6h11v11',
+  close: 'M5 5l14 14M5 19 19 5',
+};
+for (const i of document.querySelectorAll('[data-icon]'))
+  i.innerHTML = `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="${icons[i.dataset.icon]}"/></svg>`;
+document.documentElement.style.setProperty(
+  '--tick',
+  `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M3 10l5 5 9-10' fill='none' stroke='%23171128' stroke-width='2.6'/%3E%3C/svg%3E")`,
+);
+$('brand').innerHTML =
+  `<svg viewBox="0 0 200 ${lh('line', 200)}">${logo('line', 0, 0, 200, roles('Violet', 'dark'), 'original')}</svg>`
+    .replaceAll('id="l1', 'id="brand1')
+    .replaceAll('url(#l1', 'url(#brand1');
+function mark(id, val) {
+  for (const b of $(id).children) {
+    const on = b.dataset.v === val;
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-pressed', String(on));
+  }
+}
+const slug = (v) => v.toLowerCase().replaceAll(' ', '-');
+const textOf = (id, s) => ($(id).textContent = s);
+const phoneStyle = () => [...GROUPS.Phone].includes(st.style);
+function draw() {
+  const o = opts(),
+    v = $('v');
+  v.style.setProperty('--aspect', o.w / o.h);
+  v.innerHTML = render(o);
+  v.setAttribute(
+    'aria-label',
+    [
+      st.style,
+      st.device,
+      st.version,
+      st.title,
+      st.tag,
+      ...Array.from(v.querySelectorAll('text:not([aria-hidden])'), (t) => t.textContent),
+    ]
+      .filter(Boolean)
+      .filter((t, i, a) => i === a.indexOf(t))
+      .join('. '),
+  );
+  mark('lay', st.style);
+  mark('groups', st.group);
+  mark('sw', st.color);
+  mark('mode', st.mode);
+  $('logo').checked = st.logo === 'theme';
+  const isHex = st.color.startsWith('#'),
+    hex = isHex ? st.color : THEMES[st.color].p[60];
+  $('own').value = hex;
+  if (document.activeElement !== $('hex')) $('hex').value = hex.toUpperCase();
+  $('own').parentElement.classList.toggle('on', isHex);
+  textOf('colourName', isHex ? 'Custom' : st.color);
+  textOf('current', st.style);
+  textOf('dims', o.w + ' × ' + o.h);
+  textOf('sizeName', st.size.split(',')[0]);
+  textOf('pixels', o.w + ' × ' + o.h + ' px');
+  const gcd = (a, b) => (b ? gcd(b, a % b) : a),
+    g = gcd(o.w, o.h);
+  textOf('ratio', o.w / g + ':' + o.h / g);
+  textOf('deviceName', st.device || st.codename || 'Custom device');
+  textOf('deviceInfo', [st.codename, st.version && 'v' + st.version, st.tag].filter(Boolean).join('  ·  '));
+  textOf('status', offline ? 'Snapshot' : st.codename ? 'OTA' : 'Custom');
+  $('status').dataset.live = String(!offline && !!st.codename);
+  textOf('count', o.data.items.length);
+  const uses = GROUPS.Highlights.includes(st.style);
+  $('useList').hidden = uses;
+  textOf(
+    'usage',
+    st.style === 'Tiles'
+      ? 'Tiles shows the first two selected highlights.'
+      : uses
+        ? 'Choose up to 12. Long explanations may be shortened or omitted.'
+        : 'This style has no highlight list.',
+  );
+  const missing = st.style === 'All devices' ? st.devices.some((d) => !d.photo) : phoneStyle() && !st.photo;
+  const note = missing
+    ? 'No matching photo · using the Synkaeon mark'
+    : uses && !o.data.items.length
+      ? 'No highlights selected'
+      : v.querySelector('[data-truncated]')
+        ? 'Some text was shortened to fit'
+        : '';
+  textOf('fitNote', note);
+  $('fitNote').hidden = !note;
+  const q = new URLSearchParams({
+    device: st.codename,
+    style: slug(st.style),
+    color: slug(st.color.replace('#', '')),
+    mode: st.mode,
+    logo: st.logo,
+    size: SIZES[st.size].join('x'),
+    post: slug(st.post),
+  });
+  try {
+    history.replaceState(null, '', '?' + q + location.hash);
+  } catch {}
+}
+function thumbs() {
+  clearTimeout(tm);
+  tm = setTimeout(() => {
+    const box = $('lay').getBoundingClientRect();
+    [...$('lay').children].forEach((b, i) => {
+      const rect = b.getBoundingClientRect();
+      if (rect.left > box.right + 160 || rect.right < box.left - 160) {
+        b.firstChild.replaceChildren();
+        return;
+      }
+      const config = opts({ layout: b.dataset.v, w: 640, h: 360, prefix: 't' + i + '_' });
+      b.firstChild.innerHTML = render(config);
+    });
+  }, 85);
+}
+function both() {
+  draw();
+  thumbs();
+}
+function scrollButtons() {
+  const l = $('lay');
+  $('prev').disabled = l.scrollLeft < 2;
+  $('next').disabled = l.scrollLeft + l.clientWidth >= l.scrollWidth - 2;
+}
+function choose(name) {
+  st.style = name;
+  if (name === 'All devices')
+    mapLimited(st.devices, async (d) => {
+      if (d.hasPhoto) d.photo = photos[d.codename] = await fetchPhoto(d.codename);
+    }).then(both);
+  both();
+}
+function button(id, v, fn) {
+  const b = document.createElement('button');
+  b.dataset.v = v;
+  b.textContent = v;
+  b.onclick = fn;
+  $(id).append(b);
+  return b;
+}
+function styles() {
+  $('lay').replaceChildren();
+  for (const name of filters[st.group]) {
+    const b = button('lay', name, () => choose(name));
+    b.innerHTML = '<div aria-hidden="true"></div><span>' + name + '</span>';
+  }
+  $('lay').scrollLeft = 0;
+  scrollButtons();
+  thumbs();
+}
+$('lay').onscroll = window.onresize = () => {
+  scrollButtons();
+  thumbs();
+};
+for (const id of ['prev', 'next'])
+  $(id).onclick = () => $('lay').scrollBy({ left: (id === 'next' ? 1 : -1) * $('lay').clientWidth * 0.82 });
+filters['No phone'] = Object.keys(LAYOUT).filter((k) => !GROUPS.Phone.includes(k));
+for (const group of [
+  'Featured',
+  'Phone',
+  'No phone',
+  ...Object.keys(filters).filter((g) => !['Phone', 'Featured', 'No phone'].includes(g)),
+])
+  button('groups', group, () => {
+    st.group = group;
+    styles();
+    draw();
+  });
+for (const name in THEMES) {
+  const b = button('sw', name, () => {
+    st.color = name;
+    both();
+  });
+  b.textContent = '';
+  b.title = name;
+  b.setAttribute('aria-label', name);
+  b.style.setProperty('--tone', THEMES[name].p[70]);
+  b.style.setProperty('--accent', THEMES[name].t[80]);
+}
+$('hex').oninput = $('own').oninput = (e) => {
+  const v = e.target.value.replace('#', '');
+  if (/^[\da-f]{6}$/i.test(v)) {
+    st.color = '#' + v.toLowerCase();
+    both();
+  }
+};
+$('hex').onblur = () => setTimeout(draw);
+$('logo').onchange = (e) => {
+  st.logo = e.target.checked ? 'theme' : 'original';
+  both();
+};
+for (const b of $('mode').children)
+  b.onclick = () => {
+    st.mode = b.dataset.v;
+    both();
+  };
+for (const s in SIZES) $('size').add(new Option(s));
+$('size').onchange = (e) => {
+  st.size = e.target.value;
+  draw();
+};
+for (const p in POSTS) $('post').add(new Option(p));
+$('post').onchange = (e) => {
+  st.post = e.target.value;
+  const d = devices.find((d) => d.codename === st.codename);
+  st.version = POSTS[st.post].version ?? d?.version ?? '';
+  st.title = POSTS[st.post].title || d?.title || 'New release';
+  fields();
+  both();
+};
+for (const [id, k] of [
+  ['version', 'version'],
+  ['title', 'title'],
+  ['tag', 'tag'],
+  ['dname', 'device'],
+])
+  $(id).oninput = (e) => {
+    if (id === 'dname')
+      st.photo =
+        e.target.value === devices.find((q) => q.codename === st.codename)?.device
+          ? photos[st.codename]
+          : null;
+    st[k] = id === 'version' ? e.target.value.replace(/[^\d.]/g, '') : e.target.value;
+    both();
+  };
+$('useList').onclick = () => {
+  st.group = 'Highlights';
+  styles();
+  choose('List');
+};
+$('add').onclick = () => {
+  if (st.items.length >= 12) return notifyUser('Up to 12 highlights');
+  st.items.push({ on: true, icon: 'star', title: '', text: '' });
+  fields();
+  $('items').lastChild.children[1].focus();
+};
+$('lucky').onclick = () => {
+  const rand = (a) => a[Math.floor(Math.random() * a.length)];
+  st.color = rand(Object.keys(THEMES).filter((t) => t !== 'Own'));
+  st.group = ['Phone', 'No phone'].includes(st.group) ? st.group : rand(Object.keys(filters));
+  styles();
+  choose(rand(filters[st.group]));
+};
+let toastTimer;
+function notifyUser(s) {
+  clearTimeout(toastTimer);
+  textOf('toast', s);
+  toastTimer = setTimeout(() => textOf('toast', ''), 3500);
+}
+function menu(open) {
+  $('exportMenu').hidden = !open;
+  $('more').setAttribute('aria-expanded', open);
+}
+$('more').onclick = () => menu($('exportMenu').hidden);
+document.addEventListener('click', (e) => {
+  if (!e.target.closest('.save')) menu(false);
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && !$('exportMenu').hidden) {
+    menu(false);
+    $('more').focus();
+  }
+});
+function show(b, name, preview = false) {
+  const f = new File([b], name, { type: b.type });
+  $('big').src = URL.createObjectURL(b);
+  $('saveFile').href = $('big').src;
+  $('saveFile').download = name;
+  textOf(
+    'help',
+    preview ? st.style : b.type === 'image/png' ? 'Press and hold to save the image' : 'Save the SVG file',
+  );
+  $('share').hidden = !navigator.canShare?.({ files: [f] });
+  $('share').onclick = () => navigator.share({ files: [f] }).catch(() => {});
+  $('dlg').showModal();
+}
+$('dlg').onclose = () => URL.revokeObjectURL($('big').src);
+$('close').onclick = () => $('dlg').close();
+const vector = () => new Blob([render(opts({ font: true }))], { type: 'image/svg+xml' });
+$('expand').onclick = () => show(vector(), file('svg'), true);
+$('svg').onclick = () => {
+  menu(false);
+  (inApp() ? show : down)(vector(), file('svg'));
+};
+$('png').onclick = $('openImage').onclick = async (e) => {
+  menu(false);
+  const name = file('png'),
+    open = e.currentTarget.id === 'openImage' || inApp() || matchMedia('(pointer:coarse)').matches;
+  $('png').disabled = true;
+  try {
+    const b = await blob();
+    (open ? show : down)(b, name);
+  } catch {
+    notifyUser('PNG export failed. Try a smaller size or save SVG.');
+  } finally {
+    $('png').disabled = false;
+  }
+};
+$('link').onclick = async () => {
+  const url = location.href.split('#')[0];
+  const msg = 'Link includes the preset, without manual text edits.';
+  try {
+    await navigator.clipboard.writeText(url);
+    notifyUser('Copied. ' + msg);
+  } catch {
+    $('address').value = url;
+    textOf('copyHelp', msg);
+    $('copyDialog').showModal();
+    $('address').select();
+  }
+};
+$('done').onclick = () => $('copyDialog').close();
+(async () => {
+  const q = new URLSearchParams(location.search),
+    v = (k) => q.get(k) || '';
+  const low = (o, x) =>
+    Object.keys(o).find((k) => k.toLowerCase() === x.toLowerCase().replace(/[-_+]/g, ' '));
+  st.style = low(LAYOUT, v('style')) || st.style;
+  st.color =
+    low(THEMES, v('color')) ||
+    (/^[0-9a-f]{6}$/i.test(v('color')) ? '#' + v('color').toLowerCase() : st.color);
+  if (['dark', 'light'].includes(v('mode'))) st.mode = v('mode');
+  if (v('logo') === 'original') st.logo = 'original';
+  st.size = Object.keys(SIZES).find((s) => SIZES[s].join('x') === v('size')) || st.size;
+  $('size').value = st.size;
+  st.post = low(POSTS, v('post')) || st.post;
+  st.group = Object.keys(filters).find((g) => filters[g].includes(st.style));
+  await document.fonts.load('20px G').catch(() => {});
+  $('v').style.setProperty('--aspect', SIZES[st.size][0] / SIZES[st.size][1]);
+  $('v').innerHTML = render(opts({ data: { title: 'Synkaeon' } }));
+  try {
+    devices = await loadDevices();
+    if (!devices.length || devices.every((d) => d.error)) throw Error();
+  } catch {
+    devices = SNAPSHOT;
+    offline = true;
+  }
+  devices.sort(
+    (a, b) =>
+      (b.ready | 0) - (a.ready | 0) || (a.device || a.codename).localeCompare(b.device || b.codename),
+  );
+  const code = v('device').toLowerCase();
+  if (code && !devices.some((d) => d.codename === code) && /^[\w.-]+$/.test(code))
+    devices.push({ codename: code });
+  deviceList(code);
+  if (q.has('device') && !code) $('device').value = '';
+  styles();
+  await pick($('device').value);
+  $('device').disabled = $('png').disabled = $('more').disabled = false;
+  document.body.dataset.ready = 1;
+  $('lay').querySelector('.on')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  if (location.protocol === 'https:' && 'serviceWorker' in navigator)
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+})();
