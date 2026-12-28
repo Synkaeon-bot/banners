@@ -11,6 +11,7 @@
     <script src="assets/js/mono.js"></script>
     <script src="assets/js/signature.js"></script>
     <script src="assets/js/release.js"></script>
+    <script src="assets/js/hero.js"></script>
     <script src="assets/js/presets.js"></script>
     <script src="assets/js/ota.js"></script>
     <script>
@@ -78,7 +79,7 @@
                   if (/NaN|Infinity|undefined/.test(svg.replace(/href="data:[^"]+"/g, '')))
                     throw Error('invalid value');
                   const root = fixture.firstChild;
-                  const handsets = root.querySelectorAll('image:not([data-scene])');
+                  const handsets = root.querySelectorAll('[data-handset]');
                   if (!GROUPS.Phone.includes(layout) && handsets.length) throw Error('unexpected phone');
                   if (
                     data === normal &&
@@ -97,12 +98,48 @@
                     root.querySelectorAll('[data-feature]').length !== data.items.length
                   )
                     throw Error('highlight count');
+                  // no lettering, version or logo over or under a phone
+                  const phones = [...root.querySelectorAll('[data-handset]')].map((e) => e.getBoundingClientRect());
+                  const origin = root.getBoundingClientRect();
+                  for (const e of root.querySelectorAll('[data-edit=text],[data-edit=version],[data-edit=logo]')) {
+                    if (e.closest('[data-edit=phone],[aria-hidden]')) continue;
+                    for (const t of e.querySelectorAll('text,path')) {
+                      if (t.closest('defs,clipPath')) continue;
+                      const a = t.getBoundingClientRect();
+                      let { top, bottom } = a;
+                      if (t.tagName === 'text') {
+                        // the letters, not the height of the line
+                        const size = parseFloat(t.style.fontSize);
+                        bottom = origin.top + +t.getAttribute('y') + size * (/[gjpqy,]/.test(t.textContent) ? 0.2 : 0.01);
+                        top = origin.top + +t.getAttribute('y') - size * 0.74;
+                      }
+                      for (const p of phones)
+                        if (Math.min(a.right, p.right) - Math.max(a.left, p.left) > 2 && Math.min(bottom, p.bottom) - Math.max(top, p.top) > 2)
+                          throw Error('overlap ' + (e.dataset.text || e.dataset.edit) + ' ' + Math.round(Math.min(bottom, p.bottom) - Math.max(top, p.top)));
+                    }
+                  }
+                  // logo, version and texts do not touch each other
+                  const blocks = [...root.querySelectorAll('[data-edit=text],[data-edit=version],[data-edit=logo]')]
+                    .filter((e) => !e.parentElement.closest('[data-edit]') && !e.closest('[aria-hidden]') && e.childElementCount)
+                    .map((e) => {
+                      const t = [...e.querySelectorAll('text')];
+                      if (!t.length) return [e, (e.querySelector('[data-frame]') || e).getBoundingClientRect()];
+                      const r = e.getBoundingClientRect(),
+                        size = parseFloat(t[0].style.fontSize),
+                        y = t.map((q) => origin.top + +q.getAttribute('y'));
+                      return [e, { left: r.left, right: r.right, top: Math.min(...y) - size * 0.73, bottom: Math.max(...y) + size * 0.01 }];
+                    });
+                  blocks.forEach(([e, a], i) => {
+                    for (const [f, b] of blocks.slice(i + 1))
+                      if (Math.min(a.right, b.right) - Math.max(a.left, b.left) > 3 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 3)
+                        throw Error('touch ' + (e.dataset.text || e.dataset.edit).slice(0, 18) + ' / ' + (f.dataset.text || f.dataset.edit).slice(0, 18));
+                  });
                   const texts = [...root.querySelectorAll('text')].filter(
                     (e) => !e.closest('[aria-hidden]'),
                   );
                   for (const t of texts) {
                     const b = t.getBBox();
-                    if (byFont) {
+                    {
                       // some fonts have very tall lines: look at the letters, not at the line
                       const size = parseFloat(t.style.fontSize),
                         base = +t.getAttribute('y');
@@ -110,16 +147,6 @@
                     }
                     if (b.x < -1 || b.y < -1 || b.x + b.width > w + 1 || b.y + b.height > h + 1)
                       throw Error('bounds ' + t.textContent);
-                    for (const img of root.querySelectorAll('image:not([data-scene])')) {
-                      const p = img.getBBox();
-                      if (
-                        b.x < p.x + p.width &&
-                        b.x + b.width > p.x &&
-                        b.y < p.y + p.height &&
-                        b.y + b.height > p.y
-                      )
-                        throw Error('phone ' + t.textContent);
-                    }
                   }
                   total++;
                 } catch (e) {

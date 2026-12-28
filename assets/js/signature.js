@@ -73,7 +73,7 @@ for (const name of signatureNames) LAYOUT[name] = (S) => signature(S, ...EDITION
 function usesChrome(d, layout) {
   return (
     d.finish === 'chrome' ||
-    (!d.finish && ['forge', 'prism', 'trace', 'stage', 'monument'].includes(layout))
+    (!d.finish && ['hero', 'forge', 'prism', 'trace', 'stage', 'monument'].includes(layout))
   );
 }
 // The colour that goes with each background

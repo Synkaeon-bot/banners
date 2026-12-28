@@ -12,7 +12,7 @@
   "m52xq": {"": "Standard"},
   "marble": {"": "Black", "white": "White"},
   "munch": {"": "Standard"},
-  "myron": {"": "Blue, REDMI", "poco": "Blue, POCO"},
+  "myron": {"": "Blue, POCO", "redmi": "Blue, REDMI"},
   "nashc": {"": "Silver", "black": "Black", "blue": "Blue"},
   "peridot": {"": "Black", "green": "Green", "redmi": "Redmi Turbo 3"},
   "rodin": {"": "Yellow", "black": "Black"},

@@ -431,7 +431,7 @@ const phone = (S, cx, cy, H, maxW = 1e9) => {
     const k = Math.min(H / p.h, maxW / p.w),
       w = p.w * k,
       h = p.h * k;
-    return `<g data-edit="phone"><image href="${esc(p.src)}" x="${N(cx - w / 2)}" y="${N(cy - h / 2)}" width="${N(w)}" height="${N(h)}"/></g>`;
+    return `<g data-edit="phone"><image data-handset="1" href="${esc(p.src)}" x="${N(cx - w / 2)}" y="${N(cy - h / 2)}" width="${N(w)}" height="${N(h)}"/></g>`;
   }
   return markInstead(S, cx, cy, Math.min(maxW, H * 0.86), H * 0.64);
 };
@@ -939,22 +939,22 @@ const section = (x, y, w, h, content) => clip(box(x, y, w, h, 0, '#000'), conten
 function coverText(S, angular = false) {
   const { w, h, R, d, wide } = S;
   if (wide) {
-    const x = w * 0.055,
-      W = w * 0.425,
+    const x = w * 0.045,
+      W = w * 0.445,
       u = Math.min(h, W / 0.83),
       has = d.version;
     const mid = d.title || d.device || d.tag || 'Synkaeon';
     const lw = Math.min(W * 0.81, u * 0.53),
-      vH = 0.31 * u;
+      vH = 0.41 * u;
     const deck = clean(d.device || d.codename);
-    let out = wordmark(S, x, 0.144 * h, lw);
+    let out = wordmark(S, x, 0.115 * h, lw);
     if (has)
-      out += version(S, x, h * 0.406, W, vH, { angular, tag: true, ink: R.light ? R.p[10] : R.p[98] });
+      out += version(S, x, h * 0.415, W, vH, { angular, ink: R.light ? R.p[10] : R.p[98] });
     out += label(
       x,
-      has ? 0.65 * h : 0.432 * h,
+      has ? 0.705 * h : 0.432 * h,
       W,
-      has ? u * 0.067 : u * 0.116,
+      has ? u * 0.07 : u * 0.13,
       mid,
       R.ink,
       heavy,
@@ -963,7 +963,7 @@ function coverText(S, angular = false) {
     if (deck && mid !== deck)
       out += label(
         x,
-        has ? 0.771 * h : 0.665 * h,
+        has ? 0.8 * h : 0.665 * h,
         W,
         u * 0.044,
         deck,
@@ -972,7 +972,7 @@ function coverText(S, angular = false) {
         1,
         0.73,
       );
-    const tagY = h * (has ? 0.89 : 0.824),
+    const tagY = h * (has ? 0.905 : 0.824),
       t = clean(d.tag);
     if (t && t !== mid)
       out += badge(x, tagY, W, u * 0.084, t, R.light ? R.p[30] : R.c1, R.light ? '#fff' : R.p[10], {

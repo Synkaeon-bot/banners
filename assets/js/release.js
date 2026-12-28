@@ -500,40 +500,20 @@ for (const [name, key] of Object.entries(plates)) {
   } else if (!['First light', 'Spiral galaxy', 'Liquid alloy'].includes(name)) {
     LAYOUT[name] = (S) => {
       const { w, h, R, wide } = S;
-      const { wallpaper, wash, finish } = sheetArt(S, key);
-      const displayType = ['Dots', 'Glitch', 'Big number', 'Type wall', 'Buttons', 'Ticket'].includes(
-        name,
-      );
-      let art = wallpaper(w * 0.74, h * 0.5, h, R.light ? 0.57 : 0.91);
-      art += displayType
-        ? wash(
-            [
-              [0, 0.94],
-              [0.32, 0.62],
-              [0.53, 0.4],
-              [0.77, 0.77],
-              [1, 0.98],
-            ],
-            true,
-          )
-        : wide
-          ? wash([
-              [0, 0.99],
-              [0.36, 0.9],
-              [0.66, 0.36],
-              [1, 0.15],
-            ])
-          : wash(
-              [
-                [0, 0.96],
-                [0.27, 0.87],
-                [0.52, R.light ? 0.74 : 0.36],
-                [0.74, 0.87],
-                [1, 0.98],
-              ],
-              true,
-            );
-      return finish(art + draw({ ...S, plate: true }));
+      // a calm ground in the colours of the style: a photo behind flat shapes makes them look like clip art
+      let defs = '';
+      const spot = (x, y, r, c, o) => {
+        const [def, ref] = gradient([[0, c, o], [0.5, c, o * 0.36], [1, c, 0]], true);
+        defs += def;
+        return circ(x, y, r, ref);
+      };
+      const big = Math.max(w, h),
+        art =
+          box(0, 0, w, h, 0, R.light ? R.p[95] : R.p[4]) +
+          spot(w * (wide ? 0.78 : 0.5), h * 0.45, big * 0.52, R.light ? R.p[80] : R.p[30], 0.95) +
+          spot(w * 0.98, h * 1.02, big * 0.42, R.light ? R.t[80] : R.t[30], 0.75) +
+          spot(0, h * 0.02, big * 0.36, R.light ? R.p[87] : R.p[20], 0.9);
+      return defs + art + draw({ ...S, plate: true });
     };
   }
 }

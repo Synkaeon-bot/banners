@@ -152,7 +152,7 @@ const cleanEdge = (i) => {
   g.putImageData(I, 0, 0);
   return c.toDataURL('image/webp', 0.95);
 };
-// Pictures: Synkaeon/OTA first, then assets/images/devices (listed in photos.json), then other ROM projects.
+// Pictures: assets/images/devices first (listed in photos.json), then Synkaeon/OTA, then other ROM projects.
 const PROJECTS = {
   e: 'https://raw.githubusercontent.com/Evolution-X/www_gitres/main/devices/images/',
   c: 'https://raw.githubusercontent.com/crdroidandroid/crdroid.net/live/img/devices/',
@@ -182,8 +182,8 @@ async function photoOf(D, variant = '') {
   const c = D.codename,
     own = Object.hasOwn(PHOTOS, c) ? `assets/images/devices/${c}${variant && '-' + variant}.webp` : '';
   const sources = [
-    !variant && D.hasPhoto && [OTA + 'images/' + c + '.webp', true],
     own && [own, !variant],
+    !variant && D.hasPhoto && [OTA + 'images/' + c + '.webp', true],
     ...(variant ? [] : (D.pictures || []).map((url) => [url, true])),
   ].filter(Boolean);
   for (const [url, clean] of sources)

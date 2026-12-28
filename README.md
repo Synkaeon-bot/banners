@@ -16,7 +16,7 @@ New devices are discovered from the OTA file list. The browser reuses that list 
 
 - `assets/data/planned.json` lists the planned devices with name, chip, screen (inches), refresh rate, battery (mAh) and year. They appear under **Planned**, with "Coming soon" and these details in place of highlights. To add one, add a line. As soon as `Synkaeon/OTA` has a build for the codename, that data is used instead.
 - **Another device** searches `assets/data/catalog.json`: more than 700 devices, made from the LineageOS wiki, crDroid and Evolution X. Format: name, chip, screen, refresh rate, battery, year, picture in the LineageOS wiki, other projects with a picture (`e` Evolution X, `c` crDroid), and the codename there if it is written differently.
-- Pictures are looked for in this order: `Synkaeon/OTA`, `assets/images/devices`, Evolution X, crDroid, LineageOS. `assets/data/photos.json` lists the files in `assets/images/devices` and their colours (`<codename>-<colour>.webp`).
+- Pictures are looked for in this order: `assets/images/devices`, `Synkaeon/OTA`, Evolution X, crDroid, LineageOS. `assets/data/photos.json` lists the files in `assets/images/devices` and their colours (`<codename>-<colour>.webp`).
 - **Use my own picture** takes any picture. A plain background is cut away in the browser; nothing is uploaded.
 
 The phone pictures are product pictures of the makers and belong to them.
@@ -54,7 +54,7 @@ Serve this folder with any web server, for example `python -m http.server`, and 
 
 After a change to a script or the style sheet, raise `?v=` in `index.html` and the number in `sw.js` together. `sw.js` keeps a copy for offline use: the page itself, and every background and font that was used once.
 
-- `tests/check.html` draws every style in all nine sizes, dark and light, with ordinary and difficult data. Expected: 6,264 pictures and an empty `errors` list.
+- `tests/check.html` draws every style in all nine sizes, dark and light, with ordinary and difficult data. It also makes sure that nothing lies over or under a phone and that logo, version and texts do not touch. Expected: 6,264 pictures and an empty `errors` list.
 - `tests/check.html?fonts` draws every style in every font. Expected: 5,916 pictures, no errors.
 
 Both check positions and text edges. Look at the pictures as well, above all light mode and the tall sizes. `main` is the live site, so try changes on a branch.
@@ -88,7 +88,8 @@ sw.js                 offline copy; has to lie here to cover the page
 assets/css            style sheet
 assets/js             app.js        the page's behaviour
                       kit.js        draws the styles as one SVG
-                      signature.js  full-size background styles
+                      hero.js       the large compositions and which style uses which
+                      signature.js  backgrounds and the older full-size layouts
                       release.js    highlight and device styles
                       edit.js       editing on the banner, layers, library
                       presets.js    colour, font and version lettering of each style

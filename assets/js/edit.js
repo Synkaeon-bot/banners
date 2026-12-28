@@ -295,8 +295,8 @@ const Editor = (() => {
     save();
   }
   // The frame of a phone leaves out its shadow
-  const outline = (n) =>
-    ((n.dataset.kind === 'phone' && n.querySelector('image')) || n).getBoundingClientRect();
+  const inner = (n) => n.querySelector(n.dataset.kind === 'phone' ? '[data-handset]' : '[data-frame]') || n;
+  const outline = (n) => inner(n).getBoundingClientRect();
   const wordsOf = (n) => {
     const c = peek(n.dataset.key);
     if (c.text != null) return c.text;
@@ -410,7 +410,7 @@ const Editor = (() => {
   }
   // Turning and resizing happen around the middle. Moving that middle must not move the element.
   function centre(n, c) {
-    const b = ((n.dataset.kind === 'phone' && n.querySelector('image')) || n).getBBox(),
+    const b = inner(n).getBBox(),
       cx = b.x + b.width / 2,
       cy = b.y + b.height / 2,
       { s = 1, r = 0 } = c,
