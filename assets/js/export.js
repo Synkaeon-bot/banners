@@ -21,7 +21,7 @@ function asData(url) {
   return embedded.get(url);
 }
 async function portable(options) {
-  let svg = render(options);
+  let svg = editedSource(render(options), options.edits, options);
   for (const url of new Set([...svg.matchAll(/href="(assets\/[^"]+)"/g)].map((m) => m[1])))
     svg = svg.replaceAll(`href="${url}"`, `href="${await asData(url)}"`);
   // The default font stays in as well: it fills in letters the chosen one does not have.

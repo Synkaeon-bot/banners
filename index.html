@@ -22,7 +22,7 @@
       http-equiv="Content-Security-Policy"
       content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://raw.githubusercontent.com https://api.github.com https://data.jsdelivr.com data: blob:; base-uri 'none'; form-action 'none'"
     />
-    <link rel="stylesheet" href="assets/css/style.css?v=7" />
+    <link rel="stylesheet" href="assets/css/style.css?v=8" />
   </head>
   <body>
     <header class="topbar">
@@ -53,6 +53,10 @@
           <div id="exportMenu" hidden>
             <button id="svg"><i data-icon="code"></i>Save SVG</button>
             <button id="openImage"><i data-icon="image"></i>Open PNG</button>
+            <button id="saveProject"><i data-icon="edit"></i>Save project</button>
+            <label class="file"
+              ><input type="file" id="projectFile" accept=".json" /><span>Open project</span></label
+            >
           </div>
         </div>
       </div>
@@ -63,11 +67,23 @@
           <div class="dimensions">
             <i data-icon="image"></i><span id="current"></span><span id="dims"></span>
           </div>
+          <div id="edittools">
+            <button class="tool main" id="openLibrary" aria-haspopup="dialog">Add</button>
+            <button class="tool" id="undo" title="Undo (Ctrl+Z)" disabled>Undo</button>
+            <button class="tool" id="reset" title="Undo all changes of this style and size" hidden>Reset</button>
+          </div>
           <button id="expand" aria-label="Expand preview" title="Expand preview">
             <i data-icon="expand"></i>
           </button>
         </div>
-        <div class="canvas"><div id="v" role="img" aria-label="Preview of the banner"></div></div>
+        <div class="canvas">
+          <div id="v" role="img" aria-label="Preview of the banner"></div>
+          <div id="overlay">
+            <div id="guideX" hidden></div>
+            <div id="guideY" hidden></div>
+            <div id="frame" hidden><i></i><i></i><i></i><i></i><i class="turn"></i></div>
+          </div>
+        </div>
         <div id="fitNote" hidden></div>
       </section>
       <section class="gallery" aria-labelledby="styles">
@@ -83,6 +99,71 @@
       </section>
     </main>
     <aside aria-label="Banner settings">
+      <section id="editbar" aria-labelledby="ename" hidden>
+        <div class="edithead">
+          <i id="eicon"></i>
+          <h2 id="ename">Element</h2>
+          <button class="icon" id="duplicate" title="Duplicate (Ctrl+D)" aria-label="Duplicate"><i data-icon="copy"></i></button>
+          <button class="icon" id="ehide" title="Hide" aria-label="Hide"><i data-icon="eye"></i></button>
+          <button class="icon" id="eremove" title="Remove (Delete)" aria-label="Remove"><i data-icon="trash"></i></button>
+          <button class="icon" id="edone" title="Close (Esc)" aria-label="Close"><i data-icon="close"></i></button>
+        </div>
+        <textarea id="etext" rows="1" aria-label="Text" spellcheck="false"></textarea>
+        <label class="wide file" id="ereplace"
+          ><input type="file" id="replaceFile" accept="image/*" /><span>Replace the picture</span></label
+        >
+        <div id="ecolourRow" class="group">
+          <h3>Colour</h3>
+          <div class="dots">
+            <button id="eauto" title="Back to the colour of the style">Auto</button>
+            <span id="epalette"></span>
+            <label class="spectrum" title="Any colour"><input type="color" id="ecolour" aria-label="Any colour" /></label>
+          </div>
+        </div>
+        <div class="group">
+          <h3>Size and angle</h3>
+          <div class="slide">
+            <label for="esize">Size</label>
+            <input type="range" id="esizeSlide" min="10" max="300" aria-label="Size" tabindex="-1" />
+            <span class="unit"><input type="number" id="esize" min="10" max="1200" />%</span>
+          </div>
+          <div class="slide">
+            <label for="eturn">Angle</label>
+            <input type="range" id="eturnSlide" min="-180" max="180" aria-label="Angle" tabindex="-1" />
+            <span class="unit"><input type="number" id="eturn" min="-180" max="180" />°</span>
+          </div>
+          <div class="slide">
+            <label for="eopacity">Opacity</label>
+            <input type="range" id="eopacitySlide" min="0" max="100" aria-label="Opacity" tabindex="-1" />
+            <span class="unit"><input type="number" id="eopacity" min="0" max="100" />%</span>
+          </div>
+        </div>
+        <div class="group two">
+          <div>
+            <h3>Align</h3>
+            <div class="row">
+              <button class="icon" id="alL" title="Left" aria-label="Left"><i data-icon="alignL"></i></button>
+              <button class="icon" id="alC" title="Centre" aria-label="Centre"><i data-icon="alignC"></i></button>
+              <button class="icon" id="alR" title="Right" aria-label="Right"><i data-icon="alignR"></i></button>
+              <button class="icon" id="alT" title="Top" aria-label="Top"><i data-icon="alignT"></i></button>
+              <button class="icon" id="alM" title="Middle" aria-label="Middle"><i data-icon="alignM"></i></button>
+              <button class="icon" id="alB" title="Bottom" aria-label="Bottom"><i data-icon="alignB"></i></button>
+            </div>
+          </div>
+          <div>
+            <h3>Order</h3>
+            <div class="row">
+              <button class="icon" id="front" title="To the front" aria-label="To the front"><i data-icon="front"></i></button>
+              <button class="icon" id="back" title="To the back" aria-label="To the back"><i data-icon="back"></i></button>
+            </div>
+          </div>
+        </div>
+      </section>
+      <details id="layers">
+        <summary><i data-icon="layers"></i>Layers<span id="layercount"></span><i data-icon="down"></i></summary>
+        <div id="layerlist"></div>
+        <button class="secondary" id="clear">Start empty, keep the background</button>
+      </details>
       <section class="controls">
         <div>
           <div class="caption"><label for="device">Device</label><span id="status"></span></div>
@@ -106,6 +187,10 @@
               ><input type="file" id="photoFile" accept="image/*" /><span>Use my own picture</span></label
             >
           </div>
+          <label class="toggle"
+            ><span>Show the phone</span><input type="checkbox" role="switch" class="switch" id="withPhone"
+          /></label>
+          <p class="hint" id="phoneHint"></p>
           <p class="hint">A plain background is cut away. Your picture stays in this browser.</p>
         </div>
         <div>
@@ -127,6 +212,9 @@
             <img id="sample" alt="" /><span>Browse</span></button
           ><select id="background"></select>
         </div>
+        <label class="file" id="ownBackground"
+          ><input type="file" id="backgroundFile" accept="image/*" /><span>Use my own background</span></label
+        >
         <div class="art-row">
           <label for="finish">Logo finish</label
           ><select id="finish">
@@ -179,7 +267,7 @@
         <summary><i data-icon="edit"></i>Release details<i data-icon="down"></i></summary>
         <div class="fields">
           <label>Post<select id="post"></select></label>
-          <label>Version<input id="version" inputmode="decimal" maxlength="18" /></label>
+          <label>Version<input id="version" maxlength="18" /></label>
           <label>Headline<input id="title" maxlength="200" /></label>
           <label>System<input id="tag" maxlength="100" /></label>
           <label>Device name<input id="dname" maxlength="200" /></label>
@@ -221,15 +309,27 @@
         Done
       </button>
     </dialog>
-    <script src="assets/js/data.js?v=7"></script>
-    <script src="assets/js/fonts.js?v=7"></script>
-    <script src="assets/js/kit.js?v=7"></script>
-    <script src="assets/js/mono.js?v=7"></script>
-    <script src="assets/js/signature.js?v=7"></script>
-    <script src="assets/js/release.js?v=7"></script>
-    <script src="assets/js/export.js?v=7"></script>
-    <script src="assets/js/ota.js?v=7"></script>
-    <script src="assets/js/snapshot.js?v=7"></script>
+    <script src="assets/js/data.js?v=8"></script>
+    <script src="assets/js/fonts.js?v=8"></script>
+    <script src="assets/js/kit.js?v=8"></script>
+    <script src="assets/js/mono.js?v=8"></script>
+    <script src="assets/js/signature.js?v=8"></script>
+    <script src="assets/js/release.js?v=8"></script>
+    <script src="assets/js/edit.js?v=8"></script>
+    <script src="assets/js/export.js?v=8"></script>
+    <script src="assets/js/ota.js?v=8"></script>
+    <script src="assets/js/snapshot.js?v=8"></script>
+    <dialog id="library" aria-labelledby="libraryTitle">
+      <div class="dialogbar">
+        <h2 id="libraryTitle">Add to the banner</h2>
+        <button id="closeLibrary">Close</button>
+      </div>
+      <div class="starters">
+        <button class="tool main" id="addText">Text</button>
+        <label class="tool file"><input type="file" id="addPicture" accept="image/*" /><span>Picture from my device</span></label>
+      </div>
+      <div id="shelves"></div>
+    </dialog>
     <dialog id="gallery" aria-labelledby="galleryTitle">
       <div class="dialogbar">
         <h2 id="galleryTitle">Backgrounds</h2>
@@ -237,6 +337,6 @@
       </div>
       <div id="plates"></div>
     </dialog>
-    <script src="assets/js/app.js?v=7"></script>
+    <script src="assets/js/app.js?v=8"></script>
   </body>
 </html>

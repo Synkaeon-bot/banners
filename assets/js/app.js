@@ -48,6 +48,25 @@ const deviceOf = (code) => devices.find((d) => d.codename === code);
 const hasPicture = (d) => d.hasPhoto || Object.hasOwn(PHOTOS, d.codename) || d.pictures?.length;
 const loadPhoto = async (d, variant = '') =>
   (photos[d.codename + (variant && '-' + variant)] ??= await fetchPhoto(d, variant));
+// Edits made on the banner to texts that come from the release details
+function setDetail(kind, original, value, feature) {
+  const same = (a) => clean(a).toLowerCase() === clean(original).toLowerCase() && clean(original) !== '';
+  if (kind === 'version' && st.version) {
+    if (!value.trim()) return true; // an empty version would turn the style into one without
+    st.version = value.replace(/\n/g, ' ').slice(0, 18);
+  } else if (kind === 'item') {
+    const item = st.items.filter((i) => i.on && i.title)[feature];
+    if (!item || !value.trim()) return true;
+    item.title = value;
+  } else {
+    const key = ['title', 'tag', 'device'].find((k) => same(st[k]));
+    if (!key || !value.trim() || value.includes('\n')) return false;
+    st[key] = value;
+  }
+  fields();
+  both();
+  return true;
+}
 const theme = () => {
   if (st.color.startsWith('#')) THEMES.Own = ownTheme(st.color);
   return st.color.startsWith('#') ? 'Own' : st.color;
@@ -63,6 +82,7 @@ const data = () => ({
   date: st.date,
   maintainer: st.maintainer,
   heading: st.heading,
+  withPhone: st.withPhone && !!st.photo && !phoneStyle(),
   photo: st.photo,
   devices: st.devices,
   listTitle: st.version ? `Highlights of ${st.version}` : 'Highlights',
@@ -79,6 +99,7 @@ const opts = (o = {}) => ({
   w: SIZES[st.size][0],
   h: SIZES[st.size][1],
   face: st.font,
+  edits: Editor.current(),
   data: data(),
   ...o,
 });
@@ -140,6 +161,7 @@ async function pick(code) {
   const D = deviceOf(code);
   mine = null;
   st.variant = '';
+  Editor.forgetContent();
   if (D) D.photo = photos[D.codename] || null;
   const p = POSTS[st.post] || {};
   if (!D) {
@@ -220,6 +242,69 @@ async function usePicture(key) {
   if (D) D.photo = st.photo;
   $('photo').value = key;
   both();
+}
+$('withPhone').onchange = (e) => {
+  st.withPhone = e.target.checked;
+  both();
+};
+const canHold = () =>
+  (EDITIONS[st.style] && !['center'].includes(EDITIONS[st.style][1]) && !GROUPS.Highlights.includes(st.style)) ||
+  HOLDS_PHONE.has(st.style);
+const readPicture = async (e) => {
+  const f = e.target.files[0];
+  e.target.value = '';
+  if (!f) return null;
+  try {
+    return await ownPhoto(f, st.codename);
+  } catch {
+    notifyUser('This picture could not be read.');
+    return null;
+  }
+};
+$('addPicture').onchange = async (e) => {
+  const p = await readPicture(e);
+  $('library').close();
+  if (p) Editor.addPicture(p);
+};
+$('replaceFile').onchange = async (e) => {
+  const p = await readPicture(e);
+  if (!p) return;
+  if (Editor.selectedKind() === 'phone' && !rosterNames.includes(st.style)) {
+    mine = p;
+    pictureList(deviceOf(st.codename));
+    usePicture('own');
+  } else Editor.replacePicture(p);
+};
+// A background of the visitor becomes one more scene, cut to the 2:1 of the others
+$('backgroundFile').onchange = async (e) => {
+  const f = e.target.files[0];
+  e.target.value = '';
+  if (!f) return;
+  try {
+    const i = await decoded(await readData(f, f.type || 'image/png')),
+      c = document.createElement('canvas'),
+      k = Math.max(1774 / i.naturalWidth, 887 / i.naturalHeight);
+    c.width = 1774;
+    c.height = 887;
+    c.getContext('2d').drawImage(
+      i,
+      (1774 - i.naturalWidth * k) / 2,
+      (887 - i.naturalHeight * k) / 2,
+      i.naturalWidth * k,
+      i.naturalHeight * k,
+    );
+    SCENES.own = c.toDataURL('image/webp', 0.92);
+  } catch {
+    return notifyUser('This picture could not be read.');
+  }
+  offerOwnBackground();
+  st.scene = 'own';
+  both();
+};
+function offerOwnBackground() {
+  if (!BACKDROPS.own) $('background').add(new Option('My own background', 'own'));
+  BACKDROPS.own = 'My own background';
+  $('plates').replaceChildren();
 }
 $('photo').onchange = (e) => usePicture(e.target.value);
 $('photoFile').onchange = async (e) => {
@@ -360,9 +445,28 @@ const icons = {
   plus: 'M12 4v16M4 12h16',
   out: 'M6 18 18 6M7 6h11v11',
   close: 'M5 5l14 14M5 19 19 5',
+  layers: 'M12 3 2 9l10 6 10-6zM3 14l9 6 9-6',
+  copy: 'M9 9h11v11H9zM15 9V4H4v11h5',
+  eye: 'M2 12q10-14 20 0-10 14-20 0M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6',
+  eyeoff: 'M2 12q10-14 20 0-10 14-20 0M4 20 20 4',
+  trash: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5m4-5v5',
+  alignL: 'M4 3v18M8 7h12v3H8zM8 14h7v3H8z',
+  alignC: 'M12 3v18M5 7h14v3H5zM8 14h8v3H8z',
+  alignR: 'M20 3v18M4 7h12v3H4zM9 14h7v3H9z',
+  alignT: 'M3 4h18M7 8v12h3V8zM14 8v7h3V8z',
+  alignM: 'M3 12h18M7 5v14h3V5zM14 8v8h3V8z',
+  alignB: 'M3 20h18M7 4v12h3V4zM14 9v7h3V9z',
+  front: 'M12 3 3 8l9 5 9-5zM12 21v-5m-3 2 3-3 3 3',
+  back: 'M12 11l-9 5 9 5 9-5zM12 3v6m-3-3 3 3 3-3',
+  text: 'M5 6V4h14v2M12 4v16M9 20h6',
+  mark: 'M4 20h11l5-5V9L9 9 14 4h6',
+  number: 'M5 7l4-3v16M14 8q0-4 3-4t3 4v8q0 4-3 4t-3-4z',
+  shapes: 'M4 4h8v8H4zM16 12a4 4 0 1 0 0 8 4 4 0 0 0 0-8',
+  shade: 'M4 4h16v16H4zM4 20 20 4M10 20l10-10M4 14 14 4',
 };
-for (const i of document.querySelectorAll('[data-icon]'))
-  i.innerHTML = `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="${icons[i.dataset.icon]}"/></svg>`;
+const iconMarkup = (name) =>
+  `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="${icons[name]}"/></svg>`;
+for (const i of document.querySelectorAll('[data-icon]')) i.innerHTML = iconMarkup(i.dataset.icon);
 document.documentElement.style.setProperty(
   '--tick',
   `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M3 10l5 5 9-10' fill='none' stroke='%23171128' stroke-width='2.6'/%3E%3C/svg%3E")`,
@@ -394,7 +498,7 @@ function syncArt() {
   const chrome = usesChrome({ ...st, finish: '' }, recipe[1]);
   $('finish').options[0].textContent = (chrome ? 'Chrome' : 'One colour') + ' (default)';
   for (const o of $('finish').options) o.hidden = o.value === (chrome ? 'chrome' : 'mono');
-  $('match').hidden = st.color === MATCH[selected];
+  $('match').hidden = !MATCH[selected] || st.color === MATCH[selected];
   $('match').textContent = 'Match the background: ' + MATCH[selected];
   $('background').value = st.scene;
   $('sample').src = SCENES[selected];
@@ -447,6 +551,7 @@ function draw() {
     v = $('v');
   v.style.setProperty('--aspect', o.w / o.h);
   v.innerHTML = render(o);
+  Editor.show(applyEdits(v.firstChild, o.edits, o, true));
   v.setAttribute(
     'aria-label',
     [
@@ -491,6 +596,16 @@ function draw() {
   );
   $('status').dataset.live = String(!offline && !!source?.ready);
   textOf('count', o.data.items.length);
+  $('withPhone').checked = phoneStyle() || (st.withPhone && canHold());
+  $('withPhone').disabled = phoneStyle() || !canHold() || !st.photo;
+  textOf(
+    'phoneHint',
+    phoneStyle()
+      ? 'This style always shows the phone.'
+      : canHold()
+        ? 'Puts the phone into this style.'
+        : 'This style has no fixed place for the phone. Use Add to put it anywhere.',
+  );
   const uses = GROUPS.Highlights.includes(st.style);
   $('useList').hidden = uses;
   textOf(
@@ -519,13 +634,14 @@ function draw() {
     logo: st.logo,
     size: SIZES[st.size].join('x'),
     post: slug(st.post),
-    ...(st.scene ? { scene: st.scene } : {}),
+    ...(st.scene && st.scene !== 'own' ? { scene: st.scene } : {}),
     ...(st.finish ? { finish: st.finish } : {}),
     ...(st.variant ? { photo: st.variant } : {}),
+    ...(st.withPhone ? { phone: 1 } : {}),
     ...(st.font !== DEFAULT_FACE && st.font !== 'own' ? { font: st.font } : {}),
   });
   try {
-    history.replaceState(null, '', '?' + q + location.hash);
+    if (location.search !== '?' + q) history.replaceState(null, '', '?' + q + location.hash);
   } catch {}
 }
 function thumbs() {
@@ -719,7 +835,7 @@ for (const [id, k] of [
         e.target.value === devices.find((q) => q.codename === st.codename)?.device
           ? mine || photos[st.codename + (st.variant && '-' + st.variant)] || null
           : mine;
-    st[k] = id === 'version' ? e.target.value.replace(/[^\d.]/g, '') : e.target.value;
+    st[k] = e.target.value;
     both();
   };
 $('useList').onclick = () => {
@@ -820,6 +936,120 @@ $('link').onclick = async () => {
   }
 };
 $('done').onclick = () => $('copyDialog').close();
+const DETAILS = ['version', 'title', 'tag', 'device', 'items'];
+Editor.start({
+  refresh: draw,
+  context: () => st.style + '|' + SIZES[st.size].join('x'),
+  setDetail,
+  palette: () => {
+    const { p, t } = THEMES[theme()];
+    return ['#ffffff', p[90], p[80], p[60], p[40], t[80], '#101218'];
+  },
+  icon: iconMarkup,
+  details: () => Object.fromEntries(DETAILS.map((k) => [k, st[k]])),
+  restore: (saved) => {
+    Object.assign(st, saved);
+    fields();
+    both();
+  },
+});
+// ---- the library
+const LIBRARY = {
+  Logos: [
+    ...['line', 'stacked', 'mark'].flatMap((name) =>
+      ['theme', 'original', 'mono'].map((finish) => ({ what: 'logo', name, finish, label: 'Logo' })),
+    ),
+  ],
+  Shapes: [...Object.keys(FORMS), 'ring'].map((name) => ({ what: 'shape', name, label: 'Shape' })),
+  Symbols: Object.keys(GLYPH).map((name) => ({ what: 'symbol', name, label: 'Symbol' })),
+  'Phone and label': [
+    { what: 'phone', label: 'Phone' },
+    { what: 'badge', label: 'Label' },
+  ],
+};
+$('openLibrary').onclick = () => {
+  const o = opts();
+  $('shelves').replaceChildren(
+    ...Object.entries(LIBRARY).map(([title, items]) => {
+      const part = document.createElement('section'),
+        head = document.createElement('h3'),
+        grid = document.createElement('div');
+      head.textContent = title;
+      grid.className = 'shelf';
+      for (const item of items) {
+        if (item.what === 'phone' && !st.photo) continue;
+        const b = document.createElement('button');
+        b.setAttribute('aria-label', [item.label, item.name, item.finish].filter(Boolean).join(' '));
+        const wide = item.what === 'logo' && item.name !== 'mark';
+        b.innerHTML = `<svg viewBox="0 0 100 ${wide ? 44 : 70}">${stock({ ...item, x: 50, y: wide ? 22 : 35, w: { logo: wide ? 84 : 60, phone: 48, badge: 74 }[item.what] || 46 }, o)}</svg>`;
+        b.innerHTML = b.innerHTML.replace(/id="([kl]\d+[a-z]?)"/g, 'id="lib$1"').replaceAll('url(#', 'url(#lib');
+        b.onclick = () => {
+          $('library').close();
+          Editor.addStock(item);
+        };
+        grid.append(b);
+      }
+      part.append(head, grid);
+      return part;
+    }),
+  );
+  $('library').showModal();
+};
+$('closeLibrary').onclick = () => $('library').close();
+$('addText').onclick = () => {
+  $('library').close();
+  Editor.addText();
+};
+// ---- a project file: everything needed to go on later
+$('saveProject').onclick = () => {
+  menu(false);
+  const { devices: _, photo, ...state } = st;
+  const project = {
+    synkaeon: 1,
+    state,
+    mine,
+    background: st.scene === 'own' ? SCENES.own : null,
+    font: st.font === 'own' ? FONTS.own : null,
+    edits: Editor.current(),
+  };
+  down(new Blob([JSON.stringify(project)], { type: 'application/json' }), file('synkaeon.json'));
+};
+$('projectFile').onchange = async (e) => {
+  const f = e.target.files[0];
+  e.target.value = '';
+  menu(false);
+  if (!f) return;
+  try {
+    const p = JSON.parse(await f.text());
+    if (p.synkaeon !== 1 || !LAYOUT[p.state.style] || !SIZES[p.state.size]) throw new Error('not a project');
+    if (p.state.codename && !deviceOf(p.state.codename)) devices.push(await describe({ codename: p.state.codename }));
+    deviceList(p.state.codename);
+    await pick($('device').value);
+    if (p.font) {
+      FONTS.own = p.font;
+      faces.delete('own');
+    }
+    await loadFace(p.state.font).catch(() => (p.state.font = DEFAULT_FACE));
+    if (p.background) {
+      SCENES.own = p.background;
+      offerOwnBackground();
+    }
+    const allowed = Object.fromEntries(Object.entries(p.state).filter(([k]) => k in st));
+    Object.assign(st, allowed, { group: Object.keys(filters).find((g) => filters[g].includes(p.state.style)) });
+    mine = p.mine || null;
+    if (mine) st.photo = mine;
+    else if (st.variant) st.photo = await loadPhoto(deviceOf(st.codename), st.variant);
+    Editor.load(p.edits);
+    pictureList(deviceOf(st.codename));
+    $('size').value = st.size;
+    fields();
+    styles();
+    both();
+    notifyUser('Project opened.');
+  } catch {
+    notifyUser('This file is not a banner project.');
+  }
+};
 (async () => {
   const q = new URLSearchParams(location.search),
     v = (k) => q.get(k) || '';
@@ -831,7 +1061,7 @@ $('done').onclick = () => $('copyDialog').close();
     (Object.hasOwn(legacy, v('style').toLowerCase()) ? legacy[v('style').toLowerCase()] : null) ||
     st.style;
   if (EDITIONS[st.style]) {
-    if (Object.hasOwn(BACKDROPS, v('scene'))) st.scene = v('scene');
+    if (v('scene') !== 'own' && Object.hasOwn(BACKDROPS, v('scene'))) st.scene = v('scene');
     if (['chrome', 'mono'].includes(v('finish'))) st.finish = v('finish');
   }
   st.color =
@@ -839,6 +1069,7 @@ $('done').onclick = () => $('copyDialog').close();
     (/^[0-9a-f]{6}$/i.test(v('color')) ? '#' + v('color').toLowerCase() : st.color);
   if (['dark', 'light'].includes(v('mode'))) st.mode = v('mode');
   if (v('logo') === 'original') st.logo = 'original';
+  if (v('phone') === '1') st.withPhone = true;
   st.size = Object.keys(SIZES).find((s) => SIZES[s].join('x') === v('size')) || st.size;
   $('size').value = st.size;
   st.post = low(POSTS, v('post')) || st.post;

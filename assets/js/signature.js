@@ -36,7 +36,7 @@ const EDITIONS = {
   'After dark': ['quasar', 'editorial', true],
   'Phone orbit': ['perigee', 'ring', true],
   Carbon: ['fold', 'catalog', true],
-  Monolith: ['vault', 'monument'],
+  Monolith: ['vault', 'monument', true],
   'Event horizon': ['stage', 'monument'],
   Signal: ['lava', 'prism', true],
   Stardust: ['quasar', 'forge'],
@@ -100,6 +100,7 @@ const MATCH = {
 };
 function signature(S, key, layout, product = false) {
   const { w, h, u, d, R, wide } = S;
+  product ||= !!d.withPhone && layout !== 'center'; // a centred text leaves no room
   if (Object.hasOwn(BACKDROPS, d.scene)) key = d.scene;
   const central = layout === 'center';
   const light = R.light;
@@ -150,7 +151,7 @@ function signature(S, key, layout, product = false) {
       height = lh(kind, size);
     const X = x - (align === 'middle' ? size / 2 : align === 'end' ? size : 0);
     if (chrome) return logo(kind, X, y - height / 2, size, R, S.logo);
-    return `<path transform="translate(${X} ${y - height / 2}) scale(${size / l.w})" fill="${solid}" fill-rule="evenodd" d="${l.path}"/>`;
+    return `<g data-edit="logo"><path transform="translate(${X} ${y - height / 2}) scale(${size / l.w})" fill="${solid}" fill-rule="evenodd" d="${l.path}"/></g>`;
   };
   const silver = paint(
     light
@@ -182,7 +183,11 @@ function signature(S, key, layout, product = false) {
         ],
     true,
   );
-  function number(x, cy, W, H, mode = 'glass', align = 'middle') {
+  function number(...a) {
+    const v = clean(d.version);
+    return `<g data-edit="version"${v ? ` data-text="${esc(v)}"` : ''}>${numberArt(...a)}</g>`;
+  }
+  function numberArt(x, cy, W, H, mode = 'glass', align = 'middle') {
     const v = clean(d.version);
     if (!v) return headline(S, x, cy, W, H, align, ink);
     if (mode === 'speed')
@@ -203,12 +208,12 @@ function signature(S, key, layout, product = false) {
     const pos = X + measure(front, o) * z;
     const finish = paint(
       [
-        [0, '#fdfaff', 0.96],
-        [0.11, '#bfc0d4', 0.74],
-        [0.39, '#434659', 0.52],
-        [0.59, '#9297ad', 0.67],
-        [0.82, '#44465b', 0.72],
-        [1, '#e3dada', 0.8],
+        [0, R.p[95], 0.96],
+        [0.11, R.p[80], 0.86],
+        [0.39, R.p[40], 0.74],
+        [0.59, R.p[70], 0.84],
+        [0.82, R.p[40], 0.82],
+        [1, R.p[87], 0.9],
       ],
       true,
     );
@@ -376,13 +381,13 @@ function signature(S, key, layout, product = false) {
     s += center(mid, h * 0.812, W, u * 0.045, device, ink, medium);
     s += center(mid, h * 0.901, W, u * 0.032, caps(system), accent, small);
   }
-  if (layout === 'trace') {
+  if (layout === 'trace' && !product) {
     const size = wide ? w * 0.392 : u * 0.65,
       L = MONO.mark;
     for (let i = 9; i >= 0; i--)
       s += `<path d="${L.path}" fill="none" stroke="${R.p[95]}" stroke-width="0.92" opacity="${1 - i * 0.096}" transform="translate(${heroX - size * 0.5 + i * size * 0.015} ${heroY - size * 0.287 - i * size * 0.012}) scale(${size / L.w})"/>`;
   }
-  if (layout === 'monument')
+  if (layout === 'monument' && !product)
     {
       // The slanted S cannot stand: on the podium it floats above the middle, over its own shadow.
       const podium = key === 'vault',
@@ -427,11 +432,11 @@ function signature(S, key, layout, product = false) {
       false,
       true,
     );
-    s += `<ellipse cx="${cx}" cy="${cy + tall * 0.497}" rx="${tall * 0.5}" ry="${tall * 0.03}" fill="${shade}"/>`;
+    const contactShadow = `<ellipse cx="${cx}" cy="${cy + tall * 0.497}" rx="${tall * 0.5}" ry="${tall * 0.03}" fill="${shade}"/>`;
     const ring = (side) =>
       `<path d="M${cx - H * 0.585} ${cy} A${H * 0.585} ${H * 0.132} 0 0 ${side} ${cx + H * 0.585} ${cy}" transform="rotate(-19 ${cx} ${cy})" fill="none" stroke="${accent}" stroke-width="${u * 0.006}"/>`;
     if (layout === 'ring') s += ring(1);
-    s += phone(S, cx, cy, H, W);
+    s += `<g data-edit="phone">${contactShadow}${phone(S, cx, cy, H, W)}</g>`; // the shadow moves along
     if (layout === 'ring') s += ring(0);
   }
   return defs + s;

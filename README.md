@@ -29,6 +29,17 @@ The Cinema and Metal groups use luminous scenes and reflective type. Material us
 
 The eight Highlights designs accept up to 12 entries. Devices includes All devices, Showroom, Device atlas and Device index. Each uses the published OTA lineup. On dense banners the renderer prioritizes titles, shortens long text and can omit secondary lines. Check the preview before publishing.
 
+## Editing on the banner
+
+- Click an element to select it: logo, text, version, phone, highlight, shape, shade, background. Drag it, pull a corner to resize it, use the round grip above it to turn it. It catches on the middle of the banner; hold Alt to move freely.
+- The panel on the right changes text, colour, size, angle and opacity, and duplicates, hides, removes or moves to the front or back. **Layers** lists everything, also what is hidden.
+- **Add** offers text, own pictures, all logos, shapes, symbols, the phone and labels.
+- Keys: arrows move (Shift for larger steps), Delete removes, Ctrl+D duplicates, Ctrl+Z undoes, Esc ends the selection.
+- Text that comes from the release details is changed there, so it fits itself and holds for all styles. All other changes belong to the style and size in which they were made.
+- **Save project** in the menu beside Save PNG writes a file with everything, **Open project** brings it back. A link carries no manual changes.
+
+How it works: `kit.js` and its relatives mark logos, texts, phones and highlights with `data-edit`. `edit.js` finds the rest in the finished drawing, wraps each element into `<g data-key>` and applies the changes, in the preview and in the saved file alike. A new style is editable without extra work.
+
 ## Fonts
 
 The picker offers the fonts of the ROM that may be shared: Google Sans Flex, Google Sans, Roboto and the open ones from its font list and clocks. Each folder in `assets/fonts` holds the font and its licence. Only the chosen font is loaded, and it is put into the saved picture.
@@ -43,7 +54,7 @@ Serve this folder with any web server, for example `python -m http.server`, and 
 
 After a change to a script or the style sheet, raise `?v=` in `index.html` and the number in `sw.js` together. `sw.js` keeps a copy for offline use: the page itself, and every background and font that was used once.
 
-- `tests/check.html` draws every style in all nine sizes, dark and light, with ordinary and difficult data. Expected: 4,698 pictures and an empty `errors` list.
+- `tests/check.html` draws every style in all nine sizes, dark and light, with ordinary and difficult data. Expected: 6,264 pictures and an empty `errors` list.
 - `tests/check.html?fonts` draws every style in every font. Expected: 5,916 pictures, no errors.
 
 Both check positions and text edges. Look at the pictures as well, above all light mode and the tall sizes. `main` is the live site, so try changes on a branch.
@@ -78,6 +89,7 @@ assets/js             app.js        the page's behaviour
                       kit.js        draws the styles as one SVG
                       signature.js  full-size background styles
                       release.js    highlight and device styles
+                      edit.js       editing on the banner, layers, library
                       export.js     puts pictures and fonts into a saved banner
                       ota.js        reads Synkaeon/OTA
                       data.js       colours, logo, symbols, list of backgrounds

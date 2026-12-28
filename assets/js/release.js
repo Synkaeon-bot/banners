@@ -73,7 +73,7 @@ function sheetArt(S, key, style) {
   const brand = (x, y, W) => {
     if (d.finish !== 'mono') return wordmark(S, x, y, W);
     const l = MONO.line;
-    return `<path transform="translate(${x} ${y - lh('line', W) / 2}) scale(${W / l.w})" fill="${ink}" fill-rule="evenodd" d="${l.path}"/>`;
+    return `<g data-edit="logo"><path transform="translate(${x} ${y - lh('line', W) / 2}) scale(${W / l.w})" fill="${ink}" fill-rule="evenodd" d="${l.path}"/></g>`;
   };
   function wallpaper(X, Y, size, opacity, mirror = false) {
     const H = Math.max(size, w * 0.5),
@@ -286,7 +286,7 @@ function releaseSheet(S, key, style) {
     const show = b > 0 && a + b + space < ch * 0.94;
     s += printType(main, tx, cy - (show ? (b + space) / 2 : 0), ink, titleType);
     if (show) s += printType(explanation, tx, cy + (a + space) / 2, sub, regular);
-    return `<g data-feature="${i}">${s}</g>`;
+    return `<g data-edit="item" data-text="${esc(clean(title))}"><g data-feature="${i}">${s}</g></g>`;
   });
   return finish(out);
 }

@@ -138,7 +138,7 @@ const logo = (k, x, y, w, R, kind = 'theme') => {
       kind === 'original'
         ? ['#e3dfff', '#a79eff', '#5348cd', '#b9b2ff', '#8276f7', '#9b92ff', '#5a50d5']
         : [R.p[95], R.p[80], R.p[40], R.p[87], R.p[70], R.p[70], R.p[50]];
-  return `<g transform="translate(${N(x)} ${N(y)}) scale(${w / L.w})"><defs>${grad(i + 'r', 0, L.h, [
+  return `<g data-edit="logo" transform="translate(${N(x)} ${N(y)}) scale(${w / L.w})"><defs>${grad(i + 'r', 0, L.h, [
     [0, '#f6f6fb'],
     [0.5, v[5]],
     [1, v[6]],
@@ -431,7 +431,7 @@ const phone = (S, cx, cy, H, maxW = 1e9) => {
     const k = Math.min(H / p.h, maxW / p.w),
       w = p.w * k,
       h = p.h * k;
-    return `<image href="${esc(p.src)}" x="${N(cx - w / 2)}" y="${N(cy - h / 2)}" width="${N(w)}" height="${N(h)}"/>`;
+    return `<g data-edit="phone"><image href="${esc(p.src)}" x="${N(cx - w / 2)}" y="${N(cy - h / 2)}" width="${N(w)}" height="${N(h)}"/></g>`;
   }
   return markInstead(S, cx, cy, Math.min(maxW, H * 0.86), H * 0.64);
 };
@@ -843,7 +843,7 @@ function printType(p, x, cy, c, o, leading = 1.13) {
     .join('');
 }
 function label(x, cy, w, z, s, c, o = heavy, lines = 1, min = 0.74) {
-  return printType(typeset(s, z, w, o, lines, min), x, cy, c, o);
+  return `<g data-edit="text" data-text="${esc(clean(s))}">${printType(typeset(s, z, w, o, lines, min), x, cy, c, o)}</g>`;
 }
 const center = (x, cy, w, z, s, c, o = heavy, lines = 1, min = 0.74) =>
   label(x, cy, w, z, s, c, { ...o, a: 'middle' }, lines, min);
@@ -856,9 +856,11 @@ function badge(x, cy, max, h, s, bg, ink, { a = 'start', symbol = false } = {}) 
   const w = Math.min(max, measure(s, o) * z + pad * 2 + inset);
   const left = a === 'end' ? x - w : a === 'middle' ? x - w / 2 : x;
   return (
+    `<g data-edit="text" data-text="${esc(clean(s))}">` +
     box(left, cy - h / 2, w, h, h / 2, bg) +
     (symbol ? android(left + pad + h * 0.26, cy, h * 0.56, ink) : '') +
-    center(left + w / 2 + inset / 2, cy, w - 2 * pad - inset, z, s, ink, o, 1, 0.8)
+    center(left + w / 2 + inset / 2, cy, w - 2 * pad - inset, z, s, ink, o, 1, 0.8) +
+    '</g>'
   );
 }
 function android(x, y, size, c) {
@@ -883,6 +885,9 @@ function version(
 ) {
   const v = clean(S.d.version);
   if (!v) return '';
+  return `<g data-edit="version" data-text="${esc(v)}">${versionArt(S, x, cy, w, h, v, angular, a, ink, accent, tag)}</g>`;
+}
+function versionArt(S, x, cy, w, h, v, angular, a, ink, accent, tag) {
   if (angular && /^[0-9.]+$/.test(v)) {
     const ratio = digits(v, 0, 0, 100, '', '').w / 100,
       H = Math.min(h, w / ratio);
@@ -1035,6 +1040,8 @@ function coverText(S, angular = false) {
     )
   );
 }
+// Styles without a phone that have a place for one, see withPhone
+const HOLDS_PHONE = new Set();
 function framed(art, { angular = false, factor = 1, offset = 0 } = {}) {
   return (S) => {
     const { w, h, wide, d, R } = S,
@@ -1063,6 +1070,7 @@ function framed(art, { angular = false, factor = 1, offset = 0 } = {}) {
       S.keep = (X, Y, z) => Y - z < top || Y + z > end;
     }
     let content = art(S, x, y, r);
+    if (d.withPhone) content += phone(S, x, y, r * 1.9, r * 1.75);
     // Horizon has a full-bleed landscape in the wide composition.
     if (art === ART.horizon && wide) {
       const sky = art({ ...S, h: h * 1.08 }, x, y, r * 0.96);
@@ -1108,6 +1116,7 @@ for (const [key, fn] of Object.entries(PLAIN)) {
       'Black hole': 0.94,
       'Shape galaxy': 1.08,
     }[key] || 1;
+  HOLDS_PHONE.add(key);
   LAYOUT[key] = framed(fn, { factor, angular: ['Warp', 'Halo', 'Blocks', 'Pulse'].includes(key) });
 }
 
@@ -1162,9 +1171,15 @@ function markInstead(S, x, y, w, h) {
 function display(S, art) {
   const { w, h, u, d, R } = S;
   const cy = h * 0.445;
-  const panel = clean(d.version)
-    ? art(S, w / 2, cy, w * 0.825, Math.min(h * 0.442, u * 0.58))
-    : headline(S, w / 2, cy, w * 0.82, h * 0.4, 'middle');
+  const v = clean(d.version),
+    W = w * 0.825,
+    H = Math.min(h * 0.442, u * 0.58);
+  // the artwork only knows digits
+  const panel = /^[\d.]+$/.test(v)
+    ? art(S, w / 2, cy, W, H)
+    : v
+      ? version(S, w / 2, cy, W, H, { a: 'middle' })
+      : headline(S, w / 2, cy, w * 0.82, h * 0.4, 'middle');
   return panel + displayHeader(S) + displayCaption(S);
 }
 LAYOUT.Poster = (S) => {
@@ -1550,7 +1565,7 @@ function gradient(stops, radial = false, vertical = false) {
 }
 function scenic(S, name) {
   const { R, w, h, u, wide, d } = S;
-  const photo = product.includes(name),
+  const photo = product.includes(name) || !!S.d.withPhone,
     material = collection.Material.includes(name),
     metal = collection.Metal.includes(name);
   const x = wide ? w * 0.745 : w * 0.5,
@@ -1815,8 +1830,10 @@ function scenic(S, name) {
   });
   return out;
 }
-for (const name of [...Object.values(collection).flat(), ...product])
+for (const name of [...Object.values(collection).flat(), ...product]) {
+  HOLDS_PHONE.add(name);
   LAYOUT[name] = (S) => scenic(S, name);
+}
 
 function render({
   layout = 'Orbit',

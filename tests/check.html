@@ -42,6 +42,7 @@
         };
         // a post without a version: the headline takes its place
         const news = { ...normal, version: '', title: 'Now official' };
+        const beta = { ...normal, version: '2.0 Beta 3' };
         const errors = [];
         let total = 0;
         // check.html?fonts draws every style in every font instead
@@ -69,7 +70,7 @@
         for (const layout in LAYOUT) {
           for (const [w, h] of sizes)
             for (const mode of byFont ? fonts : ['dark', 'light'])
-              for (const data of byFont ? [normal] : [normal, stress, news]) {
+              for (const data of byFont ? [normal] : [normal, stress, news, beta]) {
                 try {
                   const svg = render({ layout, w, h, mode: byFont ? 'dark' : mode, face: byFont ? mode : DEFAULT_FACE, data });
                   fixture.innerHTML = svg;
