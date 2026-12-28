@@ -1441,9 +1441,10 @@ LAYOUT.Ticket = (S) => {
       label(x, cy + z * 0.657, max, z, value, ink, { wg: 735 })
     );
   }
+  const small = Math.min(B * 0.061, room * 0.062);
   s +=
-    field(x, m + B * 0.853, room * 0.507, 'Device', firstDevice(d), B * 0.061) +
-    field(x + room * 0.55, m + B * 0.853, room * 0.45, 'System', d.tag, B * 0.061);
+    field(x, m + B * 0.853, room * 0.507, 'Device', firstDevice(d), small) +
+    field(x + room * 0.55, m + B * 0.853, room * 0.45, 'System', d.tag, small);
   const stub = wide ? X - cut : Y - cut;
   const L = wide ? cut + 0.05 * u : x,
     F = wide ? stub - 0.103 * u : room * 0.475,

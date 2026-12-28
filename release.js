@@ -340,9 +340,9 @@ function roster(S, key, style) {
     s += wash(
       [
         [0, 0.96],
-        [0.23, 0.5],
-        [0.45, compact ? 0.7 : 0.09],
-        [0.68, compact ? 0.81 : 0.21],
+        [0.23, S.R.light ? 0.82 : 0.5],
+        [0.45, S.R.light ? 0.76 : compact ? 0.7 : 0.09],
+        [0.68, S.R.light ? 0.8 : compact ? 0.81 : 0.21],
         [0.84, 0.88],
         [1, 0.99],
       ],

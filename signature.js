@@ -219,19 +219,21 @@ function signature(S, key, layout, product = false) {
       [
         [0, base, 0.91],
         [0.32, base, light ? 0.91 : 0.45],
-        [0.57, base, 0],
-        [0.7, base, 0],
+        [0.57, base, light ? 0.72 : 0],
+        [0.7, base, light ? 0.72 : 0],
         [0.81, base, light ? 0.87 : 0.67],
         [1, base, 0.96],
       ],
       true,
     );
   } else {
-    const edge = Math.max(0.39, imageX / w + 0.01);
+    // In light mode the glass layout sets its text further to the right than the others.
+    const far = light && layout === 'glass';
+    const edge = Math.max(far ? 0.5 : 0.39, imageX / w + 0.01);
     wash([
       [0, base, light ? 1 : 0.68],
       [edge, base, light ? 0.96 : 0.49],
-      [0.615, base, 0],
+      [far ? 0.78 : 0.615, base, 0],
     ]);
     if (light)
       wash([
