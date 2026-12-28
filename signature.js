@@ -1,6 +1,12 @@
 // Original scenes have separate crop anchors. Product lighting is aligned with the
 // contact point of the OTA image, including in a 9:16 story.
 const BACKDROPS = {
+  saturn: 'Ringworld',
+  relay: 'Relay',
+  plume: 'Supernova',
+  foundry: 'Vinyl',
+  prism: 'Dichroic',
+  drift: 'Comet',
   limb: 'Penumbra',
   stage: 'Ultraviolet',
   fold: 'Brushed titanium',

@@ -79,7 +79,8 @@ const SHAPE = {
 SHAPE.spark = 'M50 0Q53 46 100 50Q53 54 50 100Q47 54 0 50Q47 46 50 0Z';
 const shape = (n, cx, cy, s, c, r = 0, o = 1) =>
   `<path d="${SHAPE[n]}" fill="${c}" transform="translate(${N(cx - s / 2)} ${N(cy - s / 2)}) scale(${N(s) / 100}) rotate(${N(r)} 50 50)"${o < 1 ? ` opacity="${o}"` : ''}/>`;
-const circ = (x, y, r, c, x2 = '') => `<circle cx="${N(x)}" cy="${N(y)}" r="${N(r)}" fill="${c}" ${x2}/>`,
+const circ = (x, y, r, c, x2 = '') =>
+    `<circle cx="${N(x)}" cy="${N(y)}" r="${N(r)}" fill="${c}" ${x2}/>`,
   ring = (x, y, r, c, w, x2 = '') =>
     `<circle cx="${N(x)}" cy="${N(y)}" r="${N(r)}" fill="none" stroke="${c}" stroke-width="${N(w)}" ${x2}/>`;
 const box = (x, y, w, h, r, c, x2 = '') =>
@@ -90,7 +91,8 @@ const clip = (d, b) => {
 };
 
 // text
-const vs = (wg, wd) => `font-family:G,Arial,sans-serif;font-variation-settings:'wght' ${wg},'wdth' ${wd}`;
+const vs = (wg, wd) =>
+  `font-family:G,Arial,sans-serif;font-variation-settings:'wght' ${wg},'wdth' ${wd}`;
 let probe;
 const measures = new Map();
 const width = (s, size, wg = 600, wd = 100, ls = 0) => {
@@ -105,7 +107,10 @@ const width = (s, size, wg = 600, wd = 100, ls = 0) => {
     g.setAttribute('aria-hidden', 'true');
     document.body.append(g);
   }
-  probe.setAttribute('style', vs(wg, wd) + `;font-size:100px;letter-spacing:${ls * 100}px;white-space:pre`);
+  probe.setAttribute(
+    'style',
+    vs(wg, wd) + `;font-size:100px;letter-spacing:${ls * 100}px;white-space:pre`,
+  );
   probe.textContent = s;
   const unit = probe.getComputedTextLength() / 100;
   if (measures.size >= 3500) measures.clear();
@@ -300,7 +305,9 @@ const ART = {
       X = x + r * 0.42,
       Y = y + r * 0.5;
     let s = '';
-    [1.62, 1.3, 1, 0.72].forEach((q, i) => (s += ring(X, Y, r * q, R.light ? R.bg3 : R.p[20], r * 0.02)));
+    [1.62, 1.3, 1, 0.72].forEach(
+      (q, i) => (s += ring(X, Y, r * q, R.light ? R.bg3 : R.p[20], r * 0.02)),
+    );
     s += shape('cookie12', X, Y, r * 0.9, R.c2, 4) + shape('cookie12', X, Y, r * 0.62, R.c1, 18);
     [
       [1.62, 212, 'cookie6', 0.26, R.c3],
@@ -500,7 +507,9 @@ Object.assign(ART, {
           : shape(n[(i * 5 + 3) % n.length], X, Y, g * 0.84, c[(i * 7 + Math.floor(i / 5)) % 6], i * 13);
     }
     return (
-      s + shape('soft', x, y, g * 1.42, '#0b0a0f') + logo('mark', x - g * 0.5, y - g * 0.288, g, R, S.logo)
+      s +
+      shape('soft', x, y, g * 1.42, '#0b0a0f') +
+      logo('mark', x - g * 0.5, y - g * 0.288, g, R, S.logo)
     );
   },
   retro(S, x, y, r) {
@@ -667,7 +676,14 @@ const GROUPS = {
     'Rocket',
     'Retro sun',
   ],
-  Highlights: ['List', 'Highlight cards', 'Highlight pills', 'Phone and highlights', 'Terminal', 'Tiles'],
+  Highlights: [
+    'List',
+    'Highlight cards',
+    'Highlight pills',
+    'Phone and highlights',
+    'Terminal',
+    'Tiles',
+  ],
   Phone: ['Phone', 'Phone orbit', 'Phone and highlights', 'All devices'],
   Boot: ['Halo', 'Warp', 'Pulse', 'Aurora', 'Dots', 'Glitch', 'Terminal'],
   Bold: ['Big number', 'Poster', 'Type wall', 'Split', 'Buttons', 'Blocks', 'Shape grid', 'Ticket'],
@@ -823,7 +839,13 @@ function version(
   cy,
   w,
   h,
-  { angular = false, a = 'start', ink = S.R.ink, accent = S.R.light ? S.R.c5 : S.R.c1, tag = false } = {},
+  {
+    angular = false,
+    a = 'start',
+    ink = S.R.ink,
+    accent = S.R.light ? S.R.c5 : S.R.c1,
+    tag = false,
+  } = {},
 ) {
   const v = clean(S.d.version);
   if (!v) return '';
@@ -1041,21 +1063,6 @@ for (const [key, fn] of Object.entries(PLAIN)) {
 
 // Release summaries and icon tiles
 const SHN = ['circle', 'soft', 'gem', 'circle', 'soft', 'gem', 'circle', 'soft'];
-function tone(R, i) {
-  const { p, t } = R;
-  return [
-    [p[80], p[10], p[20], p[95], p[20], p[50]],
-    [t[90], t[10], t[30], t[80], t[20], t[40]],
-    [p[30], '#fff', p[90], p[80], p[20], p[40]],
-    [p[90], p[10], p[30], p[80], p[20], p[40]],
-    [t[80], t[10], t[20], t[95], t[20], t[40]],
-    [p[40], '#fff', p[95], p[90], p[20], p[50]],
-    [p[70], p[10], p[17], p[87], p[20], p[50]],
-  ][i % 7];
-}
-function icon(i, key, x, y, z, colors) {
-  return shape(SHN[i % 8], x, y, z, colors[3], i * 7) + glyph(key, x, y, z * 0.47, colors[4], colors[5]);
-}
 // The last row gets an equal share of the entire width, even for odd counts.
 function grid(items, x, y, w, h, cols, g, draw) {
   const rows = Math.ceil(items.length / cols);
@@ -1070,270 +1077,6 @@ function grid(items, x, y, w, h, cols, g, draw) {
     })
     .join('');
 }
-function feature(S, q, i, x, y, w, h, kind) {
-  const { R, u } = S,
-    colors = tone(R, i),
-    pill = kind === 'pills',
-    card = kind === 'cards',
-    list = kind === 'list',
-    free = kind === 'plain';
-  const [bg, ink, sub] =
-    card || pill ? colors : [R.light ? '#fff' : R.bg2, R.ink, R.light ? R.p[30] : R.p[80]];
-  const vertical = (card || list || free) && h > w * 0.63;
-  const m = Math.min(h * (pill ? 0.09 : 0.14), w * 0.066),
-    r = pill ? h / 2 : Math.min(u * 0.034, h * 0.26, w * 0.15);
-  const z = vertical
-    ? Math.min(h * 0.35, w * 0.54)
-    : Math.min(h * (pill ? 0.81 : free ? 0.8 : 0.705), w * 0.253);
-  const col = free ? 0 : m;
-  const tx = x + col + (vertical ? 0 : z + Math.min(h * 0.21, w * 0.05));
-  const tw = w - (tx - x) - (pill ? Math.min(h * 0.36, w * 0.11) : col);
-  const icX = vertical ? x + w / 2 : x + col + z / 2;
-  const icY = vertical ? y + m + z * 0.5 : y + h / 2;
-  const shapeColors =
-    card || pill ? colors : [0, 0, 0, ...tone(R, [0, 4, 3, 6, 1][i % 5]).slice(0, 1), R.p[10], R.p[40]];
-  let out = free ? '' : box(x, y, w, h, r, bg);
-  out += icon(i, q[0], icX, icY, z, shapeColors);
-  const areaH = vertical ? h - z - m * 2.5 : h * 0.86;
-  const cy = vertical ? y + h - m - areaH / 2 : y + h / 2;
-  const align = vertical ? 'middle' : 'start',
-    X = vertical ? x + w / 2 : tx;
-  const A = { wg: 750, ls: -0.014, a: align },
-    B = { wg: 480, a: align };
-  const maxZ = Math.min(u * 0.078, tw * 0.117),
-    titleSize = Math.min(maxZ, areaH * 0.465);
-  const bodySize = Math.min(titleSize * 0.745, areaH * 0.32);
-  const showBody = !!q[2] && bodySize >= u * 0.021;
-  // Prefer a complete headline before showing secondary copy.
-  const title = typeset(q[1], titleSize, tw, A, 1, 0.78);
-  let b = showBody ? typeset(q[2], bodySize, tw, B, 1, 0.83) : null;
-  const canWrap = areaH >= titleSize * 2.28;
-  if (title.cut || !b) {
-    const n = typeset(
-      q[1],
-      Math.min(maxZ, areaH * 0.409),
-      tw,
-      A,
-      canWrap && areaH > titleSize * 3.4 ? 3 : 2,
-      0.79,
-    );
-    if (n.out.length > 1 || !b) {
-      if (!b || n.z * n.out.length * 1.13 + bodySize * 1.27 > areaH)
-        return out + printType(n, X, cy, ink, A);
-      Object.assign(title, n);
-    }
-  }
-  if (b?.cut && areaH > title.out.length * title.z * 1.13 + bodySize * 2.55)
-    b = typeset(q[2], bodySize, tw, B, 2, 0.83);
-  if (!b) return out + printType(title, X, cy, ink, A);
-  const ah = title.out.length * title.z * 1.13,
-    bh = b.out.length * b.z * 1.13,
-    gap = Math.min(title.z * 0.15, (areaH - ah - bh) / 2);
-  return (
-    out + printType(title, X, cy - (bh + gap) / 2, ink, A) + printType(b, X, cy + (ah + gap) / 2, sub, B)
-  );
-}
-function featureGrid(S, it, kind, x, y, W, H) {
-  const { u } = S,
-    n = it.length;
-  let cols = 1;
-  if (kind === 'cards') cols = Math.min(n, Math.max(1, Math.round(Math.sqrt(((n * W) / H) * 0.83))));
-  else if (kind === 'list') cols = Math.min(n, Math.max(1, Math.round(Math.sqrt((n * W) / H / 5.2))));
-  else if ((n > 8 && W > H * 0.96) || (n > 5 && W > H * 1.65)) cols = 2;
-  if (n === 1) cols = 1;
-  if (kind === 'pills' && n <= 2 && H / n > W * 0.46) {
-    return featureGrid(S, it, 'cards', x, y, W, H);
-  }
-  const rows = Math.ceil(n / cols);
-  const gap = Math.min(u * (kind === 'plain' ? 0.006 : kind === 'list' ? 0.011 : 0.017), (H / rows) * 0.13);
-  return grid(it, x, y, W, H, cols, gap, (q, i, X, Y, w, h) => feature(S, q, i, X, Y, w, h, kind));
-}
-// Two-row masthead, shared with the horizontal changelog styles.
-function heading(S, x, y, W, H) {
-  const { R, d } = S;
-  const big = W > H * 2.25;
-  const logoW = Math.min(W * 0.49, H * 1.29);
-  let s = wordmark(S, x, y + H * 0.13, logoW);
-  if (d.tag)
-    s += badge(
-      x + W,
-      y + H * 0.13,
-      W * 0.455,
-      Math.min(H * 0.255, W * 0.087),
-      d.tag,
-      R.light ? R.p[30] : R.p[80],
-      R.light ? '#fff' : R.p[10],
-      { a: 'end', symbol: big && /^Android/i.test(d.tag) },
-    );
-  const num = d.version ? Math.min(W * 0.36, H * 0.98) : 0;
-  if (num) s += version(S, x, y + H * 0.646, num, H * 0.55);
-  const left = x + (num ? num + W * 0.04 : 0),
-    available = x + W - left;
-  const device = clean(d.device || d.codename);
-  s += label(
-    left,
-    y + H * (device ? 0.529 : 0.62),
-    available,
-    Math.min(H * 0.235, W * 0.068),
-    d.title,
-    R.ink,
-    heavy,
-    2,
-    0.72,
-  );
-  if (device)
-    s += label(
-      left,
-      y + H * 0.852,
-      available,
-      Math.min(H * 0.17, W * 0.046),
-      device,
-      R.light ? R.p[30] : R.p[80],
-      regular,
-      1,
-      0.7,
-    );
-  return s;
-}
-function simpleHeader(S, title, m) {
-  const { w, u, R } = S,
-    lw = Math.min(w * 0.34, u * 0.43),
-    y = m + u * 0.059;
-  return (
-    label(m, y, w - 2 * m - lw - u * 0.036, u * 0.092, title, R.ink, heavy, 1, 0.58) +
-    wordmark(S, w - m, y, lw, 'end')
-  );
-}
-function highlights(S, kind) {
-  const { w, h, wide, d, R, u } = S,
-    it = highlightItems(S),
-    m = u * 0.052,
-    n = it.length;
-  if (!n) return kind === 'plain' ? LAYOUT.Phone(S) : LAYOUT.Orbit(S);
-  if (kind === 'list') {
-    const top = m + u * 0.164;
-    return (
-      simpleHeader(S, d.listTitle || d.title, m) + featureGrid(S, it, kind, m, top, w - 2 * m, h - m - top)
-    );
-  }
-  if (kind === 'plain') {
-    const x = wide ? w * 0.417 : m,
-      side = Math.min(0.405 * w, h * 0.78),
-      W = wide ? w - m - x : w * 0.535;
-    const H = wide ? h * 0.252 : Math.min(h * 0.3, w * 0.36);
-    const r = wide ? Math.min(w * 0.204, h * 0.431) : Math.min(H * 0.63, w * 0.205);
-    const cx = wide ? w * 0.207 : w * 0.783,
-      cy = wide ? h * 0.5 : m + H * 0.53;
-    const [def, light] = gradient(
-      [
-        [0, R.c3, 0.8],
-        [0.7, R.c3, 0.26],
-        [1, R.c3, 0],
-      ],
-      true,
-    );
-    let s = def + circ(cx, cy, r * 1.32, light);
-    s += phone(S, cx, cy, r * 1.74, r * 1.5);
-    const top = m + H + u * 0.035;
-    s += heading(S, x, m, W, H);
-    const right = wide ? W : w - 2 * m;
-    return s + featureGrid(S, it, kind, x, top, right, h - top - m);
-  }
-  const pad = kind === 'cards' ? u * 0.027 : m;
-  const top = wide ? pad : pad + Math.min(h * 0.243, u * 0.315) + u * 0.035;
-  const left = wide ? w * (kind === 'cards' ? 0.338 : 0.445) : pad;
-  const W = w - left - pad;
-  let s = '';
-  if (wide) {
-    const lw = left - pad - u * 0.034;
-    const inset = kind === 'cards' ? u * 0.035 : 0;
-    const x = pad + inset,
-      L = lw - 2 * inset;
-    if (kind === 'cards') s += box(pad, pad, lw, h - 2 * pad, u * 0.038, R.light ? '#fff' : R.bg2);
-    const has = d.version;
-    s += wordmark(S, x, h * 0.153, Math.min(L * 0.92, h * 0.48));
-    if (has) s += version(S, x, h * 0.369, L, h * 0.244, { tag: true });
-    s += label(
-      x,
-      h * (has ? 0.6 : 0.414),
-      L,
-      u * (has ? 0.063 : 0.085),
-      d.title,
-      R.ink,
-      heavy,
-      has ? 2 : 3,
-    );
-    s += label(
-      x,
-      h * 0.746,
-      L,
-      u * 0.041,
-      d.device || d.codename,
-      R.light ? R.p[30] : R.p[80],
-      regular,
-      2,
-      0.75,
-    );
-    s += badge(x, h * 0.87, L, u * 0.081, d.tag, R.light ? R.p[30] : R.p[80], R.light ? '#fff' : R.p[10], {
-      symbol: /^Android/i.test(d.tag),
-    });
-  } else s += heading(S, pad + u * 0.02, pad + u * 0.014, W - u * 0.04, top - pad - u * 0.052);
-  return s + featureGrid(S, it, kind, left, top, W, h - top - pad);
-}
-for (const [layout, kind] of Object.entries({
-  List: 'list',
-  'Highlight cards': 'cards',
-  'Highlight pills': 'pills',
-  'Phone and highlights': 'plain',
-}))
-  LAYOUT[layout] = (S) => highlights(S, kind);
-LAYOUT['All devices'] = (S) => {
-  const { w, h, R, u, wide, d } = S,
-    D = d.devices || [],
-    n = D.length;
-  if (!n) return LAYOUT.Phone(S);
-  const m = u * 0.05,
-    top = m + u * 0.16,
-    W = w - 2 * m,
-    H = h - top - m;
-  let cols = Math.max(1, Math.min(n, Math.round(Math.sqrt((n * W) / H / (n > 8 ? 2.14 : 1.34)))));
-  if (n <= 2) cols = wide ? n : 1;
-  const rows = Math.ceil(n / cols),
-    gap = Math.min(u * 0.019, (H / rows) * 0.078);
-  const s = simpleHeader(S, 'Official devices', m);
-  return (
-    s +
-    grid(D, m, top, W, H, cols, gap, (q, i, x, y, cw, ch) => {
-      const [bg, ink, sub, dec] = tone(R, i),
-        side = cw > ch * 1.18,
-        compact = n > 8 || ch < u * 0.19;
-      const pad = Math.min(cw * 0.074, ch * 0.114);
-      const phW = side ? Math.min(ch * 0.695, cw * 0.39) : cw * 0.76,
-        phH = side ? ch * 0.82 : ch * 0.53;
-      const cx = side ? x + cw - pad - phW / 2 : x + cw / 2,
-        cy = side ? y + ch / 2 : y + ch * 0.323;
-      const tw = side ? cw - 2 * pad - phW - pad * 0.65 : cw - pad * 2;
-      const lines = String(q.device || q.codename).split(/\s+\/\s+/);
-      const z = Math.min(u * 0.063, ch * (side ? 0.209 : 0.108), tw * 0.165);
-      const X = side ? x + pad : x + cw / 2;
-      const a = side ? 'start' : 'middle',
-        mid = side ? y + ch * 0.5 : y + ch * 0.786;
-      let c = box(x, y, cw, ch, Math.min(ch * 0.21, u * 0.036), bg);
-      c += phone({ ...S, d: { photo: q.photo, codename: q.codename } }, cx, cy, phH, phW);
-      const alt = !compact && lines[1],
-        meta = [q.codename, !compact && q.version].filter(Boolean).join('   /   ');
-      const title = typeset(lines[0], z, tw, heavy, compact || !alt ? 2 : 1, 0.77);
-      const small = z * (compact ? 0.76 : 0.66),
-        titleH = title.z * title.out.length * 1.13;
-      const blockH = titleH + (alt ? 2 : 1) * small * 1.35;
-      const y0 = mid - blockH / 2;
-      c += printType(title, X, y0 + titleH / 2, ink, { ...heavy, a });
-      if (alt) c += label(X, y0 + titleH + small * 0.72, tw, small, alt, sub, { ...regular, a });
-      return c + label(X, y0 + blockH - small * 0.55, tw, small, meta, sub, { wg: 640, a });
-    })
-  );
-};
-
 // The display styles have the same vertical budget for the masthead,
 // number and caption. A non-release post uses the mark instead of a
 // guessed version number.
@@ -1480,7 +1223,8 @@ function dotted(S, x, y, W, H) {
       for (let i = 0; i < 16; i++)
         a += pixels[4 * ((row * 4 + (i >> 2)) * cv.width + col * 4 + (i & 3)) + 3];
       const active = a > 16 * 255 * 0.45;
-      const ink = col < 14 ? R.ink : (row * 9 + col * 7) % 31 === 0 ? R.acc : R.light ? R.p[40] : R.p[70];
+      const ink =
+        col < 14 ? R.ink : (row * 9 + col * 7) % 31 === 0 ? R.acc : R.light ? R.p[40] : R.p[70];
       out += circ(
         x + (col + 0.5 - cols / 2) * step,
         y + (row - 9.5) * step,
@@ -1644,106 +1388,16 @@ LAYOUT.Buttons = (S) => {
   return (
     s +
     sun(4, m, R.c2, 'clover4') +
-    unit(4, m + H + g, a, R.light ? R.p[30] : R.p[90], R.light ? '#fff' : R.p[10], firstDevice(d), 0.299, 2)
-  );
-};
-LAYOUT.Tiles = (S) => {
-  const { w, h, u, wide, R, d } = S,
-    items = highlightItems(S),
-    m = 0.025 * u,
-    g = 0.017 * u,
-    r = 0.042 * u;
-  const W = w - 2 * m,
-    H = h - 2 * m,
-    fraction = wide ? 0.566 : 1;
-  const A = wide ? (W - g) * fraction : W,
-    B = wide ? W - g - A : W;
-  const top = wide ? H : (H - g) * 0.418,
-    big = (top - g) * 0.702;
-  let s =
-    box(m, m, A, big, r, R.p[80]) +
-    clip(
-      box(m, m, A, big, r, '#000'),
-      shape('cookie12', m + A * 0.74, m + big * 0.57, big * 1.55, R.p[87], 8),
-    );
-  const cx = m + A / 2,
-    cy = m + big / 2;
-  s += d.version
-    ? version(S, cx, cy, A * 0.883, big * 0.565, { a: 'middle', ink: R.p[20] })
-    : markInstead(S, cx, cy, A * 0.56, big * 0.56);
-  s +=
-    box(m, m + big + g, A, top - big - g, r, '#0b0a0f') +
-    wordmark(S, cx, m + (top + big + g) / 2, Math.min(A * 0.78, (top - big - g) * 3.58), 'middle');
-  const x = wide ? m + A + g : m,
-    y = wide ? m : m + top + g,
-    L = wide ? H : H - top - g;
-  const b = (B - g) / 2,
-    T = (L - g * 2) * 0.393,
-    D = (L - g * 2) * 0.286,
-    F = L - T - D - 2 * g;
-  const tag = d.tag || d.codename;
-  s += box(x, y, b, T, r, R.acc) + box(x + b + g, y, b, T, r, R.p[30]);
-  const q = Math.min(T * 0.51, b * 0.62);
-  s +=
-    shape('sunny', x + b / 2, y + T * 0.369, q, R.accInk, 5) +
-    glyph(
-      tag && tag.includes('Android') ? 'layers' : 'star',
-      x + b / 2,
-      y + T * 0.369,
-      q * 0.466,
-      R.t[90],
-      R.p[80],
-    );
-  s += center(x + b / 2, y + T * 0.793, b * 0.85, T * 0.151, tag, R.t[10], heavy, 2);
-  s += center(
-    x + b * 1.5 + g,
-    y + T / 2,
-    b * 0.84,
-    Math.min(T * 0.236, b * 0.155),
-    d.title,
-    '#fff',
-    heavy,
-    3,
-    0.69,
-  );
-  const devY = y + T + g;
-  s += box(x, devY, B, D, r, R.p[90]) + shape('gem', x + B - D * 0.53, devY + D / 2, D * 0.727, R.p[70], 4);
-  const [main, alt] = clean(d.device || d.codename).split(/\s+\/\s+/),
-    tw = B - D - B * 0.09;
-  s += label(
-    x + B * 0.06,
-    devY + D * (alt ? 0.37 : 0.5),
-    tw,
-    D * 0.29,
-    main,
-    R.p[10],
-    heavy,
-    alt ? 1 : 2,
-    0.68,
-  );
-  s += label(x + B * 0.06, devY + D * 0.739, tw, D * 0.196, alt, R.p[30], regular);
-  const picks = items.length ? [items[0], items[1]].filter(Boolean) : [['star', d.codename || d.title, '']];
-  return (
-    s +
-    grid(picks, x, devY + D + g, B, F, picks.length, g, ([ico, title], i, X, Y, ww, hh) => {
-      const t = tone(R, i ? 2 : 1),
-        z = Math.min(ww * 0.264, hh * 0.62);
-      return (
-        box(X, Y, ww, hh, r, t[0]) +
-        icon(i, ico, X + ww * 0.08 + z / 2, Y + hh / 2, z, t) +
-        label(
-          X + ww * 0.137 + z,
-          Y + hh / 2,
-          ww * 0.801 - z,
-          Math.min(hh * 0.23, ww * 0.109),
-          title,
-          t[1],
-          heavy,
-          3,
-          0.74,
-        )
-      );
-    })
+    unit(
+      4,
+      m + H + g,
+      a,
+      R.light ? R.p[30] : R.p[90],
+      R.light ? '#fff' : R.p[10],
+      firstDevice(d),
+      0.299,
+      2,
+    )
   );
 };
 LAYOUT.Ticket = (S) => {
@@ -1811,57 +1465,6 @@ LAYOUT.Ticket = (S) => {
   }
   return s;
 };
-LAYOUT.Terminal = (S) => {
-  const { w, h, R, d, u } = S,
-    items = highlightItems(S);
-  const m = u * 0.058,
-    x = m + u * 0.05,
-    W = w - 2 * m,
-    H = h - 2 * m,
-    ink = '#fff',
-    bar = u * 0.079;
-  const dark = '#10101b';
-  let s =
-    shape('cookie9', w, h * 0.06, u * 0.62, R.c3) +
-    shape('sunny', m, h - m, u * 0.29, R.acc) +
-    box(m, m, W, H, u * 0.043, dark);
-  s += box(m, m, W, bar, bar / 2, R.p[20]) + box(m, m + bar / 2, W, bar / 2, 0, R.p[20]);
-  for (let i = 0; i < 3; i++) s += circ(x + u * 0.037 * i, m + bar / 2, u * 0.011, [R.acc, R.c1, R.c3][i]);
-  s += center(
-    w / 2,
-    m + bar / 2,
-    W * 0.54,
-    u * 0.032,
-    (d.codename || 'synkaeon') + '  /  update',
-    R.p[90],
-    { wg: 580 },
-  );
-  const top = m + bar + H * 0.207,
-    end = h - m - H * 0.058;
-  s += wordmark(S, x, m + bar + H * 0.108, Math.min(W * 0.57, u * 0.494));
-  const commands = [
-    ['$', ['synkaeon --update', d.version].filter(Boolean).join(' ')],
-    ['[ok]', [d.tag, firstDevice(d)].filter(Boolean).join('  /  ')],
-    ...items.map((q) => ['[ok]', q[1], q[2]]),
-    ['>', d.title || 'Ready'],
-  ].filter((c) => c[1]);
-  const step = (end - top) / commands.length;
-  const z = Math.min(u * 0.052, step * 0.617),
-    pad = z * 2.23,
-    room = w - 2 * x - pad;
-  for (const [i, [prefix, title, detail]] of commands.entries()) {
-    const cy = top + step * (i + 0.5);
-    const o = { wg: prefix === '[ok]' ? 530 : 730, ls: -0.012 };
-    const full = detail ? title + '  ·  ' + detail : title;
-    const t = measure(full, o) * z <= room ? full : title;
-    const wrapped = step >= 2.52 * z;
-    s +=
-      label(x, cy, pad * 0.919, z, prefix, prefix === '[ok]' ? R.p[70] : R.acc, { wg: 720 }) +
-      label(x + pad, cy, room, z, t, prefix === '[ok]' ? R.p[90] : ink, o, wrapped ? 2 : 1, 0.76);
-  }
-  return s;
-};
-
 const collection = {
   Cinema: [
     'First light',
@@ -1906,7 +1509,7 @@ function scenic(S, name) {
   const base = R.light ? R.p[95] : material ? R.bg : '#070812';
   const ink = R.light ? R.p[10] : '#fff',
     tint = R.light ? R.p[40] : R.p[80];
-  let out = box(0, 0, w, h, 0, base);
+  let out = S.plate ? '' : box(0, 0, w, h, 0, base);
   const paint = (...args) => {
     const [a, b] = gradient(...args);
     out += a;
@@ -2156,7 +1759,8 @@ function scenic(S, name) {
   });
   return out;
 }
-for (const name of [...Object.values(collection).flat(), ...product]) LAYOUT[name] = (S) => scenic(S, name);
+for (const name of [...Object.values(collection).flat(), ...product])
+  LAYOUT[name] = (S) => scenic(S, name);
 
 function render({
   layout = 'Orbit',

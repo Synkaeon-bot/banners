@@ -172,13 +172,13 @@ async function pick(code) {
       both();
     }
   }
-  if (st.style === 'All devices')
+  if (rosterNames.includes(st.style))
     await mapLimited(
       devices.filter((d) => d.ready && d.hasPhoto),
       async (d) => (d.photo = photos[d.codename] ??= await fetchPhoto(d.codename)),
     ).then(() => {
       st.devices = devices.filter((d) => d.ready);
-      if (st.style === 'All devices' || st.group === 'Phone') both();
+      if (rosterNames.includes(st.style) || st.group === 'Phone') both();
     });
 }
 function deviceList(code) {
@@ -395,14 +395,13 @@ function draw() {
   $('useList').hidden = uses;
   textOf(
     'usage',
-    st.style === 'Tiles'
-      ? 'Tiles shows the first two selected highlights.'
-      : uses
-        ? 'Choose up to 12. Long explanations may be shortened or omitted.'
-        : 'This style has no highlight list.',
+    uses
+      ? 'Choose up to 12. Long explanations may be shortened or omitted.'
+      : 'This style has no highlight list.',
   );
-  const missing =
-    st.style === 'All devices' ? st.devices.some((d) => !d.photo) : phoneStyle() && !st.photo;
+  const missing = rosterNames.includes(st.style)
+    ? st.devices.some((d) => !d.photo)
+    : phoneStyle() && !st.photo;
   const note = missing
     ? 'No matching photo · using the Synkaeon mark'
     : uses && !o.data.items.length
@@ -457,9 +456,9 @@ function choose(name) {
   st.scene = '';
   st.finish = '';
   st.style = name;
-  if (name === 'All devices')
+  if (rosterNames.includes(name))
     mapLimited(st.devices, async (d) => {
-      if (d.hasPhoto) d.photo = photos[d.codename] = await fetchPhoto(d.codename);
+      if (d.hasPhoto) d.photo = photos[d.codename] ??= await fetchPhoto(d.codename);
     }).then(both);
   both();
 }
@@ -491,10 +490,12 @@ for (const id of ['prev', 'next'])
 filters['No phone'] = Object.keys(LAYOUT).filter((k) => !GROUPS.Phone.includes(k));
 for (const group of [
   'Featured',
+  'Highlights',
+  'Devices',
   'Signature',
   'Phone',
   'No phone',
-  ...Object.keys(filters).filter((g) => !['Phone', 'Signature', 'Featured', 'No phone'].includes(g)),
+  ...Object.keys(filters).filter((g) => !['Phone', 'Highlights', 'Devices', 'Signature', 'Featured', 'No phone'].includes(g)),
 ])
   button('groups', group, () => {
     st.group = group;
