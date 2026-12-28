@@ -22,7 +22,7 @@
       http-equiv="Content-Security-Policy"
       content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src data:; connect-src 'self' https://raw.githubusercontent.com https://api.github.com https://data.jsdelivr.com data: blob:; base-uri 'none'; form-action 'none'"
     />
-    <link rel="stylesheet" href="style.css?v=3" />
+    <link rel="stylesheet" href="style.css?v=4" />
   </head>
   <body>
     <header class="topbar">
@@ -104,6 +104,24 @@
           </div>
         </div>
       </section>
+      <section id="art" hidden>
+        <div class="caption">
+          <label for="background">Background</label><span id="backgroundName"></span>
+        </div>
+        <div class="art-row">
+          <button id="browseArt" aria-haspopup="dialog" aria-label="Browse backgrounds">
+            <img id="sample" alt="" /><span>Browse</span></button
+          ><select id="background"></select>
+        </div>
+        <div class="art-row">
+          <label for="finish">Logo finish</label
+          ><select id="finish">
+            <option value="">Style default</option>
+            <option value="chrome">Chrome</option>
+            <option value="mono">Monochrome</option>
+          </select>
+        </div>
+      </section>
       <section class="appearance" aria-labelledby="palette">
         <div class="caption">
           <h2 id="palette">Colour</h2>
@@ -176,11 +194,20 @@
         Done
       </button>
     </dialog>
-    <script src="data.js?v=3"></script>
-    <script src="scenes.js?v=3"></script>
-    <script src="kit.js?v=3"></script>
-    <script src="ota.js?v=3"></script>
-    <script src="snapshot.js?v=3"></script>
-    <script src="app.js?v=3"></script>
+    <script src="data.js?v=4"></script>
+    <script src="scenes.js?v=4"></script>
+    <script src="kit.js?v=4"></script>
+    <script src="mono.js?v=4"></script>
+    <script src="signature.js?v=4"></script>
+    <script src="ota.js?v=4"></script>
+    <script src="snapshot.js?v=4"></script>
+    <dialog id="gallery" aria-labelledby="galleryTitle">
+      <div class="dialogbar">
+        <h2 id="galleryTitle">Backgrounds</h2>
+        <button id="exitArt">Close</button>
+      </div>
+      <div id="plates"></div>
+    </dialog>
+    <script src="app.js?v=4"></script>
   </body>
 </html>

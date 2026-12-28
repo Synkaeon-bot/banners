@@ -62,20 +62,17 @@ const polar = (f) => {
   }
   return s + 'Z';
 };
-const wave = (a, k, r, p = 0) => polar((t) => r + a * Math.cos(k * t + p)),
-  tri = (x) => (2 / Math.PI) * Math.asin(Math.sin(x + Math.PI / 2));
 const SHAPE = {
   circle: polar(() => 49),
-  cookie12: wave(2.6, 12, 46),
-  cookie9: wave(3.2, 9, 45.5),
-  cookie7: wave(3.6, 7, 45),
-  cookie6: wave(4, 6, 45),
-  cookie4: wave(5.6, 4, 43),
-  flower: wave(8, 8, 41),
-  clover8: wave(5.5, 8, 43.5),
-  clover4: wave(9.5, 4, 39.5, Math.PI),
-  sunny: polar((t) => 41 + 8 * tri(8 * t)),
-  burst: polar((t) => 36 + 13 * tri(12 * t)),
+  cookie12: polar(() => 48),
+  cookie9: 'M17 2H83L98 17V83L83 98H17L2 83V17Z',
+  cookie7: polar(() => 48),
+  cookie6: 'M25 6H75L99 50L75 94H25L1 50Z',
+  cookie4: 'M23 9H97L77 91H3Z',
+  clover8: 'M0 50L50 0L100 50L50 100Z',
+  clover4: 'M17 2H85L98 17V85L83 98H15L2 83V15Z',
+  sunny: polar(() => 48),
+  burst: 'M50 0L58 42L100 50L58 58L50 100L42 58L0 50L42 42Z',
   soft: polar((t) => 44 * (Math.abs(Math.sin(t)) ** 4 + Math.abs(Math.cos(t)) ** 4) ** -0.25),
   gem: 'M50 4Q56 4 60 8L90 32Q95 37 93 44L82 84Q80 92 72 92H28Q20 92 18 84L7 44Q5 37 10 32L40 8Q44 4 50 4Z',
 };
@@ -234,7 +231,7 @@ const ART = {
         'circle',
         'sunny',
         'clover4',
-        'flower',
+        'gem',
         'cookie4',
         'soft',
         'cookie7',
@@ -424,32 +421,6 @@ const phone = (S, cx, cy, H, maxW = 1e9) => {
   return markInstead(S, cx, cy, Math.min(maxW, H * 0.86), H * 0.64);
 };
 Object.assign(ART, {
-  phone(S, x, y, r) {
-    const { R } = S;
-    return (
-      shape('cookie12', x, y, r * 2.05, R.c5, 6) +
-      shape('cookie12', x, y, r * 1.62, R.c3, -6) +
-      phone(S, x, y, r * 1.86, r * 1.7)
-    );
-  },
-  phoneorbit(S, x, y, r) {
-    const { R } = S,
-      b = (c) =>
-        `transform="rotate(-18 ${N(x)} ${N(y + r * 0.12)})" fill="none" stroke="${c}" stroke-width="${N(r * 0.055)}" stroke-linecap="round"`,
-      A = `M${N(x - r * 1.12)} ${N(y + r * 0.12)}A${N(r * 1.12)} ${N(r * 0.3)} 0 0 `,
-      e = ` ${N(x + r * 1.12)} ${N(y + r * 0.12)}`;
-    return (
-      circ(x, y, r * 0.84, R.c4) +
-      clip(
-        `<circle cx="${N(x)}" cy="${N(y)}" r="${N(r * 0.84)}"/>`,
-        circ(x - r * 0.4, y - r * 0.35, r * 0.95, R.c3),
-      ) +
-      `<path d="${A}1${e}" ${b(R.c1)}/>` +
-      phone(S, x, y, r * 1.74, r * 1.5) +
-      `<path d="${A}0${e}" ${b(R.light ? R.c5 : R.p[95])}/>` +
-      shape('cookie7', x - r * 1.06, y + r * 0.47, r * 0.17, R.acc2)
-    );
-  },
   moons(S, x, y, r) {
     const { R } = S;
     let s = ring(x, y + r * 0.55, r * 1.12, R.light ? R.bg3 : R.p[20], r * 0.02);
@@ -886,37 +857,6 @@ const special = (S, x, y, r) =>
 const highlightItems = (S) => (S.d.items || []).filter((q) => q && clean(q[1])).slice(0, 12);
 const section = (x, y, w, h, content) => clip(box(x, y, w, h, 0, '#000'), content);
 
-// Keep all ornament behind the device. The second arc of Phone orbit is
-// the only foreground element crossing a handset.
-function handset(S, x, y, r, orbit = false) {
-  const { R } = S;
-  let art = '';
-  if (orbit) {
-    art +=
-      ring(x, y, r * 0.96, R.bg3, r * 0.009) +
-      shape('spark', x + r * 0.82, y - r * 0.54, r * 0.17, R.acc) +
-      shape('sunny', x - r * 0.87, y - r * 0.69, r * 0.28, R.acc, 12) +
-      circ(x - r * 0.76, y - r * 0.86, r * 0.03, R.c2);
-    return art + ART.phoneorbit(S, x, y, r);
-  }
-  const fill = R.light ? R.p[80] : R.p[40];
-  art += circ(x + r * 0.53, y + r * 0.36, r * 1.43, fill);
-  art += shape('cookie9', x + r * 0.29, y + r * 0.05, r * 2.68, R.light ? R.p[70] : R.c3, 20);
-  art += shape('cookie9', x + r * 0.29, y + r * 0.05, r * 2.15, R.light ? R.p[60] : R.c2, 4);
-  for (let i = 0; i < 3; i++) {
-    art += `<ellipse cx="${x}" cy="${y}" rx="${r * (1.33 + i * 0.065)}" ry="${r * (0.52 + i * 0.05)}" transform="rotate(-35 ${x} ${y})" fill="none" stroke="${R.light ? R.p[40] : R.p[90]}" stroke-width="${r * 0.005}" opacity=".72"/>`;
-  }
-  art +=
-    shape('sunny', x + r * 0.91, y - r * 0.54, r * 0.47, R.acc, 15) +
-    circ(x + r * 0.91, y - r * 0.54, r * 0.095, R.accDeep);
-  art +=
-    special(S, x - r * 0.83, y - r * 0.61, r * 0.3) +
-    shape('spark', x + r * 0.85, y + r * 0.63, r * 0.31, R.p[95], 10) +
-    shape('flower', x - r * 0.8, y + r * 0.72, r * 0.3, R.acc, -10) +
-    circ(x - r * 0.8, y + r * 0.72, r * 0.053, R.accInk);
-  const angle = S.wide ? 7 : 5;
-  return art + `<g transform="rotate(${angle} ${x} ${y})">` + phone(S, x, y, r * 1.78, r * 1.45) + '</g>';
-}
 // Portrait has three independent bands. There is no overlapping stack of
 // absolutely positioned labels sharing the bottom of the picture.
 function coverText(S, angular = false) {
@@ -1055,15 +995,7 @@ function framed(art, { angular = false, factor = 1, offset = 0 } = {}) {
     if (art === ART.horizon && wide) {
       const sky = art({ ...S, h: h * 1.08 }, x, y, r * 0.96);
       content = sky;
-    } else if (art === ART.phone) {
-      const a = wide ? 1.025 : sq ? 1.04 : 1.0;
-      content = handset(S, x, y, r * a);
-      if (!wide) {
-        const m = sq ? w * 0.24 : Math.min(w * 0.45, r * 1.35);
-        content = clip(box(x - m, y - r * 1.055, 2 * m, r * 2.11, r * 0.54, '#000'), content);
-      }
-    } else if (art === ART.phoneorbit) content = handset(S, x, y, r, true);
-    else if ([ART.warp, ART.pulse, ART.system, ART.galaxy, ART.horizon].includes(art)) {
+    } else if ([ART.warp, ART.pulse, ART.system, ART.galaxy, ART.horizon].includes(art)) {
       if (!wide && art === ART.horizon) {
         const [X, Y, W, H] = zone;
         content = clip(box(X, Y, W, H, w * 0.06, '#000'), content);
@@ -1106,11 +1038,9 @@ for (const [key, fn] of Object.entries(PLAIN)) {
     }[key] || 1;
   LAYOUT[key] = framed(fn, { factor, angular: ['Warp', 'Halo', 'Blocks', 'Pulse'].includes(key) });
 }
-LAYOUT.Phone = framed(ART.phone);
-LAYOUT['Phone orbit'] = framed(ART.phoneorbit, { factor: 0.922 });
 
 // Release summaries and icon tiles
-const SHN = ['cookie9', 'circle', 'clover4', 'sunny', 'soft', 'cookie7', 'flower', 'cookie12'];
+const SHN = ['circle', 'soft', 'gem', 'circle', 'soft', 'gem', 'circle', 'soft'];
 function tone(R, i) {
   const { p, t } = R;
   return [
@@ -1294,11 +1224,15 @@ function highlights(S, kind) {
     const r = wide ? Math.min(w * 0.204, h * 0.431) : Math.min(H * 0.63, w * 0.205);
     const cx = wide ? w * 0.207 : w * 0.783,
       cy = wide ? h * 0.5 : m + H * 0.53;
-    let s =
-      shape('cookie9', cx, cy, r * 2.1, R.light ? R.p[80] : R.p[40], 7) +
-      shape('cookie9', cx, cy, r * 1.83, R.light ? R.p[70] : R.p[60], -7) +
-      special(S, cx - r * 0.72, cy - r * 0.76, r * 0.26) +
-      shape('flower', cx + r * 0.72, cy + r * 0.63, r * 0.32, R.acc);
+    const [def, light] = gradient(
+      [
+        [0, R.c3, 0.8],
+        [0.7, R.c3, 0.26],
+        [1, R.c3, 0],
+      ],
+      true,
+    );
+    let s = def + circ(cx, cy, r * 1.32, light);
     s += phone(S, cx, cy, r * 1.74, r * 1.5);
     const top = m + H + u * 0.035;
     s += heading(S, x, m, W, H);
@@ -1385,7 +1319,6 @@ LAYOUT['All devices'] = (S) => {
       const a = side ? 'start' : 'middle',
         mid = side ? y + ch * 0.5 : y + ch * 0.786;
       let c = box(x, y, cw, ch, Math.min(ch * 0.21, u * 0.036), bg);
-      if (!compact) c += shape('cookie9', cx, cy, Math.min(phW * 1.26, phH * 1.06), dec, 11 * i);
       c += phone({ ...S, d: { photo: q.photo, codename: q.codename } }, cx, cy, phH, phW);
       const alt = !compact && lines[1],
         meta = [q.codename, !compact && q.version].filter(Boolean).join('   /   ');
@@ -1692,7 +1625,7 @@ LAYOUT.Buttons = (S) => {
     return (
       s +
       unit(2, m, left, R.p[80], R.p[10], d.tag, 0.287, 2) +
-      sun(2, m + left + g, R.acc2, 'flower') +
+      sun(2, m + left + g, R.acc2, 'gem') +
       unit(
         2,
         m + left + H + 2 * g,
@@ -1707,7 +1640,7 @@ LAYOUT.Buttons = (S) => {
   }
   s += sun(1, m, R.c3, 'sunny') + unit(1, m + H + g, a, R.p[95], R.p[20], d.version, 0.77);
   s += unit(2, m, W, R.p[40], '#fff', d.title, 0.322, 2);
-  s += unit(3, m, a, R.p[80], R.p[10], d.tag, 0.302, 2) + sun(3, m + a + g, R.acc, 'flower');
+  s += unit(3, m, a, R.p[80], R.p[10], d.tag, 0.302, 2) + sun(3, m + a + g, R.acc, 'gem');
   return (
     s +
     sun(4, m, R.c2, 'clover4') +
@@ -1774,8 +1707,7 @@ LAYOUT.Tiles = (S) => {
     0.69,
   );
   const devY = y + T + g;
-  s +=
-    box(x, devY, B, D, r, R.p[90]) + shape('flower', x + B - D * 0.53, devY + D / 2, D * 0.727, R.p[70], 4);
+  s += box(x, devY, B, D, r, R.p[90]) + shape('gem', x + B - D * 0.53, devY + D / 2, D * 0.727, R.p[70], 4);
   const [main, alt] = clean(d.device || d.codename).split(/\s+\/\s+/),
     tw = B - D - B * 0.09;
   s += label(
@@ -1942,7 +1874,7 @@ const collection = {
   ],
   Metal: ['Titanium', 'Silver disc', 'Chrome wave', 'Machined', 'Platinum', 'Spectrum'],
   Material: [
-    'Bloom',
+    'Crossfade',
     'Ripple',
     'Kaleidoscope',
     'Wavelength',
@@ -1952,23 +1884,9 @@ const collection = {
     'Terraces',
   ],
 };
-const product = ['Studio glow', 'Stage lights', 'Record', 'Petals', 'After dark', 'Blueprint'];
+const product = ['Studio glow', 'Stage lights', 'Record', 'Blueprint'];
 GROUPS.Phone.unshift(...product);
-const curated = [
-  'First light',
-  'Studio glow',
-  'Liquid alloy',
-  'Bloom',
-  'Spiral galaxy',
-  'Titanium',
-  'Stage lights',
-  'Wavelength',
-  'Phone and highlights',
-  'Phone orbit',
-  'Highlight cards',
-  'Chrome wave',
-];
-const filters = { Featured: curated, Phone: GROUPS.Phone, ...collection, ...GROUPS };
+const filters = { Featured: [], Signature: [], Phone: GROUPS.Phone, ...collection, ...GROUPS };
 function gradient(stops, radial = false, vertical = false) {
   const id = 'k' + ++uid,
     tag = radial ? 'radialGradient' : 'linearGradient';
@@ -2062,7 +1980,21 @@ function scenic(S, name) {
   } else if (material) {
     const i = collection.Material.indexOf(name),
       colors = [R.c1, R.c3, R.acc, R.c5, R.acc2, R.c2];
-    if (i === 0 || i === 2 || i === 6) {
+    if (i === 0) {
+      for (let k = 0; k < 10; k++) {
+        const dx = x - r * 0.92 + k * r * 0.168;
+        const dy = r * (0.3 + 0.6 * Math.sin(((k + 1) * Math.PI) / 11));
+        out += pline(
+          [
+            [dx - r * 0.2, y + dy],
+            [dx + r * 0.2, y - dy],
+            [dx + r * 0.335, y - dy],
+            [dx - r * 0.065, y + dy],
+          ],
+          colors[Math.floor(k / 2)],
+        );
+      }
+    } else if (i === 2 || i === 6) {
       const count = [12, 0, 8, 0, 0, 0, 16][i];
       for (let j = 0; j < count; j++) {
         const p =
@@ -2144,9 +2076,7 @@ function scenic(S, name) {
     } else if (name === 'Chrome wave' || name === 'Spectrum' || name === 'Starlanes') {
       for (let j = 0; j < 17; j++)
         out += `<path transform="translate(${x} ${y}) scale(${r}) rotate(${name === 'Chrome wave' ? j * 5 : -22})" d="M-1 ${-0.69 + j * 0.08} Q-.35 -1 0 0 T1 ${0.69 - j * 0.067}" fill="none" stroke="${name === 'Spectrum' ? (j % 2 ? R.acc : R.c3) : name === 'Starlanes' ? tint : silver}" stroke-width="${name === 'Starlanes' ? 0.006 : 0.048}" stroke-linecap="round"/>`;
-    } else if (name === 'Petals')
-      out += shape('flower', x, y, r * 2.45, R.c3) + shape('flower', x, y, r * 2.14, R.acc, 23);
-    else if (name === 'Machined' || name === 'Blueprint') {
+    } else if (name === 'Machined' || name === 'Blueprint') {
       for (let j = 0; j < 289; j++)
         out += circ(
           x + r * ((j % 17) - 8) * 0.114,

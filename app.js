@@ -21,7 +21,9 @@ const POSTS = {
   'Testers wanted': { version: '', title: 'Testers wanted' },
 };
 const st = {
-  style: 'First light',
+  style: 'Penumbra',
+  scene: '',
+  finish: '',
   color: 'Violet',
   mode: 'dark',
   logo: 'theme',
@@ -45,6 +47,8 @@ const theme = () => {
   return st.color.startsWith('#') ? 'Own' : st.color;
 };
 const data = () => ({
+  scene: st.scene,
+  finish: st.finish,
   version: st.version,
   title: st.title,
   tag: st.tag,
@@ -294,7 +298,55 @@ function mark(id, val) {
 const slug = (v) => v.toLowerCase().replaceAll(' ', '-');
 const textOf = (id, s) => ($(id).textContent = s);
 const phoneStyle = () => [...GROUPS.Phone].includes(st.style);
+
+function syncArt() {
+  const recipe = EDITIONS[st.style];
+  $('art').hidden = !recipe;
+  $('logo').parentElement.hidden = !!recipe && !usesChrome(st, recipe[1]);
+  if (!recipe) return;
+  const selected = st.scene || recipe[0];
+  $('background').value = st.scene;
+  $('sample').src = SCENES[selected];
+  $('backgroundName').textContent = BACKDROPS[selected];
+  $('finish').value = st.finish;
+}
+$('background').add(new Option('Style default', ''));
+for (const [key, title] of Object.entries(BACKDROPS)) $('background').add(new Option(title, key));
+$('background').onchange = (e) => {
+  st.scene = e.target.value;
+  draw();
+};
+$('finish').onchange = (e) => {
+  st.finish = e.target.value;
+  draw();
+};
+$('browseArt').onclick = () => {
+  const chosen = st.scene || EDITIONS[st.style][0];
+  const grid = $('plates');
+  if (!grid.children.length) {
+    for (const [key, title] of Object.entries(BACKDROPS)) {
+      const button = document.createElement('button');
+      const img = new Image();
+      img.src = SCENES[key];
+      img.alt = '';
+      button.append(img, title);
+      button.dataset.scene = key;
+      button.onclick = () => {
+        st.scene = key;
+        $('gallery').close();
+        draw();
+      };
+      grid.append(button);
+    }
+  }
+  for (const button of grid.children)
+    button.setAttribute('aria-pressed', String(button.dataset.scene === chosen));
+  $('gallery').showModal();
+  grid.querySelector('[aria-pressed=true]').focus();
+};
+$('exitArt').onclick = () => $('gallery').close();
 function draw() {
+  syncArt();
   const o = opts(),
     v = $('v');
   v.style.setProperty('--aspect', o.w / o.h);
@@ -332,7 +384,10 @@ function draw() {
     g = gcd(o.w, o.h);
   textOf('ratio', o.w / g + ':' + o.h / g);
   textOf('deviceName', st.device || st.codename || 'Custom device');
-  textOf('deviceInfo', [st.codename, st.version && 'v' + st.version, st.tag].filter(Boolean).join('  ·  '));
+  textOf(
+    'deviceInfo',
+    [st.codename, st.version && 'v' + st.version, st.tag].filter(Boolean).join('  ·  '),
+  );
   textOf('status', offline ? 'Snapshot' : st.codename ? 'OTA' : 'Custom');
   $('status').dataset.live = String(!offline && !!st.codename);
   textOf('count', o.data.items.length);
@@ -346,7 +401,8 @@ function draw() {
         ? 'Choose up to 12. Long explanations may be shortened or omitted.'
         : 'This style has no highlight list.',
   );
-  const missing = st.style === 'All devices' ? st.devices.some((d) => !d.photo) : phoneStyle() && !st.photo;
+  const missing =
+    st.style === 'All devices' ? st.devices.some((d) => !d.photo) : phoneStyle() && !st.photo;
   const note = missing
     ? 'No matching photo · using the Synkaeon mark'
     : uses && !o.data.items.length
@@ -364,6 +420,8 @@ function draw() {
     logo: st.logo,
     size: SIZES[st.size].join('x'),
     post: slug(st.post),
+    ...(st.scene ? { scene: st.scene } : {}),
+    ...(st.finish ? { finish: st.finish } : {}),
   });
   try {
     history.replaceState(null, '', '?' + q + location.hash);
@@ -380,6 +438,8 @@ function thumbs() {
         return;
       }
       const config = opts({ layout: b.dataset.v, w: 640, h: 360, prefix: 't' + i + '_' });
+      config.data.scene = '';
+      config.data.finish = '';
       b.firstChild.innerHTML = render(config);
     });
   }, 85);
@@ -394,6 +454,8 @@ function scrollButtons() {
   $('next').disabled = l.scrollLeft + l.clientWidth >= l.scrollWidth - 2;
 }
 function choose(name) {
+  st.scene = '';
+  st.finish = '';
   st.style = name;
   if (name === 'All devices')
     mapLimited(st.devices, async (d) => {
@@ -424,13 +486,15 @@ $('lay').onscroll = window.onresize = () => {
   thumbs();
 };
 for (const id of ['prev', 'next'])
-  $(id).onclick = () => $('lay').scrollBy({ left: (id === 'next' ? 1 : -1) * $('lay').clientWidth * 0.82 });
+  $(id).onclick = () =>
+    $('lay').scrollBy({ left: (id === 'next' ? 1 : -1) * $('lay').clientWidth * 0.82 });
 filters['No phone'] = Object.keys(LAYOUT).filter((k) => !GROUPS.Phone.includes(k));
 for (const group of [
   'Featured',
+  'Signature',
   'Phone',
   'No phone',
-  ...Object.keys(filters).filter((g) => !['Phone', 'Featured', 'No phone'].includes(g)),
+  ...Object.keys(filters).filter((g) => !['Phone', 'Signature', 'Featured', 'No phone'].includes(g)),
 ])
   button('groups', group, () => {
     st.group = group;
@@ -539,7 +603,11 @@ function show(b, name, preview = false) {
   $('saveFile').download = name;
   textOf(
     'help',
-    preview ? st.style : b.type === 'image/png' ? 'Press and hold to save the image' : 'Save the SVG file',
+    preview
+      ? st.style
+      : b.type === 'image/png'
+        ? 'Press and hold to save the image'
+        : 'Save the SVG file',
   );
   $('share').hidden = !navigator.canShare?.({ files: [f] });
   $('share').onclick = () => navigator.share({ files: [f] }).catch(() => {});
@@ -586,7 +654,15 @@ $('done').onclick = () => $('copyDialog').close();
     v = (k) => q.get(k) || '';
   const low = (o, x) =>
     Object.keys(o).find((k) => k.toLowerCase() === x.toLowerCase().replace(/[-_+]/g, ' '));
-  st.style = low(LAYOUT, v('style')) || st.style;
+  const legacy = { petals: 'Phone', bloom: 'Crossfade' };
+  st.style =
+    low(LAYOUT, v('style')) ||
+    (Object.hasOwn(legacy, v('style').toLowerCase()) ? legacy[v('style').toLowerCase()] : null) ||
+    st.style;
+  if (EDITIONS[st.style]) {
+    if (Object.hasOwn(BACKDROPS, v('scene'))) st.scene = v('scene');
+    if (['chrome', 'mono'].includes(v('finish'))) st.finish = v('finish');
+  }
   st.color =
     low(THEMES, v('color')) ||
     (/^[0-9a-f]{6}$/i.test(v('color')) ? '#' + v('color').toLowerCase() : st.color);

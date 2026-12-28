@@ -1,14 +1,16 @@
 // Only cache this app's public, same-origin assets. Keep OTA requests live.
-const CACHE = 'synkaeon-banners-3';
+const CACHE = 'synkaeon-banners-4';
 const files = [
   'index.html',
-  'style.css?v=3',
-  'data.js?v=3',
-  'kit.js?v=3',
-  'app.js?v=3',
-  'scenes.js?v=3',
-  'snapshot.js?v=3',
-  'ota.js?v=3',
+  'style.css?v=4',
+  'data.js?v=4',
+  'kit.js?v=4',
+  'mono.js?v=4',
+  'signature.js?v=4',
+  'app.js?v=4',
+  'scenes.js?v=4',
+  'snapshot.js?v=4',
+  'ota.js?v=4',
   'favicon.ico',
 ];
 self.addEventListener('install', (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll(files))));
