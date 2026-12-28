@@ -14,15 +14,15 @@
       property="og:description"
       content="Choose a device, style and colour. Download a release banner for Telegram, social posts or GitHub."
     />
-    <meta property="og:image" content="https://synkaeon-bot.github.io/banners/preview.png" />
+    <meta property="og:image" content="https://synkaeon-bot.github.io/banners/assets/images/preview.png" />
     <meta name="twitter:card" content="summary_large_image" />
-    <link rel="icon" href="favicon.ico" />
-    <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+    <link rel="icon" href="assets/images/icons/favicon.ico" />
+    <link rel="apple-touch-icon" href="assets/images/icons/apple-touch-icon.png" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src data:; connect-src 'self' https://raw.githubusercontent.com https://api.github.com https://data.jsdelivr.com data: blob:; base-uri 'none'; form-action 'none'"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://raw.githubusercontent.com https://api.github.com https://data.jsdelivr.com data: blob:; base-uri 'none'; form-action 'none'"
     />
-    <link rel="stylesheet" href="style.css?v=5" />
+    <link rel="stylesheet" href="assets/css/style.css?v=6" />
   </head>
   <body>
     <header class="topbar">
@@ -150,6 +150,16 @@
           ><span>Tint logo</span><input type="checkbox" role="switch" id="logo" checked
         /></label>
       </section>
+      <section aria-labelledby="fontLabel">
+        <div class="caption"><label for="font" id="fontLabel">Font</label><span>From the ROM</span></div>
+        <div class="font-row">
+          <select id="font"></select>
+          <label class="file"
+            ><input type="file" id="fontFile" accept=".ttf,.otf,.woff,.woff2" /><span>Use my own file</span></label
+          >
+        </div>
+        <p class="hint">Your own font file stays in this browser.</p>
+      </section>
       <details id="copy">
         <summary><i data-icon="edit"></i>Release details<i data-icon="down"></i></summary>
         <div class="fields">
@@ -172,7 +182,9 @@
       <footer>
         <a href="https://github.com/Synkaeon/OTA" target="_blank" rel="noopener noreferrer"
           >Synkaeon/OTA <i data-icon="out"></i></a
-        ><a href="OFL.txt" target="_blank" rel="noopener">Google Sans Flex · OFL</a>
+        ><a href="https://github.com/Synkaeon-bot/banners/tree/main/assets/fonts" target="_blank" rel="noopener"
+          >Font licences</a
+        >
       </footer>
     </aside>
     <div id="toast" role="status"></div>
@@ -194,14 +206,15 @@
         Done
       </button>
     </dialog>
-    <script src="data.js?v=5"></script>
-    <script src="scenes.js?v=5"></script>
-    <script src="kit.js?v=5"></script>
-    <script src="mono.js?v=5"></script>
-    <script src="signature.js?v=5"></script>
-    <script src="release.js?v=5"></script>
-    <script src="ota.js?v=5"></script>
-    <script src="snapshot.js?v=5"></script>
+    <script src="assets/js/data.js?v=6"></script>
+    <script src="assets/js/fonts.js?v=6"></script>
+    <script src="assets/js/kit.js?v=6"></script>
+    <script src="assets/js/mono.js?v=6"></script>
+    <script src="assets/js/signature.js?v=6"></script>
+    <script src="assets/js/release.js?v=6"></script>
+    <script src="assets/js/export.js?v=6"></script>
+    <script src="assets/js/ota.js?v=6"></script>
+    <script src="assets/js/snapshot.js?v=6"></script>
     <dialog id="gallery" aria-labelledby="galleryTitle">
       <div class="dialogbar">
         <h2 id="galleryTitle">Backgrounds</h2>
@@ -209,6 +222,6 @@
       </div>
       <div id="plates"></div>
     </dialog>
-    <script src="app.js?v=5"></script>
+    <script src="assets/js/app.js?v=6"></script>
   </body>
 </html>

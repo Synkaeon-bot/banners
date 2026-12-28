@@ -14,17 +14,30 @@ New devices are discovered from the OTA file list. The browser reuses that list 
 
 ## Choosing a design
 
-The editor offers 87 designs. Penumbra is the default. **Signature** contains 24 presets including 10 phone compositions. Use **Browse** beside Background to pick one of 19 scenes. Select a chrome or monochrome logo finish. Changing styles restores the defaults for that composition. The monochrome paths in mono.js come from the Synkaeon Android drawable assets. **Phone** shows 19 layouts including All devices. **No phone** shows the other 68. Camera-ready images are matched by codename. Changing the device name manually or selecting an entry without a matching photo substitutes the Synkaeon mark.
+The editor offers 87 designs. Penumbra is the default. **Signature** contains 24 presets including 10 phone compositions. Use **Browse** beside Background to pick one of 19 scenes. Select a chrome or monochrome logo finish. Changing styles restores the defaults for that composition. The monochrome paths in `mono.js` come from the Synkaeon Android drawable assets. **Phone** shows 19 layouts including All devices. **No phone** shows the other 68. Camera-ready images are matched by codename. Changing the device name manually or selecting an entry without a matching photo substitutes the Synkaeon mark.
 
-The Cinema and Metal groups use luminous scenes and reflective type. Material uses flat geometric artwork. Original space and metal plates live in `scenes.js` as embedded WebP files. The wordmark, version, tag and device remain independent SVG elements. Select the arrow beside Save PNG for SVG or for a long-press PNG preview.
+The Cinema and Metal groups use luminous scenes and reflective type. Material uses flat geometric artwork. The space and metal backgrounds are WebP files in `assets/images/backgrounds`. The wordmark, version, tag and device remain independent SVG elements. Select the arrow beside Save PNG for SVG or for a long-press PNG preview.
 
-The eight Highlights designs accept up to 12 entries. Devices includes All devices, Showroom, Device atlas and Device index. Each uses the published OTA lineup. The responsive compositions live in `release.js`. On dense banners the renderer prioritizes titles, shortens long text and can omit secondary lines. Check the preview before publishing.
+The eight Highlights designs accept up to 12 entries. Devices includes All devices, Showroom, Device atlas and Device index. Each uses the published OTA lineup. On dense banners the renderer prioritizes titles, shortens long text and can omit secondary lines. Check the preview before publishing.
+
+## Fonts
+
+The picker offers the fonts of the ROM that may be shared: Google Sans Flex, Google Sans, Roboto and the open ones from its font list and clocks. Each folder in `assets/fonts` holds the font and its licence. Only the chosen font is loaded, and it is put into the saved picture.
+
+The ROM also has fonts whose licence does not allow sharing them here, for example those of Apple, Samsung, Microsoft, Nokia, Sony and OnePlus. Use **Use my own file** for those: the file stays in the browser and is not part of the link. An SVG saved with it contains the font, a PNG does not.
+
+To add a font: put the `.woff2` and its licence into `assets/fonts/<name>` and add a line to `assets/js/fonts.js`. The font needs a licence that allows sharing.
 
 ## Running and testing
 
-Open `index.html` locally or serve this directory as static files. No build step or API key is required. On HTTPS, `sw.js` keeps a fallback copy of the editor after installation. Bump the cache version and asset URLs together when changing cached files. The snapshot includes the matching marble and myron images from the same OTA repository.
+Serve this folder with any web server, for example `python -m http.server`, and open it. There is no build step and no key. Opening `index.html` straight from the disk does not work, because saving reads the pictures and fonts.
 
-Open `check.html` in a browser. It renders every registered style at all nine sizes in both modes with ordinary and stress fixtures. Expected result is 3,132 successful renders and an empty errors array. It checks coordinates, text bounds and handset collisions. Inspect artwork, contrast, image crops and actual downloads separately. Avoid deploying test changes directly to the live branch.
+After a change to a script or the style sheet, raise `?v=` in `index.html` and the number in `sw.js` together. `sw.js` keeps a copy for offline use: the page itself, and every background and font that was used once.
+
+- `tests/check.html` draws every style in all nine sizes, dark and light, with ordinary and difficult data. Expected: 3,132 pictures and an empty `errors` list.
+- `tests/check.html?fonts` draws every style in every font. Expected: 5,916 pictures, no errors.
+
+Both check positions and text edges. Look at the pictures as well, above all light mode and the tall sizes. `main` is the live site, so try changes on a branch.
 
 ## Links
 
@@ -36,6 +49,7 @@ A link restores the device and style preset using the current OTA data. Hand-edi
 | --- | --- |
 | `scene` | Custom background key from BACKDROPS in signature.js, e.g. `polar` |
 | `finish` | Custom logo finish, `mono` or `chrome` |
+| `font` | folder name in `assets/fonts`, such as `nunito`; also `recursive-casual`, `recursive-linear` |
 | `device` | codename |
 | `style` | name of the style, with `-` for spaces |
 | `color` | name of a colour, or six hex digits such as `ff8800` |
@@ -46,6 +60,22 @@ A link restores the device and style preset using the current OTA data. Hand-edi
 
 ## Files
 
-`kit.js` draws every style as one SVG, `data.js` holds the font, colours, logo and symbols, `ota.js` reads the device data, `app.js` is the page. There is no build step. `snapshot.js` is a copy of the data for when GitHub cannot be reached.
-
-Font: Google Sans Flex, SIL Open Font License (`OFL.txt`).
+```
+index.html            the page
+sw.js                 offline copy; has to lie here to cover the page
+assets/css            style sheet
+assets/js             app.js        the page's behaviour
+                      kit.js        draws the styles as one SVG
+                      signature.js  full-size background styles
+                      release.js    highlight and device styles
+                      export.js     puts pictures and fonts into a saved banner
+                      ota.js        reads Synkaeon/OTA
+                      data.js       colours, logo, symbols, list of backgrounds
+                      fonts.js      list of fonts
+                      mono.js       one-colour logo
+                      snapshot.js   device data for when GitHub cannot be reached
+assets/fonts          one folder per font, with its licence
+assets/images         backgrounds, devices, icons, preview.png
+assets/licenses       licence of the one-colour logo
+tests                 checks to open in a browser
+```
