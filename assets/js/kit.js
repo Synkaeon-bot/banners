@@ -140,8 +140,8 @@ const logo = (k, x, y, w, R, kind = 'theme') => {
         : [R.p[95], R.p[80], R.p[40], R.p[87], R.p[70], R.p[70], R.p[50]];
   return `<g transform="translate(${N(x)} ${N(y)}) scale(${w / L.w})"><defs>${grad(i + 'r', 0, L.h, [
     [0, '#f6f6fb'],
-    [0.5, '#9b92ff'],
-    [1, '#5a50d5'],
+    [0.5, v[5]],
+    [1, v[6]],
   ])}${grad(i + 'c', ...L.gc, [
     [0, '#fff'],
     [0.25, '#e9eaef'],
@@ -744,8 +744,34 @@ const ownTheme = (hex) => {
           lch(t, t < 60 ? Math.min(c, (14 + t * 0.75) * Math.max(0.2, c / 60)) : c, h),
         ]),
       );
+  // a strong colour stays strong; 66 is above what strongTheme itself asks for
+  if (Math.hypot(a, b) > 66)
+    return strongTheme(h, Math.min(86, Math.max(54, 116 * f(Y) - 16)), (h + 45) % 360);
   return { p: mk(h, C), t: mk((h + 75) % 360, Math.max(C * 0.8, 6)) };
 };
+
+// The tonal palettes above are pastel in their light tones: their "red" is pink. These stay strong. `main` is the lightness
+// of the leading tone, `hue` and `second` are LCh angles.
+const strongTheme = (hue, main, second) => {
+  const L = { 40: main * 0.62, 50: main * 0.75, 60: main * 0.88, 70: main * 0.93, 80: main, 87: Math.min(90, main + 11), 90: Math.max(86, main + 6), 95: 94, 98: 98 };
+  const p = Object.fromEntries(
+    [4, 6, 10, 12, 17, 20, 30, 40, 50, 60, 70, 80, 87, 90, 95, 98].map((t) => [
+      t,
+      lch(L[t] ?? t, t < 20 ? 12 + t : 120, hue),
+    ]),
+  );
+  return { p, t: ownTheme(lch(75, 60, second)).p };
+};
+Object.assign(THEMES, {
+  Red: strongTheme(37, 56, 75),
+  Ember: strongTheme(55, 67, 85),
+  Yellow: strongTheme(90, 85, 45),
+  Neon: strongTheme(135, 84, 200),
+  Aqua: strongTheme(195, 82, 300),
+  Azure: strongTheme(285, 58, 200),
+  Magenta: strongTheme(345, 60, 290),
+  Purple: strongTheme(312, 56, 350),
+});
 
 // Measured type. All text lives in a region with a fixed height. A very long
 // title wraps first, then loses its tail instead of shrinking to a hairline.
@@ -871,6 +897,21 @@ function version(
     (mark ? shape('spark', x + length + h * 0.215, cy - h * 0.31, h * 0.35, S.R.acc, 9) : '')
   );
 }
+// Posts such as "New device" have no version. The headline then takes its place, and the device moves up to where the
+// headline would be. Never fill that place with the S: the name is already on every banner.
+const captions = (d) => {
+  const device = clean(d.device || d.codename),
+    [first, ...other] = device.split(/\s+\/\s+/);
+  return clean(d.version) || !clean(d.title) ? [clean(d.title), device] : [first, other.join(' / ')];
+};
+function headline(S, x, cy, w, h, a = 'start', c = S.R.ink) {
+  const text = clean(S.d.title) || firstDevice(S.d) || clean(S.d.tag),
+    one = Math.min(h * 0.62, S.u * 0.2, (w * 0.96) / measure(text, heavy));
+  // One line if it stays large enough, else two that fit the same height
+  return one > h * 0.27
+    ? label(x, cy, w, one, text, c, { ...heavy, a })
+    : label(x, cy, w, Math.min(h * 0.4, S.u * 0.14), text, c, { ...heavy, a }, 2, 0.45);
+}
 function wordmark(S, x, cy, w, a = 'start') {
   return logo(
     'line',
@@ -954,16 +995,16 @@ function coverText(S, angular = false) {
     const x = margin,
       W = w * 0.394;
     if (d.version) out += version(S, x, h * 0.415, W, h * 0.23, { angular });
-    else out += logo('mark', x, h * 0.313, w * 0.344, R, S.logo);
+    else out += headline(S, x, h * 0.415, W, h * 0.26);
     return (
       out +
-      label(x, h * 0.755, w * 0.86, w * 0.087, d.title, R.ink, heavy, 2) +
+      label(x, h * 0.755, w * 0.86, w * 0.087, captions(d)[0], R.ink, heavy, 2) +
       label(
         x,
         h * 0.897,
         w * 0.86,
         w * 0.041,
-        d.device || d.codename,
+        captions(d)[1],
         R.light ? R.p[30] : R.p[80],
         regular,
         1,
@@ -977,15 +1018,16 @@ function coverText(S, angular = false) {
       angular,
       a: 'middle',
     });
+  else out += headline(S, w / 2, h * (tall ? 0.207 : 0.206), w * 0.84, h * (tall ? 0.136 : 0.129), 'middle');
   return (
     out +
-    center(w / 2, h * bottom, w * 0.876, w * (tall ? 0.088 : 0.076), d.title, R.ink, heavy, 2) +
+    center(w / 2, h * bottom, w * 0.876, w * (tall ? 0.088 : 0.076), captions(d)[0], R.ink, heavy, 2) +
     center(
       w / 2,
       h * 0.934,
       w * 0.87,
       w * (tall ? 0.047 : 0.043),
-      d.device || d.codename,
+      captions(d)[1],
       R.light ? R.p[30] : R.p[80],
       regular,
       1,
@@ -1012,7 +1054,7 @@ function framed(art, { angular = false, factor = 1, offset = 0 } = {}) {
       zone = [w * 0.475, h * 0.17, w * 0.525, h * 0.475];
       S.keep = (X, Y, z) => X - z < w * 0.47 || Y - z < h * 0.177 || Y + z > h * 0.65;
     } else {
-      const top = h * (d.version ? 0.325 : 0.153),
+      const top = h * 0.325,
         end = h * 0.748;
       x = w / 2;
       y = (top + end) / 2;
@@ -1107,8 +1149,7 @@ function displayHeader(S) {
 }
 function displayCaption(S, ink = S.R.ink, sub = S.R.light ? S.R.p[30] : S.R.p[80]) {
   const { w, h, u, d } = S;
-  const title = clean(d.title),
-    device = clean(d.device || d.codename);
+  const [title, device] = captions(d);
   return (
     center(w / 2, h * (device ? 0.803 : 0.85), w * 0.86, u * 0.076, title, ink, heavy, 2, 0.68) +
     center(w / 2, h * 0.927, w * 0.86, u * 0.041, device, sub, regular, 1, 0.65)
@@ -1123,7 +1164,7 @@ function display(S, art) {
   const cy = h * 0.445;
   const panel = clean(d.version)
     ? art(S, w / 2, cy, w * 0.825, Math.min(h * 0.442, u * 0.58))
-    : markInstead(S, w / 2, cy, w * 0.6, h * 0.35);
+    : headline(S, w / 2, cy, w * 0.82, h * 0.4, 'middle');
   return panel + displayHeader(S) + displayCaption(S);
 }
 LAYOUT.Poster = (S) => {
@@ -1258,15 +1299,15 @@ LAYOUT['Big number'] = (S) => {
   const vw = w * 0.76;
   out += d.version
     ? version(S, x, cy, vw, h * 0.42, { angular: true, ink, accent: R.light ? R.p[30] : R.p[80] })
-    : markInstead(S, w * 0.43, cy, w * 0.52, h * 0.32);
+    : headline(S, x, cy, vw, h * 0.42, 'start', ink);
   const panel = wide ? u * 0.52 : w * 0.27;
   out +=
     box(w - panel, h * 0.7, panel + u * 0.1, h * 0.42, u * 0.07, '#0b0a0f') +
     markInstead(S, w - panel / 2, h * 0.85, panel * 0.76, h * 0.21);
   const W = w - panel - x - w * 0.04;
   out +=
-    label(x, h * 0.79, W, u * 0.073, d.title, ink, heavy, 2, 0.68) +
-    label(x, h * 0.92, W, u * 0.044, d.device || d.codename, ink, regular, 2);
+    label(x, h * 0.79, W, u * 0.073, captions(d)[0], ink, heavy, 2, 0.68) +
+    label(x, h * 0.92, W, u * 0.044, captions(d)[1], ink, regular, 2);
   return out + displayHeader(S);
 };
 LAYOUT.Split = (S) => {
@@ -1298,7 +1339,7 @@ LAYOUT.Split = (S) => {
     return (
       s +
       displayHeader(S) +
-      center(w / 2, h * 0.247, w * 0.78, w * 0.12, S.d.version, R.ink) +
+      center(w / 2, h * 0.247, w * 0.78, w * 0.12, S.d.version || S.d.title, R.ink) +
       displayCaption(S)
     );
   return s + coverText(S, true);
@@ -1372,7 +1413,7 @@ LAYOUT.Buttons = (S) => {
       right = W - H - 2 * g - left;
     s += sun(0, m + W - H, R.c3, 'clover4') + sun(1, m, R.c1, 'sunny');
     s +=
-      unit(1, m + H + g, left, R.p[95], R.p[20], d.version, 0.69) +
+      unit(1, m + H + g, left, R.p[95], R.p[20], d.version || d.codename, d.version ? 0.69 : 0.4) +
       unit(1, m + H + left + 2 * g, right, R.p[40], '#fff', d.title, 0.268, 2);
     return (
       s +
@@ -1390,7 +1431,7 @@ LAYOUT.Buttons = (S) => {
       )
     );
   }
-  s += sun(1, m, R.c3, 'sunny') + unit(1, m + H + g, a, R.p[95], R.p[20], d.version, 0.77);
+  s += sun(1, m, R.c3, 'sunny') + unit(1, m + H + g, a, R.p[95], R.p[20], d.version || d.codename, d.version ? 0.77 : 0.44);
   s += unit(2, m, W, R.p[40], '#fff', d.title, 0.322, 2);
   s += unit(3, m, a, R.p[80], R.p[10], d.tag, 0.302, 2) + sun(3, m + a + g, R.acc, 'gem');
   return (
@@ -1440,8 +1481,8 @@ LAYOUT.Ticket = (S) => {
     glyph('updater', x + room - star / 2, m + B * 0.385, star * 0.49, ink, R.p[40]);
   s += d.version
     ? version(S, x, m + B * 0.38, room - star * 1.21, B * 0.265, { ink })
-    : markInstead(S, x + room * 0.248, m + B * 0.38, room * 0.478, B * 0.236);
-  s += label(x, m + B * 0.65, room, B * 0.088, d.title, ink, heavy, 2, 0.76);
+    : headline(S, x, m + B * 0.42, room - star * 1.21, B * 0.3, 'start', ink);
+  s += label(x, m + B * 0.65, room, B * 0.088, d.version ? d.title : '', ink, heavy, 2, 0.76);
   function field(x, cy, max, key, value, z) {
     if (!value) return '';
     return (
@@ -1751,20 +1792,20 @@ function scenic(S, name) {
       angular: metal || scene === 'alloy',
       a: 'middle',
     });
-  else out += markInstead(S, mid, h * (wide ? 0.427 : 0.202), W * 0.53, h * (wide ? 0.243 : 0.105));
+  else out += headline(S, mid, h * (wide ? 0.427 : 0.202), W * 0.96, h * (wide ? 0.304 : 0.125), 'middle', ink);
   const ty = h * (wide ? 0.674 : 0.805);
   out += center(
     mid,
     ty,
     W,
     u * (wide ? 0.045 : 0.05),
-    clean(d.title).toUpperCase(),
+    captions(d)[0].toUpperCase(),
     ink,
     { wg: 655, ls: 0.113 },
     2,
     0.72,
   );
-  out += center(mid, h * (wide ? 0.787 : 0.888), W, u * 0.044, d.device || d.codename, tint, {
+  out += center(mid, h * (wide ? 0.787 : 0.888), W, u * 0.044, captions(d)[1], tint, {
     wg: 560,
     ls: 0.006,
   });

@@ -1238,3 +1238,21 @@ dialog .actions {
     font-size: 16px;
   }
 }
+#match {
+  width: 100%;
+  margin: 14px 0 12px;
+}
+#finder {
+  margin-top: 10px;
+}
+#find {
+  width: 100%;
+  min-height: 42px;
+  border: 1px solid var(--edge);
+  border-radius: 11px;
+  background: var(--layer);
+  padding: 7px 12px;
+}
+select:disabled {
+  opacity: 0.6;
+}

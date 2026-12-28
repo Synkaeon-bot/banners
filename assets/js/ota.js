@@ -152,31 +152,144 @@ const cleanEdge = (i) => {
   g.putImageData(I, 0, 0);
   return c.toDataURL('image/webp', 0.95);
 };
-const photoOf = async (c) => {
-  try {
-    const backup = Object.hasOwn(BACKUP, c) ? BACKUP[c] : null;
-    const b = await get(OTA + 'images/' + c + '.webp', 'blob').catch(() =>
-      backup ? get(backup, 'blob') : null,
-    );
-    if (!b) return null;
-    if (!/^image\//.test(b.type) && b.type !== 'application/octet-stream') return null;
-    const u = await new Promise((r) => {
-        const f = new FileReader();
-        f.onload = () => r(f.result.replace(/^data:[^;]*/, 'data:image/webp'));
-        f.readAsDataURL(b);
-      }),
-      i = new Image();
-    i.src = u;
-    await i.decode();
-    let src = u;
-    try {
-      src = cleanEdge(i);
-    } catch {}
-    return { codename: c, src, w: i.naturalWidth, h: i.naturalHeight };
-  } catch {
-    return null;
-  }
+// Pictures: Synkaeon/OTA first, then assets/images/devices (listed in photos.json), then other ROM projects.
+const PROJECTS = {
+  e: 'https://raw.githubusercontent.com/Evolution-X/www_gitres/main/devices/images/',
+  c: 'https://raw.githubusercontent.com/crdroidandroid/crdroid.net/live/img/devices/',
+  wiki: 'https://raw.githubusercontent.com/LineageOS/lineage_wiki/main/images/devices/',
 };
+let PHOTOS = {},
+  catalog = null;
+const loadCatalog = () =>
+  (catalog ??= get('assets/data/catalog.json').catch(() => {
+    catalog = null;
+    return {};
+  }));
+const readData = (blob, type) =>
+  new Promise((ok, no) => {
+    const f = new FileReader();
+    f.onload = () => ok(f.result.replace(/^data:[^;]*/, 'data:' + type));
+    f.onerror = no;
+    f.readAsDataURL(blob);
+  });
+const decoded = async (src) => {
+  const i = new Image();
+  i.src = src;
+  await i.decode();
+  return i;
+};
+async function photoOf(D, variant = '') {
+  const c = D.codename,
+    own = Object.hasOwn(PHOTOS, c) ? `assets/images/devices/${c}${variant && '-' + variant}.webp` : '';
+  const sources = [
+    !variant && D.hasPhoto && [OTA + 'images/' + c + '.webp', true],
+    own && [own, !variant],
+    ...(variant ? [] : (D.pictures || []).map((url) => [url, true])),
+  ].filter(Boolean);
+  for (const [url, clean] of sources)
+    try {
+      const b = await get(url, 'blob');
+      if (!/^image\//.test(b.type) && b.type !== 'application/octet-stream') continue;
+      const src = await readData(b, /\.png$/.test(url) ? 'image/png' : 'image/webp'),
+        i = await decoded(src);
+      let out = src;
+      try {
+        if (clean) out = cleanEdge(i);
+      } catch {}
+      return { codename: c, src: out, w: i.naturalWidth, h: i.naturalHeight };
+    } catch {}
+  return null;
+}
+// A picture from the visitor's own disk. Without transparency, a plain background is cut away from the outside in.
+async function ownPhoto(file, codename) {
+  const i = await decoded(await readData(file, file.type || 'image/png')),
+    k = Math.min(1, 1200 / Math.max(i.naturalWidth, i.naturalHeight)),
+    w = Math.round(i.naturalWidth * k),
+    h = Math.round(i.naturalHeight * k),
+    c = document.createElement('canvas');
+  c.width = w;
+  c.height = h;
+  const g = c.getContext('2d', { willReadFrequently: true });
+  g.drawImage(i, 0, 0, w, h);
+  const I = g.getImageData(0, 0, w, h),
+    p = I.data;
+  let clear = false;
+  for (let q = 3; q < p.length; q += 4) if (p[q] < 200) clear = true;
+  if (!clear) {
+    const corner = [p[0], p[1], p[2]],
+      flat = (n) => corner.every((v, z) => Math.abs(p[4 * n + z] - v) < 14),
+      seen = new Uint8Array(w * h),
+      todo = [];
+    const add = (n) => {
+      if (!seen[n] && flat(n)) {
+        seen[n] = 1;
+        todo.push(n);
+      }
+    };
+    for (let x = 0; x < w; x++) (add(x), add((h - 1) * w + x));
+    for (let y = 0; y < h; y++) (add(y * w), add(y * w + w - 1));
+    while (todo.length) {
+      const n = todo.pop(),
+        x = n % w;
+      p[4 * n + 3] = 0;
+      if (x) add(n - 1);
+      if (x < w - 1) add(n + 1);
+      if (n >= w) add(n - w);
+      if (n < w * (h - 1)) add(n + w);
+    }
+    g.putImageData(I, 0, 0);
+  }
+  let x0 = w,
+    y0 = h,
+    x1 = 0,
+    y1 = 0;
+  for (let y = 0; y < h; y++)
+    for (let x = 0; x < w; x++)
+      if (p[4 * (y * w + x) + 3] > 40) {
+        x0 = Math.min(x0, x);
+        x1 = Math.max(x1, x);
+        y0 = Math.min(y0, y);
+        y1 = Math.max(y1, y);
+      }
+  if (x1 - x0 < 20 || y1 - y0 < 20) throw new Error('empty');
+  const t = document.createElement('canvas');
+  t.width = x1 - x0 + 1;
+  t.height = y1 - y0 + 1;
+  t.getContext('2d').drawImage(c, -x0, -y0);
+  return { codename, src: t.toDataURL('image/webp', 0.95), w: t.width, h: t.height };
+}
+// Technical details, shown like highlights for a device that has no build yet
+const details = ({ chip, screen, hz, battery, year }) =>
+  [
+    chip && ['platform', chip, 'Chip'],
+    screen && ['sun', screen + '-inch display', hz ? hz + ' Hz' : ''],
+    battery && ['battery', battery + ' mAh', 'Battery'],
+    year && ['setupwizard', 'Released in ' + year, ''],
+  ]
+    .filter(Boolean)
+    .map(([icon, title, text]) => ({ on: true, icon, title, text }));
+async function describe(D) {
+  const list = await loadCatalog();
+  const key = Object.keys(list).find((k) => k.toLowerCase() === D.codename.toLowerCase());
+  if (!key) return D;
+  const [device, chip, screen, hz, battery, year, image, others, name = key] = list[key];
+  const pictures = [...others].map((o) => PROJECTS[o] + name + '.webp');
+  if (image) pictures.push(PROJECTS.wiki + image);
+  return Object.assign(D, { device: D.device || device, pictures, known: true, items: details({ chip, screen, hz, battery, year }), heading: 'Device details' });
+}
+// Everything the page offers: Synkaeon/OTA plus assets/data/planned.json. A build in OTA always wins.
+async function allDevices(list) {
+  const planned = await get('assets/data/planned.json').catch(() => []);
+  PHOTOS = await get('assets/data/photos.json').catch(() => ({}));
+  for (const { codename, device, ...info } of planned) {
+    let D = list.find((d) => d.codename.toLowerCase() === codename.toLowerCase());
+    if (D?.ready) continue;
+    if (!D) list.push((D = { codename }));
+    Object.assign(D, { planned: true, device, items: details(info), heading: 'Device details' });
+  }
+  await Promise.all(list.filter((d) => !d.ready && !d.device).map(describe));
+  return list;
+}
 async function names() {
   const key = 'synkaeon-files-v1';
   try {

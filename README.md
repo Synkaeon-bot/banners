@@ -12,6 +12,15 @@ Devices, versions, phone pictures and highlights come live from [Synkaeon/OTA](h
 
 New devices are discovered from the OTA file list. The browser reuses that list for up to two minutes and tries jsDelivr if the GitHub tree is unavailable. A missing changelog keeps the build usable. Only bullets inside Highlights are imported.
 
+## Devices without a build
+
+- `assets/data/planned.json` lists the planned devices with name, chip, screen (inches), refresh rate, battery (mAh) and year. They appear under **Planned**, with "Coming soon" and these details in place of highlights. To add one, add a line. As soon as `Synkaeon/OTA` has a build for the codename, that data is used instead.
+- **Another device** searches `assets/data/catalog.json`: more than 700 devices, made from the LineageOS wiki, crDroid and Evolution X. Format: name, chip, screen, refresh rate, battery, year, picture in the LineageOS wiki, other projects with a picture (`e` Evolution X, `c` crDroid), and the codename there if it is written differently.
+- Pictures are looked for in this order: `Synkaeon/OTA`, `assets/images/devices`, Evolution X, crDroid, LineageOS. `assets/data/photos.json` lists the files in `assets/images/devices` and their colours (`<codename>-<colour>.webp`).
+- **Use my own picture** takes any picture. A plain background is cut away in the browser; nothing is uploaded.
+
+The phone pictures are product pictures of the makers and belong to them.
+
 ## Choosing a design
 
 The editor offers 87 designs. Penumbra is the default. **Signature** contains 24 presets including 10 phone compositions. Use **Browse** beside Background to pick one of 19 scenes. Select a chrome or monochrome logo finish. Changing styles restores the defaults for that composition. The monochrome paths in `mono.js` come from the Synkaeon Android drawable assets. **Phone** shows 19 layouts including All devices. **No phone** shows the other 68. Camera-ready images are matched by codename. Changing the device name manually or selecting an entry without a matching photo substitutes the Synkaeon mark.
@@ -34,7 +43,7 @@ Serve this folder with any web server, for example `python -m http.server`, and 
 
 After a change to a script or the style sheet, raise `?v=` in `index.html` and the number in `sw.js` together. `sw.js` keeps a copy for offline use: the page itself, and every background and font that was used once.
 
-- `tests/check.html` draws every style in all nine sizes, dark and light, with ordinary and difficult data. Expected: 3,132 pictures and an empty `errors` list.
+- `tests/check.html` draws every style in all nine sizes, dark and light, with ordinary and difficult data. Expected: 4,698 pictures and an empty `errors` list.
 - `tests/check.html?fonts` draws every style in every font. Expected: 5,916 pictures, no errors.
 
 Both check positions and text edges. Look at the pictures as well, above all light mode and the tall sizes. `main` is the live site, so try changes on a branch.
@@ -50,7 +59,8 @@ A link restores the device and style preset using the current OTA data. Hand-edi
 | `scene` | Custom background key from BACKDROPS in signature.js, e.g. `polar` |
 | `finish` | Custom logo finish, `mono` or `chrome` |
 | `font` | folder name in `assets/fonts`, such as `nunito`; also `recursive-casual`, `recursive-linear` |
-| `device` | codename |
+| `device` | codename: from OTA, planned, or any in the catalogue |
+| `photo` | colour of the phone, see `photos.json`, such as `white` |
 | `style` | name of the style, with `-` for spaces |
 | `color` | name of a colour, or six hex digits such as `ff8800` |
 | `mode` | `dark`, `light` |
@@ -75,6 +85,7 @@ assets/js             app.js        the page's behaviour
                       mono.js       one-colour logo
                       snapshot.js   device data for when GitHub cannot be reached
 assets/fonts          one folder per font, with its licence
+assets/data           planned devices, catalogue, colours of the phone pictures
 assets/images         backgrounds, devices, icons, preview.png
 assets/licenses       licence of the one-colour logo
 tests                 checks to open in a browser

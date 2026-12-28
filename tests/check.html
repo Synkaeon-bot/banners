@@ -19,7 +19,7 @@
         const font = new FontFace('G', 'url(' + FONTS[DEFAULT_FACE].files[0][0] + ')', { weight: '100 1000' });
         document.fonts.add(await font.load());
         const base = SNAPSHOT[0],
-          photo = { src: BACKUP.marble, w: 753, h: 1000 };
+          photo = { src: 'assets/images/devices/marble.webp', w: 614, h: 798 };
         const normal = {
           ...base,
           tag: base.android,
@@ -40,6 +40,8 @@
           ]),
           devices: Array.from({ length: 23 }, (_, i) => ({ ...base, codename: 'device' + i })),
         };
+        // a post without a version: the headline takes its place
+        const news = { ...normal, version: '', title: 'Now official' };
         const errors = [];
         let total = 0;
         // check.html?fonts draws every style in every font instead
@@ -67,7 +69,7 @@
         for (const layout in LAYOUT) {
           for (const [w, h] of sizes)
             for (const mode of byFont ? fonts : ['dark', 'light'])
-              for (const data of byFont ? [normal] : [normal, stress]) {
+              for (const data of byFont ? [normal] : [normal, stress, news]) {
                 try {
                   const svg = render({ layout, w, h, mode: byFont ? 'dark' : mode, face: byFont ? mode : DEFAULT_FACE, data });
                   fixture.innerHTML = svg;

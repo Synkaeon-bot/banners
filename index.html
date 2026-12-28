@@ -22,7 +22,7 @@
       http-equiv="Content-Security-Policy"
       content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://raw.githubusercontent.com https://api.github.com https://data.jsdelivr.com data: blob:; base-uri 'none'; form-action 'none'"
     />
-    <link rel="stylesheet" href="assets/css/style.css?v=6" />
+    <link rel="stylesheet" href="assets/css/style.css?v=7" />
   </head>
   <body>
     <header class="topbar">
@@ -93,6 +93,20 @@
             <select id="device" disabled></select>
           </div>
           <p id="note" role="status"></p>
+          <div id="finder" hidden>
+            <input id="find" list="catalog" aria-label="Search for a device" placeholder="Search a device" autocomplete="off" />
+            <datalist id="catalog"></datalist>
+          </div>
+        </div>
+        <div>
+          <div class="caption"><label for="photo">Phone picture</label><span>Colour</span></div>
+          <div class="font-row">
+            <select id="photo"></select>
+            <label class="file"
+              ><input type="file" id="photoFile" accept="image/*" /><span>Use my own picture</span></label
+            >
+          </div>
+          <p class="hint">A plain background is cut away. Your picture stays in this browser.</p>
         </div>
         <div>
           <div class="caption"><label for="size">Size</label><span id="ratio"></span></div>
@@ -116,9 +130,9 @@
         <div class="art-row">
           <label for="finish">Logo finish</label
           ><select id="finish">
-            <option value="">Style default</option>
+            <option value=""></option>
             <option value="chrome">Chrome</option>
-            <option value="mono">Monochrome</option>
+            <option value="mono">One colour</option>
           </select>
         </div>
       </section>
@@ -128,6 +142,7 @@
           <span id="colourName"></span>
         </div>
         <div id="sw" role="group" aria-label="Colour presets"></div>
+        <button id="match" class="secondary" hidden></button>
         <div class="custom">
           <label class="spectrum"
             ><input type="color" id="own" value="#8e81f8" aria-label="Pick custom colour"
@@ -206,15 +221,15 @@
         Done
       </button>
     </dialog>
-    <script src="assets/js/data.js?v=6"></script>
-    <script src="assets/js/fonts.js?v=6"></script>
-    <script src="assets/js/kit.js?v=6"></script>
-    <script src="assets/js/mono.js?v=6"></script>
-    <script src="assets/js/signature.js?v=6"></script>
-    <script src="assets/js/release.js?v=6"></script>
-    <script src="assets/js/export.js?v=6"></script>
-    <script src="assets/js/ota.js?v=6"></script>
-    <script src="assets/js/snapshot.js?v=6"></script>
+    <script src="assets/js/data.js?v=7"></script>
+    <script src="assets/js/fonts.js?v=7"></script>
+    <script src="assets/js/kit.js?v=7"></script>
+    <script src="assets/js/mono.js?v=7"></script>
+    <script src="assets/js/signature.js?v=7"></script>
+    <script src="assets/js/release.js?v=7"></script>
+    <script src="assets/js/export.js?v=7"></script>
+    <script src="assets/js/ota.js?v=7"></script>
+    <script src="assets/js/snapshot.js?v=7"></script>
     <dialog id="gallery" aria-labelledby="galleryTitle">
       <div class="dialogbar">
         <h2 id="galleryTitle">Backgrounds</h2>
@@ -222,6 +237,6 @@
       </div>
       <div id="plates"></div>
     </dialog>
-    <script src="assets/js/app.js?v=6"></script>
+    <script src="assets/js/app.js?v=7"></script>
   </body>
 </html>

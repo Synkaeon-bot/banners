@@ -9,7 +9,7 @@ const sheets = {
   'Launch log': ['saturn', 'index'],
   Transmission: ['drift', 'wave'],
   'All devices': ['perigee', 'lineup'],
-  Showroom: ['vault', 'showroom'],
+  Showroom: ['equinox', 'showroom'],
   'Device atlas': ['quasar', 'atlas'],
   'Device index': ['fold', 'directory'],
 };
@@ -141,7 +141,7 @@ function releaseSheet(S, key, style) {
   const left = side ? split : margin,
     W = w - left - margin,
     H = h - top - margin;
-  const heading = d.version ? 'Highlights ' + d.version : 'Highlights';
+  const heading = d.version ? 'Highlights ' + d.version : clean(d.heading) || 'Highlights';
   const byline = [firstDevice(d), d.tag].filter(Boolean).join('   /   ');
   let out = wallpaper(
     side ? split * 0.46 : w * 0.72,
@@ -178,12 +178,13 @@ function releaseSheet(S, key, style) {
         h * 0.24,
         textW,
         u * 0.037,
-        wave ? 'RELEASE  /  HIGHLIGHTS' : 'HIGHLIGHTS',
+        d.heading ? d.heading.toUpperCase() : wave ? 'RELEASE  /  HIGHLIGHTS' : 'HIGHLIGHTS',
         ink,
         capsType,
       );
       if (d.version)
         out += version(S, margin, h * 0.39, textW, h * 0.17, { angular: wave, ink: metal, accent });
+      else out += headline(S, margin, h * 0.4, textW, h * 0.24, 'start', ink);
       if (index || wave) {
         for (let i = 0; i < 64; i++) {
           const a = (0.5 + 0.5 * Math.sin(i * 0.415)) * Math.sin((i * Math.PI) / 64);
@@ -191,7 +192,7 @@ function releaseSheet(S, key, style) {
           out += box(margin + (textW * i) / 64, h * 0.715 - size / 2, textW * 0.006, size, 0, ink);
         }
       }
-      out += label(margin, h * 0.812, textW, u * 0.055, d.title, ink, titleType, 1, 0.65);
+      if (d.version) out += label(margin, h * 0.812, textW, u * 0.055, d.title, ink, titleType, 1, 0.65);
     }
     out += label(margin, h * 0.905, textW, u * 0.036, byline, sub, regular, 2, 0.82);
   } else {

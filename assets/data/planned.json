@@ -1,0 +1,18 @@
+[
+  {"codename": "lyriq", "device": "Motorola Edge 40", "chip": "Dimensity 8020", "screen": 6.55, "hz": 144, "battery": 4400, "year": 2023},
+  {"codename": "alioth", "device": "POCO F3 / Redmi K40", "chip": "Snapdragon 870", "screen": 6.67, "hz": 120, "battery": 4520, "year": 2021},
+  {"codename": "creek", "device": "Redmi 15 4G / POCO M7 4G", "chip": "Snapdragon 685", "screen": 6.9, "hz": 144, "battery": 7000, "year": 2025},
+  {"codename": "a52sxq", "device": "Samsung Galaxy A52s 5G", "chip": "Snapdragon 778G", "screen": 6.5, "hz": 120, "battery": 4500, "year": 2021},
+  {"codename": "a73xq", "device": "Samsung Galaxy A73 5G", "chip": "Snapdragon 778G", "screen": 6.7, "hz": 120, "battery": 5000, "year": 2022},
+  {"codename": "m52xq", "device": "Samsung Galaxy M52 5G", "chip": "Snapdragon 778G", "screen": 6.7, "hz": 120, "battery": 5000, "year": 2021},
+  {"codename": "aston", "device": "OnePlus 12R / Ace 3", "chip": "Snapdragon 8 Gen 2", "screen": 6.78, "hz": 120, "battery": 5500, "year": 2024},
+  {"codename": "peridot", "device": "POCO F6 / Redmi Turbo 3", "chip": "Snapdragon 8s Gen 3", "screen": 6.67, "hz": 120, "battery": 5000, "year": 2024},
+  {"codename": "elish", "device": "Xiaomi Pad 5 Pro", "chip": "Snapdragon 870", "screen": 11.0, "hz": 120, "battery": 8600, "year": 2021},
+  {"codename": "rodin", "device": "POCO X7 Pro / Redmi Turbo 4", "chip": "Dimensity 8400-Ultra", "screen": 6.67, "hz": 120, "battery": 6000, "year": 2025},
+  {"codename": "lemonadep", "device": "OnePlus 9 Pro", "chip": "Snapdragon 888", "screen": 6.7, "hz": 120, "battery": 4500, "year": 2021},
+  {"codename": "bangkk", "device": "Motorola Moto G84 5G", "chip": "Snapdragon 695", "screen": 6.5, "hz": 120, "battery": 5000, "year": 2023},
+  {"codename": "a13", "device": "Samsung Galaxy A13", "chip": "Exynos 850", "screen": 6.6, "hz": 0, "battery": 5000, "year": 2022},
+  {"codename": "munch", "device": "POCO F4 / Redmi K40S", "chip": "Snapdragon 870", "screen": 6.67, "hz": 120, "battery": 4500, "year": 2022},
+  {"codename": "S666LN", "device": "itel RS4", "chip": "Helio G99 Ultimate", "screen": 6.56, "hz": 120, "battery": 5000, "year": 2024},
+  {"codename": "nashc", "device": "realme 8", "chip": "Helio G95", "screen": 6.4, "hz": 0, "battery": 5000, "year": 2021}
+]

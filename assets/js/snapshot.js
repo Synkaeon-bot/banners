@@ -119,9 +119,3 @@ const SNAPSHOT=[
   "hasPhoto": true
  }
 ];
-
-// Phone pictures for when GitHub cannot be reached
-const BACKUP = {
-  myron: 'assets/images/devices/myron.webp',
-  marble: 'assets/images/devices/marble.webp',
-};

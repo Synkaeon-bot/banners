@@ -42,7 +42,12 @@ const st = {
 };
 let devices = [],
   own = '#7c6ef5';
-const photos = Object.create(null);
+const photos = Object.create(null); // by codename, and codename-colour
+let mine = null; // the visitor's own picture
+const deviceOf = (code) => devices.find((d) => d.codename === code);
+const hasPicture = (d) => d.hasPhoto || Object.hasOwn(PHOTOS, d.codename) || d.pictures?.length;
+const loadPhoto = async (d, variant = '') =>
+  (photos[d.codename + (variant && '-' + variant)] ??= await fetchPhoto(d, variant));
 const theme = () => {
   if (st.color.startsWith('#')) THEMES.Own = ownTheme(st.color);
   return st.color.startsWith('#') ? 'Own' : st.color;
@@ -57,6 +62,7 @@ const data = () => ({
   codename: st.codename,
   date: st.date,
   maintainer: st.maintainer,
+  heading: st.heading,
   photo: st.photo,
   devices: st.devices,
   listTitle: st.version ? `Highlights of ${st.version}` : 'Highlights',
@@ -131,7 +137,10 @@ function fields() {
   });
 }
 async function pick(code) {
-  const D = devices.find((d) => d.codename === code);
+  const D = deviceOf(code);
+  mine = null;
+  st.variant = '';
+  if (D) D.photo = photos[D.codename] || null;
   const p = POSTS[st.post] || {};
   if (!D) {
     Object.assign(st, {
@@ -143,6 +152,7 @@ async function pick(code) {
       device: '',
       date: '',
       maintainer: '',
+      heading: '',
       items: [],
     });
   } else
@@ -154,34 +164,98 @@ async function pick(code) {
       tag: D.android || '',
       date: D.date || '',
       maintainer: D.maintainer || '',
+      heading: D.ready ? '' : D.heading || '',
       items: (D.items || []).map((i) => ({ ...i })),
       photo: photos[D.codename] || null,
     });
   $('note').textContent =
     D && !D.ready
-      ? 'No build is published for this device yet.'
+      ? (D.planned ? 'Planned. ' : '') + 'No build is published for this device yet.'
       : offline || D?.error
         ? 'Using saved release data. Details may be out of date.'
         : '';
   fields();
-  if (!D) $('copy').open = true;
+  pictureList(D);
+  $('finder').hidden = !!D;
+  if (!D) {
+    $('copy').open = true;
+    fillCatalog();
+  }
   both();
-  if (D?.hasPhoto && !photos[D.codename]) {
-    photos[D.codename] = await fetchPhoto(D.codename);
-    if (st.codename === D.codename && st.device === (D.device || D.codename)) {
-      st.photo = D.photo = photos[D.codename];
+  if (D && hasPicture(D) && !photos[D.codename]) {
+    const picture = await loadPhoto(D);
+    if (st.codename === D.codename && !mine && !st.variant && st.device === (D.device || D.codename)) {
+      st.photo = D.photo = picture;
       both();
     }
   }
   if (rosterNames.includes(st.style))
     await mapLimited(
-      devices.filter((d) => d.ready && d.hasPhoto),
-      async (d) => (d.photo = photos[d.codename] ??= await fetchPhoto(d.codename)),
+      devices.filter((d) => d.ready && hasPicture(d)),
+      async (d) => (d.photo ||= await loadPhoto(d)),
     ).then(() => {
       st.devices = devices.filter((d) => d.ready);
       if (rosterNames.includes(st.style) || st.group === 'Phone') both();
     });
 }
+// ---- phone picture: the maker's colours, or a file of the visitor
+function pictureList(D) {
+  const s = $('photo'),
+    colours = (D && Object.hasOwn(PHOTOS, D.codename) && PHOTOS[D.codename]) || { '': 'Standard' };
+  s.replaceChildren(...Object.entries(colours).map(([key, label]) => new Option(label, key)));
+  if (mine) s.add(new Option('My own picture', 'own'));
+  s.value = mine ? 'own' : st.variant;
+  s.disabled = s.options.length < 2;
+}
+async function usePicture(key) {
+  const D = deviceOf(st.codename);
+  if (key === 'own') st.photo = mine;
+  else {
+    st.variant = key;
+    const code = st.codename,
+      picture = D ? await loadPhoto(D, key) : null;
+    if (st.codename !== code || st.variant !== key) return;
+    st.photo = picture;
+  }
+  if (D) D.photo = st.photo;
+  $('photo').value = key;
+  both();
+}
+$('photo').onchange = (e) => usePicture(e.target.value);
+$('photoFile').onchange = async (e) => {
+  const f = e.target.files[0];
+  e.target.value = '';
+  if (!f) return;
+  try {
+    mine = await ownPhoto(f, st.codename);
+  } catch {
+    return notifyUser('This picture could not be read.');
+  }
+  pictureList(deviceOf(st.codename));
+  await usePicture('own');
+  if (!phoneStyle()) notifyUser('Added. Choose a style from Phone to see it.');
+};
+// ---- any other device, from the catalogue
+async function fillCatalog() {
+  if ($('catalog').children.length) return;
+  const list = await loadCatalog();
+  $('catalog').replaceChildren(...Object.entries(list).map(([code, [name]]) => new Option(name, code)));
+  $('find').placeholder = `Search ${Object.keys(list).length} devices`;
+}
+$('find').onchange = async (e) => {
+  const q = e.target.value.trim().toLowerCase(),
+    list = await loadCatalog();
+  if (!q) return;
+  const code =
+    Object.keys(list).find((c) => c.toLowerCase() === q) ||
+    Object.keys(list).find((c) => list[c][0].toLowerCase() === q) ||
+    Object.keys(list).find((c) => list[c][0].toLowerCase().includes(q));
+  if (!code) return notifyUser('Not found. Fill in the release details yourself.');
+  e.target.value = '';
+  if (!deviceOf(code)) devices.push(await describe({ codename: code }));
+  deviceList(code);
+  await pick(code);
+};
 function deviceList(code) {
   const s = $('device');
   s.innerHTML = '';
@@ -198,11 +272,16 @@ function deviceList(code) {
     (d) => `${d.device} (${d.codename}), ${d.version}`,
   );
   g(
-    'No build yet',
-    devices.filter((d) => !d.ready),
-    (d) => d.codename,
+    'Planned',
+    devices.filter((d) => !d.ready && d.planned),
+    (d) => `${d.device} (${d.codename})`,
   );
-  s.append(new Option('Another device, type it yourself', ''));
+  g(
+    'No build yet',
+    devices.filter((d) => !d.ready && !d.planned),
+    (d) => (d.device ? `${d.device} (${d.codename})` : d.codename),
+  );
+  s.append(new Option('Another device…', ''));
   s.value = devices.some((d) => d.codename === code)
     ? code
     : (devices.find((d) => d.ready)?.codename ?? '');
@@ -257,9 +336,10 @@ const inApp = () =>
 let offline = false,
   tm;
 const queue = new Map();
-function fetchPhoto(c) {
-  if (!queue.has(c)) queue.set(c, photoOf(c));
-  return queue.get(c);
+function fetchPhoto(d, variant = '') {
+  const key = d.codename + '|' + variant;
+  if (!queue.has(key)) queue.set(key, photoOf(d, variant));
+  return queue.get(key);
 }
 const icons = {
   shuffle: 'M3 6h3c6 0 6 12 12 12h3m-3-3 3 3-3 3M3 18h3q2 0 4-3m4-6q2-3 4-3h3m-3-3 3 3-3 3',
@@ -308,12 +388,24 @@ function syncArt() {
   $('logo').parentElement.hidden = !!recipe && !usesChrome(st, recipe[1]);
   if (!recipe) return;
   const selected = st.scene || recipe[0];
+  // The first entry says what the style brings along, instead of only "default"
+  $('background').options[0].textContent = BACKDROPS[recipe[0]] + ' (default)';
+  for (const o of $('background').options) o.hidden = o.value === recipe[0];
+  const chrome = usesChrome({ ...st, finish: '' }, recipe[1]);
+  $('finish').options[0].textContent = (chrome ? 'Chrome' : 'One colour') + ' (default)';
+  for (const o of $('finish').options) o.hidden = o.value === (chrome ? 'chrome' : 'mono');
+  $('match').hidden = st.color === MATCH[selected];
+  $('match').textContent = 'Match the background: ' + MATCH[selected];
   $('background').value = st.scene;
   $('sample').src = SCENES[selected];
   $('backgroundName').textContent = BACKDROPS[selected];
   $('finish').value = st.finish;
 }
-$('background').add(new Option('Style default', ''));
+$('match').onclick = () => {
+  st.color = MATCH[st.scene || EDITIONS[st.style][0]];
+  both();
+};
+$('background').add(new Option('', ''));
 for (const [key, title] of Object.entries(BACKDROPS)) $('background').add(new Option(title, key));
 $('background').onchange = (e) => {
   st.scene = e.target.value;
@@ -392,8 +484,12 @@ function draw() {
     'deviceInfo',
     [st.codename, st.version && 'v' + st.version, st.tag].filter(Boolean).join('  ·  '),
   );
-  textOf('status', offline ? 'Snapshot' : st.codename ? 'OTA' : 'Custom');
-  $('status').dataset.live = String(!offline && !!st.codename);
+  const source = deviceOf(st.codename);
+  textOf(
+    'status',
+    !source ? 'Custom' : source.ready ? (offline ? 'Snapshot' : 'OTA') : source.planned ? 'Planned' : 'No build',
+  );
+  $('status').dataset.live = String(!offline && !!source?.ready);
   textOf('count', o.data.items.length);
   const uses = GROUPS.Highlights.includes(st.style);
   $('useList').hidden = uses;
@@ -425,6 +521,7 @@ function draw() {
     post: slug(st.post),
     ...(st.scene ? { scene: st.scene } : {}),
     ...(st.finish ? { finish: st.finish } : {}),
+    ...(st.variant ? { photo: st.variant } : {}),
     ...(st.font !== DEFAULT_FACE && st.font !== 'own' ? { font: st.font } : {}),
   });
   try {
@@ -463,7 +560,7 @@ function choose(name) {
   st.style = name;
   if (rosterNames.includes(name))
     mapLimited(st.devices, async (d) => {
-      if (d.hasPhoto) d.photo = photos[d.codename] ??= await fetchPhoto(d.codename);
+      if (hasPicture(d)) d.photo ||= await loadPhoto(d);
     }).then(both);
   both();
 }
@@ -620,8 +717,8 @@ for (const [id, k] of [
     if (id === 'dname')
       st.photo =
         e.target.value === devices.find((q) => q.codename === st.codename)?.device
-          ? photos[st.codename]
-          : null;
+          ? mine || photos[st.codename + (st.variant && '-' + st.variant)] || null
+          : mine;
     st[k] = id === 'version' ? e.target.value.replace(/[^\d.]/g, '') : e.target.value;
     both();
   };
@@ -754,20 +851,27 @@ $('done').onclick = () => $('copyDialog').close();
     devices = await loadDevices();
     if (!devices.length || devices.every((d) => d.error)) throw Error();
   } catch {
-    devices = SNAPSHOT;
+    devices = structuredClone(SNAPSHOT);
     offline = true;
   }
+  await allDevices(devices);
   devices.sort(
     (a, b) =>
       (b.ready | 0) - (a.ready | 0) || (a.device || a.codename).localeCompare(b.device || b.codename),
   );
-  const code = v('device').toLowerCase();
-  if (code && !devices.some((d) => d.codename === code) && /^[\w.-]+$/.test(code))
-    devices.push({ codename: code });
+  let code = v('device');
+  const known = devices.find((d) => d.codename.toLowerCase() === code.toLowerCase());
+  if (known) code = known.codename;
+  else if (code && /^[\w.-]+$/.test(code)) {
+    const list = await loadCatalog();
+    code = Object.keys(list).find((c) => c.toLowerCase() === code.toLowerCase()) || code;
+    devices.push(await describe({ codename: code }));
+  }
   deviceList(code);
   if (q.has('device') && !code) $('device').value = '';
   styles();
   await pick($('device').value);
+  if (v('photo') && PHOTOS[st.codename]?.[v('photo')]) await usePicture(v('photo'));
   $('device').disabled = $('png').disabled = $('more').disabled = false;
   document.body.dataset.ready = 1;
   $('lay').querySelector('.on')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });

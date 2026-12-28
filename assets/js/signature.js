@@ -76,6 +76,28 @@ function usesChrome(d, layout) {
     (!d.finish && ['forge', 'prism', 'trace', 'stage', 'monument'].includes(layout))
   );
 }
+// The colour that goes with each background
+const MATCH = {
+  saturn: 'Sky',
+  relay: 'Ember',
+  plume: 'Ember',
+  foundry: 'Graphite',
+  prism: 'Magenta',
+  drift: 'Aqua',
+  limb: 'Coral',
+  stage: 'Purple',
+  fold: 'Indigo',
+  alpine: 'Indigo',
+  accretion: 'Ember',
+  glass: 'Magenta',
+  equinox: 'Grape',
+  lava: 'Red',
+  polar: 'Neon',
+  vault: 'Ink',
+  perigee: 'Sunset',
+  quasar: 'Rose',
+  alloy: 'Violet',
+};
 function signature(S, key, layout, product = false) {
   const { w, h, u, d, R, wide } = S;
   if (Object.hasOwn(BACKDROPS, d.scene)) key = d.scene;
@@ -96,7 +118,13 @@ function signature(S, key, layout, product = false) {
   const imageX =
     imageW >= w ? Math.min(0, Math.max(w - imageW, heroX - imageW * subject)) : heroX - imageW * subject;
   const imageY = heroY - imageH * 0.5 - (wide && key === 'vault' ? (imageH - h) * 0.3 : 0);
-  const stageY = imageY + imageH * (key === 'vault' ? 0.816 : 0.837);
+  // Measured in the pictures: the podium's top runs from 73.7 to 78.3 %, its centre is at 72.8 % of the width; the floor of
+  // the ring starts at 83.6 %. What stands there has its lower edge on these lines.
+  const stageY = Math.min(
+      imageY + imageH * (key === 'vault' ? 0.769 : 0.858),
+      light && !wide ? h * 0.735 : h, // stay inside the card
+    ),
+    stageX = key === 'vault' ? imageX + imageW * 0.728 : heroX;
   const left = 0.064 * w,
     right = w - left;
   let defs = '',
@@ -114,9 +142,8 @@ function signature(S, key, layout, product = false) {
     box(x, y, len, u * 0.0014, 0, c, `opacity="${opacity}"`);
   const small = { wg: 550, ls: 0.143, wd: 102 };
   const medium = { wg: 610, ls: -0.016 };
-  const device = clean(d.device || d.codename),
-    system = clean(d.tag),
-    title = clean(d.title);
+  const [title, device] = ['forge', 'trace'].includes(layout) && !clean(d.version) && wide ? ['', ''] : captions(d),
+    system = clean(d.tag);
   const caps = (t) => clean(t).toUpperCase();
   const mark = (kind, x, y, size, align = 'middle', solid = ink) => {
     const l = MONO[kind],
@@ -157,7 +184,7 @@ function signature(S, key, layout, product = false) {
   );
   function number(x, cy, W, H, mode = 'glass', align = 'middle') {
     const v = clean(d.version);
-    if (!v) return mark('mark', x, cy, Math.min(W * 0.61, H * 1.37), align);
+    if (!v) return headline(S, x, cy, W, H, align, ink);
     if (mode === 'speed')
       return version(S, x, cy, W, H, { angular: true, ink: silver, accent: frost, a: align });
     const o = {
@@ -296,8 +323,9 @@ function signature(S, key, layout, product = false) {
     for (const dir of [-1, 1])
       s += `<path d="M${mid + dir * span * 0.5} ${y + dir * corner}v${-dir * corner * 2}h${-dir * corner * 2}" fill="none" stroke="${accent}" stroke-width="${u * 0.0019}"/>`;
     s += center(mid, y, span * 0.87, u * 0.045, caps(title), ink, { ...small, ls: 0.225 }, 1, 0.61);
-    s += center(mid, h * 0.837, W, u * 0.037, caps(system), accent, { ...small, ls: 0.25 });
-    s += center(mid, h * 0.93, W, u * 0.04, device, ink, regular);
+    const [deviceY, systemY] = clean(d.version) || !device ? [0.93, 0.837] : [0.837, 0.93];
+    s += center(mid, h * systemY, W, u * 0.037, caps(system), accent, { ...small, ls: 0.25 });
+    s += center(mid, h * deviceY, W, u * 0.04, device, ink, regular);
   } else if (layout === 'forge' || layout === 'trace') {
     const W = w * 0.419;
     s += mark('stacked', left, h * 0.227, Math.min(u * 0.593, W), 'start');
@@ -317,8 +345,7 @@ function signature(S, key, layout, product = false) {
   } else if (layout === 'editorial') {
     const W = w * 0.441;
     s +=
-      mark('mark', left, h * 0.134, u * 0.157, 'start') +
-      label(left + u * 0.193, h * 0.134, W - u * 0.2, u * 0.041, caps(system), ink, small);
+      label(left, h * 0.134, W, u * 0.041, caps(system), ink, small);
     s += mark('line', left, h * 0.328, Math.min(W, u * 0.78), 'start');
     s += number(left, h * 0.572, W, h * 0.238, 'thin', 'start');
     s += label(left, h * 0.791, W, u * 0.059, title, ink, medium, 2, 0.7);
@@ -327,9 +354,13 @@ function signature(S, key, layout, product = false) {
     const W = w * 0.433;
     s += mark('line', left, h * 0.147, u * 0.471, 'start');
     s += label(left, h * 0.418, W, u * 0.128, firstDevice(d), ink, { wg: 730, ls: -0.05 }, 2, 0.64);
-    s += label(left, h * 0.624, W, u * 0.044, caps(title), accent, small);
-    s += rule(left, h * 0.705, W) + number(left, h * 0.834, W * 0.44, h * 0.132, 'bold', 'start');
-    s += label(left + W * 0.47, h * 0.837, W * 0.53, u * 0.043, system, ink, regular);
+    const versioned = clean(d.version);
+    s += label(left, h * 0.624, W, u * 0.044, caps(d.title), accent, small);
+    if (versioned || system) s += rule(left, h * 0.705, W);
+    if (versioned) s += number(left, h * 0.834, W * 0.44, h * 0.132, 'bold', 'start');
+    s += versioned
+      ? label(left + W, h * 0.837, W * 0.53, u * 0.043, system, ink, { ...regular, a: 'end' })
+      : label(left, h * 0.8, W, u * 0.047, system, ink, regular);
   } else {
     const mid = w * 0.276,
       W = w * 0.435;
@@ -352,15 +383,41 @@ function signature(S, key, layout, product = false) {
       s += `<path d="${L.path}" fill="none" stroke="${R.p[95]}" stroke-width="0.92" opacity="${1 - i * 0.096}" transform="translate(${heroX - size * 0.5 + i * size * 0.015} ${heroY - size * 0.287 - i * size * 0.012}) scale(${size / L.w})"/>`;
   }
   if (layout === 'monument')
-    s += mark('mark', heroX, heroY, wide ? Math.min(0.34 * w, 0.6 * h) : w * 0.54, 'middle', '#fff');
+    {
+      // The slanted S cannot stand: on the podium it floats above the middle, over its own shadow.
+      const podium = key === 'vault',
+        size = wide ? Math.min(0.34 * w, 0.6 * h) * (podium ? 0.78 : 1) : w * (podium ? 0.42 : 0.54);
+      if (podium) {
+        const shadow = paint(
+          [
+            [0, '#000', 0.85],
+            [0.5, '#000', 0.45],
+            [1, '#000', 0],
+          ],
+          false,
+          true,
+        );
+        s += `<ellipse cx="${stageX}" cy="${stageY - imageH * 0.005}" rx="${size * 0.42}" ry="${imageH * 0.014}" fill="${shadow}"/>`;
+      }
+      s += mark(
+        'mark',
+        podium ? stageX : heroX,
+        podium ? stageY - imageH * 0.075 - lh('mark', size) / 2 : heroY,
+        size,
+        'middle',
+        '#fff',
+      );
+    }
   if (product) {
     const contact = key === 'stage' || key === 'vault';
-    const H = wide ? Math.min(h * 0.74, w * 0.369) : Math.min(h * 0.344, w * 0.59);
-    const cx = heroX,
-      cy = contact
-        ? Math.max(wide ? h * 0.46 : h * 0.516, Math.min(heroY + h * 0.021, stageY - H * 0.5))
-        : heroY;
     const W = wide ? w * 0.367 : w * 0.691;
+    const room = wide ? Math.min(h * 0.74, w * 0.369) : Math.min(h * 0.344, w * 0.59);
+    const H = contact ? Math.min(room, stageY - h * (wide ? 0.075 : 0.3)) : room;
+    // the picture may be limited by its width, so take the height it really gets
+    const shot = d.photo?.w > 0 ? d.photo : null;
+    const tall = shot ? shot.h * Math.min(H / shot.h, W / shot.w) : H * 0.64;
+    const cx = contact ? stageX : heroX,
+      cy = contact ? stageY - tall / 2 : heroY;
     const shade = paint(
       [
         [0, '#000', 0.89],
@@ -370,7 +427,7 @@ function signature(S, key, layout, product = false) {
       false,
       true,
     );
-    s += `<ellipse cx="${cx}" cy="${cy + H * 0.493}" rx="${H * 0.53}" ry="${H * 0.043}" fill="${shade}"/>`;
+    s += `<ellipse cx="${cx}" cy="${cy + tall * 0.497}" rx="${tall * 0.5}" ry="${tall * 0.03}" fill="${shade}"/>`;
     const ring = (side) =>
       `<path d="M${cx - H * 0.585} ${cy} A${H * 0.585} ${H * 0.132} 0 0 ${side} ${cx + H * 0.585} ${cy}" transform="rotate(-19 ${cx} ${cy})" fill="none" stroke="${accent}" stroke-width="${u * 0.006}"/>`;
     if (layout === 'ring') s += ring(1);
