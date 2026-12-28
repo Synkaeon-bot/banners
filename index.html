@@ -1,0 +1,15 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Synkaeon banners</title><meta name="description" content="Make release banners for the Synkaeon ROM: pick a device, a style and a colour."><meta name="theme-color" content="#12101c"><meta property="og:title" content="Synkaeon banners"><meta property="og:description" content="Pick a device, a style and a colour. Version and highlights fill in by themselves."><meta property="og:image" content="https://synkaeon-bot.github.io/banners/preview.png"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="favicon.ico"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self';script-src 'self';style-src 'self' 'unsafe-inline';img-src 'self' data: blob:;font-src data:;connect-src https://raw.githubusercontent.com https://api.github.com https://data.jsdelivr.com data: blob:;base-uri 'none';form-action 'none'">
+<link rel="stylesheet" href="style.css"></head><body>
+<main><div id="v" role="img" aria-label="Preview of the banner"></div></main>
+<aside><header><h1>Synkaeon banners</h1><button id="lucky">Surprise me</button></header>
+<section><h2>Device</h2><select id="device" aria-label="Device"><option>Loading devices…</option></select><p id="note" role="status"></p></section>
+<section><h2>Style</h2><div class="chips" id="groups"></div><div class="th" id="lay"></div></section>
+<section><h2>Colour</h2><div class="sw" id="sw"></div><div class="two"><div class="seg" id="mode"><button data-v="dark">Dark</button><button data-v="light">Light</button></div><div class="seg" id="logo"><button data-v="theme">Tinted logo</button><button data-v="original">Original</button></div></div></section>
+<section><h2>Size</h2><select id="size" aria-label="Size"></select></section>
+<section id="hl"><h2>Highlights</h2><p class="mut">Tick the ones to show. Tap a line to change it.</p><div id="items"></div><button class="ghost" id="add">Add a highlight</button></section>
+<details><summary>Change the text</summary><label>Post<select id="post"></select></label><label>Version<input id="version" inputmode="decimal"></label><label>Headline<input id="title"></label><label>System<input id="tag"></label><label>Device name<input id="dname"></label></details>
+<div class="go"><button id="png">Save PNG</button><button id="link">Copy link</button><button id="svg">SVG</button></div>
+<footer>Device data: <a href="https://github.com/Synkaeon/OTA">Synkaeon/OTA</a>. Font: Google Sans Flex, OFL.</footer></aside>
+<dialog id="dlg"><p>Press and hold the picture to save it.</p><img id="big" alt="Finished banner"><div class="go"><button id="share">Share</button><button id="close">Close</button></div></dialog>
+<script src="data.js"></script><script src="kit.js"></script><script src="ota.js"></script><script src="snapshot.js"></script><script src="app.js"></script></body></html>
