@@ -22,7 +22,7 @@
       http-equiv="Content-Security-Policy"
       content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://raw.githubusercontent.com https://api.github.com https://data.jsdelivr.com data: blob:; base-uri 'none'; form-action 'none'"
     />
-    <link rel="stylesheet" href="assets/css/style.css?v=8" />
+    <link rel="stylesheet" href="assets/css/style.css?v=9" />
   </head>
   <body>
     <header class="topbar">
@@ -31,8 +31,8 @@
         <button
           class="quiet"
           id="lucky"
-          title="Shuffle style and colour"
-          aria-label="Shuffle style and colour"
+          title="Shuffle the style"
+          aria-label="Shuffle the style"
         >
           <i data-icon="shuffle"></i><span>Shuffle</span>
         </button>
@@ -70,7 +70,7 @@
           <div id="edittools">
             <button class="tool main" id="openLibrary" aria-haspopup="dialog">Add</button>
             <button class="tool" id="undo" title="Undo (Ctrl+Z)" disabled>Undo</button>
-            <button class="tool" id="reset" title="Undo all changes of this style and size" hidden>Reset</button>
+            <button class="tool" id="reset" title="Back to the look of the style" hidden>Reset</button>
           </div>
           <button id="expand" aria-label="Expand preview" title="Expand preview">
             <i data-icon="expand"></i>
@@ -262,6 +262,16 @@
           >
         </div>
         <p class="hint">Your own font file stays in this browser.</p>
+        <div class="art-row" id="numberRow">
+          <label for="number">Version look</label
+          ><select id="number">
+            <option value="speed">Like the logo</option>
+            <option value="glass">Glass</option>
+            <option value="color">Colour</option>
+            <option value="silver">Silver</option>
+            <option value="thin">Thin</option>
+          </select>
+        </div>
       </section>
       <details id="copy">
         <summary><i data-icon="edit"></i>Release details<i data-icon="down"></i></summary>
@@ -309,16 +319,17 @@
         Done
       </button>
     </dialog>
-    <script src="assets/js/data.js?v=8"></script>
-    <script src="assets/js/fonts.js?v=8"></script>
-    <script src="assets/js/kit.js?v=8"></script>
-    <script src="assets/js/mono.js?v=8"></script>
-    <script src="assets/js/signature.js?v=8"></script>
-    <script src="assets/js/release.js?v=8"></script>
-    <script src="assets/js/edit.js?v=8"></script>
-    <script src="assets/js/export.js?v=8"></script>
-    <script src="assets/js/ota.js?v=8"></script>
-    <script src="assets/js/snapshot.js?v=8"></script>
+    <script src="assets/js/data.js?v=9"></script>
+    <script src="assets/js/fonts.js?v=9"></script>
+    <script src="assets/js/kit.js?v=9"></script>
+    <script src="assets/js/mono.js?v=9"></script>
+    <script src="assets/js/signature.js?v=9"></script>
+    <script src="assets/js/release.js?v=9"></script>
+    <script src="assets/js/edit.js?v=9"></script>
+    <script src="assets/js/export.js?v=9"></script>
+    <script src="assets/js/presets.js?v=9"></script>
+    <script src="assets/js/ota.js?v=9"></script>
+    <script src="assets/js/snapshot.js?v=9"></script>
     <dialog id="library" aria-labelledby="libraryTitle">
       <div class="dialogbar">
         <h2 id="libraryTitle">Add to the banner</h2>
@@ -337,6 +348,6 @@
       </div>
       <div id="plates"></div>
     </dialog>
-    <script src="assets/js/app.js?v=8"></script>
+    <script src="assets/js/app.js?v=9"></script>
   </body>
 </html>

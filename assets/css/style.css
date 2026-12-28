@@ -1614,3 +1614,9 @@ aside > #editbar[hidden] {
     position: static;
   }
 }
+#numberRow {
+  margin-top: 12px;
+}
+#numberRow[hidden] {
+  display: none;
+}

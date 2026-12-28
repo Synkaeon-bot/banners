@@ -23,7 +23,7 @@ The phone pictures are product pictures of the makers and belong to them.
 
 ## Choosing a design
 
-The editor offers 87 designs. Penumbra is the default. **Signature** contains 24 presets including 10 phone compositions. Use **Browse** beside Background to pick one of 19 scenes. Select a chrome or monochrome logo finish. Changing styles restores the defaults for that composition. The monochrome paths in `mono.js` come from the Synkaeon Android drawable assets. **Phone** shows 19 layouts including All devices. **No phone** shows the other 68. Camera-ready images are matched by codename. Changing the device name manually or selecting an entry without a matching photo substitutes the Synkaeon mark.
+The editor offers 87 designs. Penumbra is the default. **Signature** contains 24 presets including 10 phone compositions. Use **Browse** beside Background to pick one of 19 scenes. Select a chrome or monochrome logo finish. Each style has a look of its own in `presets.js`: colour, font and lettering of the version. Picking a style restores it and clears earlier changes to that style; one Undo brings them back, and **Reset** returns to it at any time. The monochrome paths in `mono.js` come from the Synkaeon Android drawable assets. **Phone** shows 19 layouts including All devices. **No phone** shows the other 68. Camera-ready images are matched by codename. Changing the device name manually or selecting an entry without a matching photo substitutes the Synkaeon mark.
 
 The Cinema and Metal groups use luminous scenes and reflective type. Material uses flat geometric artwork. The space and metal backgrounds are WebP files in `assets/images/backgrounds`. The wordmark, version, tag and device remain independent SVG elements. Select the arrow beside Save PNG for SVG or for a long-press PNG preview.
 
@@ -61,7 +61,7 @@ Both check positions and text edges. Look at the pictures as well, above all lig
 
 ## Links
 
-A link restores the device and style preset using the current OTA data. Hand-edited text and highlight selections stay local and are included in exported images only:
+A link restores the device and style using the current OTA data. Without `color` and `font` the style's own look is used. Hand-edited text and highlight selections stay local and are included in exported images only:
 
 `?device=marble&style=highlight-cards&color=ocean&mode=light&size=1080x1350`
 
@@ -69,6 +69,7 @@ A link restores the device and style preset using the current OTA data. Hand-edi
 | --- | --- |
 | `scene` | Custom background key from BACKDROPS in signature.js, e.g. `polar` |
 | `finish` | Custom logo finish, `mono` or `chrome` |
+| `number` | lettering of the version: `speed` (like the logo), `glass`, `color`, `silver`, `thin` |
 | `font` | folder name in `assets/fonts`, such as `nunito`; also `recursive-casual`, `recursive-linear` |
 | `device` | codename: from OTA, planned, or any in the catalogue |
 | `photo` | colour of the phone, see `photos.json`, such as `white` |
@@ -90,6 +91,7 @@ assets/js             app.js        the page's behaviour
                       signature.js  full-size background styles
                       release.js    highlight and device styles
                       edit.js       editing on the banner, layers, library
+                      presets.js    colour, font and version lettering of each style
                       export.js     puts pictures and fonts into a saved banner
                       ota.js        reads Synkaeon/OTA
                       data.js       colours, logo, symbols, list of backgrounds

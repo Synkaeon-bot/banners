@@ -11,6 +11,7 @@
     <script src="assets/js/mono.js"></script>
     <script src="assets/js/signature.js"></script>
     <script src="assets/js/release.js"></script>
+    <script src="assets/js/presets.js"></script>
     <script src="assets/js/ota.js"></script>
     <script>
       (async () => {
@@ -48,7 +49,7 @@
         // check.html?fonts draws every style in every font instead
         const byFont = location.search === '?fonts';
         const fonts = byFont ? Object.keys(FONTS) : [DEFAULT_FACE];
-        for (const key of byFont ? fonts : [])
+        for (const key of new Set(byFont ? fonts : Object.values(PRESETS).map((p) => p.font)))
           for (const [url, weight] of key === DEFAULT_FACE ? [] : FONTS[key].files)
             document.fonts.add(await new FontFace('F-' + key, 'url(' + url + ')', { weight }).load());
         const sizes = byFont ? [[1600, 800], [1080, 1350]] : [
@@ -72,7 +73,7 @@
             for (const mode of byFont ? fonts : ['dark', 'light'])
               for (const data of byFont ? [normal] : [normal, stress, news, beta]) {
                 try {
-                  const svg = render({ layout, w, h, mode: byFont ? 'dark' : mode, face: byFont ? mode : DEFAULT_FACE, data });
+                  const svg = render({ layout, w, h, mode: byFont ? 'dark' : mode, face: byFont ? mode : PRESETS[layout].font, theme: PRESETS[layout].color, data: { ...data, number: PRESETS[layout].number } });
                   fixture.innerHTML = svg;
                   if (/NaN|Infinity|undefined/.test(svg.replace(/href="data:[^"]+"/g, '')))
                     throw Error('invalid value');

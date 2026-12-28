@@ -25,6 +25,7 @@ const st = {
   scene: '',
   finish: '',
   font: DEFAULT_FACE,
+  number: '',
   color: 'Violet',
   mode: 'dark',
   logo: 'theme',
@@ -82,6 +83,7 @@ const data = () => ({
   date: st.date,
   maintainer: st.maintainer,
   heading: st.heading,
+  number: st.number,
   withPhone: st.withPhone && !!st.photo && !phoneStyle(),
   photo: st.photo,
   devices: st.devices,
@@ -489,6 +491,7 @@ const phoneStyle = () => [...GROUPS.Phone].includes(st.style);
 function syncArt() {
   const recipe = EDITIONS[st.style];
   $('art').hidden = !recipe;
+  $('numberRow').hidden = !recipe || GROUPS.Highlights.includes(st.style) || rosterNames.includes(st.style);
   $('logo').parentElement.hidden = !!recipe && !usesChrome(st, recipe[1]);
   if (!recipe) return;
   const selected = st.scene || recipe[0];
@@ -504,6 +507,7 @@ function syncArt() {
   $('sample').src = SCENES[selected];
   $('backgroundName').textContent = BACKDROPS[selected];
   $('finish').value = st.finish;
+  $('number').value = st.number;
 }
 $('match').onclick = () => {
   st.color = MATCH[st.scene || EDITIONS[st.style][0]];
@@ -638,7 +642,8 @@ function draw() {
     ...(st.finish ? { finish: st.finish } : {}),
     ...(st.variant ? { photo: st.variant } : {}),
     ...(st.withPhone ? { phone: 1 } : {}),
-    ...(st.font !== DEFAULT_FACE && st.font !== 'own' ? { font: st.font } : {}),
+    ...(st.font !== PRESETS[st.style].font && st.font !== 'own' ? { font: st.font } : {}),
+    ...(st.number !== PRESETS[st.style].number && st.number ? { number: st.number } : {}),
   });
   try {
     if (location.search !== '?' + q) history.replaceState(null, '', '?' + q + location.hash);
@@ -654,10 +659,19 @@ function thumbs() {
         b.firstChild.replaceChildren();
         return;
       }
-      const config = opts({ layout: b.dataset.v, w: 640, h: 360, prefix: 't' + i + '_' });
-      config.data.scene = '';
-      config.data.finish = '';
-      b.firstChild.innerHTML = render(config);
+      // the other styles show their own look, the current one what was made of it
+      const name = b.dataset.v,
+        look = PRESETS[name],
+        config = opts({ layout: name, w: 640, h: 360, prefix: 't' + i + '_' });
+      if (name !== st.style) {
+        Object.assign(config, { theme: look.color, face: look.font, mode: 'dark', logo: 'theme' });
+        Object.assign(config.data, { scene: '', finish: '', number: look.number, withPhone: false });
+      }
+      loadFace(config.face)
+        .catch(() => {})
+        .then(() => {
+          if (b.isConnected) b.firstChild.innerHTML = render(config);
+        });
     });
   }, 85);
 }
@@ -670,10 +684,25 @@ function scrollButtons() {
   $('prev').disabled = l.scrollLeft < 2;
   $('next').disabled = l.scrollLeft + l.clientWidth >= l.scrollWidth - 2;
 }
-function choose(name) {
-  st.scene = '';
-  st.finish = '';
-  st.style = name;
+// What belongs to a style, as opposed to what the banner says
+const LOOK = ['style', 'color', 'font', 'number', 'mode', 'logo', 'scene', 'finish', 'withPhone'];
+const lookOf = (name) => ({
+  ...PRESETS[name],
+  style: name,
+  mode: 'dark',
+  logo: 'theme',
+  scene: '',
+  finish: '',
+  withPhone: false,
+});
+const isOwnLook = () => Object.entries(lookOf(st.style)).some(([k, value]) => st[k] !== value);
+let choosing = '';
+async function choose(name) {
+  choosing = name;
+  await loadFace(PRESETS[name].font).catch(() => {});
+  if (choosing !== name) return;
+  Editor.enter(() => Object.assign(st, lookOf(name)), name);
+  $('font').value = st.font;
   if (rosterNames.includes(name))
     mapLimited(st.devices, async (d) => {
       if (hasPicture(d)) d.photo ||= await loadPhoto(d);
@@ -767,6 +796,10 @@ async function useFace(key) {
   both();
 }
 for (const [key, f] of Object.entries(FONTS)) $('font').add(new Option(f.name, key));
+$('number').onchange = (e) => {
+  st.number = e.target.value;
+  both();
+};
 $('font').onchange = (e) => useFace(e.target.value);
 $('fontFile').onchange = async (e) => {
   const f = e.target.files[0];
@@ -851,7 +884,6 @@ $('add').onclick = () => {
 };
 $('lucky').onclick = () => {
   const rand = (a) => a[Math.floor(Math.random() * a.length)];
-  st.color = rand(Object.keys(THEMES).filter((t) => t !== 'Own'));
   st.group = ['Phone', 'No phone'].includes(st.group) ? st.group : rand(Object.keys(filters));
   styles();
   choose(rand(filters[st.group]));
@@ -936,7 +968,7 @@ $('link').onclick = async () => {
   }
 };
 $('done').onclick = () => $('copyDialog').close();
-const DETAILS = ['version', 'title', 'tag', 'device', 'items'];
+const DETAILS = ['version', 'title', 'tag', 'device', 'items', 'size', ...LOOK];
 Editor.start({
   refresh: draw,
   context: () => st.style + '|' + SIZES[st.size].join('x'),
@@ -947,11 +979,26 @@ Editor.start({
   },
   icon: iconMarkup,
   details: () => Object.fromEntries(DETAILS.map((k) => [k, st[k]])),
-  restore: (saved) => {
+  restore: async (saved) => {
+    await loadFace(saved.font).catch(() => {});
     Object.assign(st, saved);
+    if (!filters[st.group].includes(st.style)) st.group = Object.keys(filters).find((g) => filters[g].includes(st.style));
+    $('font').value = st.font;
+    $('size').value = st.size;
     fields();
+    styles();
     both();
   },
+  ownLook: isOwnLook,
+  // back to the look of the style
+  plain: () => {
+    Object.assign(st, lookOf(st.style));
+    $('font').value = st.font;
+    loadFace(st.font)
+      .catch(() => {})
+      .then(both);
+  },
+  notify: notifyUser,
 });
 // ---- the library
 const LIBRARY = {
@@ -1060,6 +1107,8 @@ $('projectFile').onchange = async (e) => {
     low(LAYOUT, v('style')) ||
     (Object.hasOwn(legacy, v('style').toLowerCase()) ? legacy[v('style').toLowerCase()] : null) ||
     st.style;
+  Object.assign(st, lookOf(st.style));
+  if (['glass', 'color', 'silver', 'thin', 'speed'].includes(v('number'))) st.number = v('number');
   if (EDITIONS[st.style]) {
     if (v('scene') !== 'own' && Object.hasOwn(BACKDROPS, v('scene'))) st.scene = v('scene');
     if (['chrome', 'mono'].includes(v('finish'))) st.finish = v('finish');
@@ -1075,7 +1124,7 @@ $('projectFile').onchange = async (e) => {
   st.post = low(POSTS, v('post')) || st.post;
   st.group = Object.keys(filters).find((g) => filters[g].includes(st.style));
   await document.fonts.load('20px G').catch(() => {});
-  if (Object.hasOwn(FONTS, v('font'))) await useFace(v('font')).catch(() => {});
+  await useFace(Object.hasOwn(FONTS, v('font')) ? v('font') : st.font).catch(() => {});
   $('v').style.setProperty('--aspect', SIZES[st.size][0] / SIZES[st.size][1]);
   $('v').innerHTML = render(opts({ data: { title: 'Synkaeon' } }));
   try {

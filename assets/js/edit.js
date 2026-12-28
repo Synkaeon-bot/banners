@@ -256,17 +256,33 @@ const Editor = (() => {
     const last = past.pop();
     if (!last) return;
     running = '';
-    const [key, value, details] = JSON.parse(last);
+    const [key, value, details, cleared] = JSON.parse(last);
     store[key] = value;
+    Object.assign(store, cleared);
     save();
     page.restore(details);
   }
   function reset() {
-    if (!isEdited(current())) return;
     remember();
     store[here()] = EMPTY();
     selected = null;
-    done();
+    save();
+    page.plain();
+  }
+  // A style is entered fresh. One undo leads back to the style before and brings back what was cleared.
+  function enter(change, name) {
+    const state = JSON.parse(snapshot()),
+      cleared = {};
+    for (const key of Object.keys(store))
+      if (key.startsWith(name + '|')) {
+        if (isEdited(store[key])) cleared[key] = store[key];
+        delete store[key];
+      }
+    remember(JSON.stringify([...state, cleared]));
+    selected = null;
+    change();
+    save();
+    if (Object.keys(cleared).length) page.notify('The style is back to its own look. Undo brings your changes back.');
   }
   // Text typed for one device makes no sense on the next. Positions stay.
   function forgetContent() {
@@ -298,7 +314,7 @@ const Editor = (() => {
       frame = el('frame');
     if (!n) selected = null;
     el('undo').disabled = !past.length;
-    el('reset').hidden = !isEdited(current());
+    el('reset').hidden = !isEdited(current()) && !page.ownLook();
     el('editbar').hidden = !selected;
     const hidden = !selected || peek().hide;
     frame.hidden = hidden;
@@ -680,6 +696,7 @@ const Editor = (() => {
   }
   return {
     start,
+    enter,
     show,
     current,
     forgetContent,

@@ -893,7 +893,8 @@ function versionArt(S, x, cy, w, h, v, angular, a, ink, accent, tag) {
       H = Math.min(h, w / ratio);
     return digits(v, a === 'middle' ? x - (H * ratio) / 2 : x, cy - H / 2, H, ink, accent).svg;
   }
-  const o = { wg: 860, wd: 105, ls: -0.065, a };
+  // set tight only in the default font: in others the dot would disappear between the digits
+  const o = { wg: 860, wd: 105, ls: FACE === DEFAULT_FACE ? -0.065 : -0.015, a };
   const z = Math.min(h / 0.725, (w * 0.966) / measure(v, o));
   const length = measure(v, o) * z;
   const mark = tag && w - length > h * 0.44 && z > 0.86 * h;

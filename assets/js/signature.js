@@ -92,7 +92,7 @@ const MATCH = {
   glass: 'Magenta',
   equinox: 'Grape',
   lava: 'Red',
-  polar: 'Neon',
+  polar: 'Mint',
   vault: 'Ink',
   perigee: 'Sunset',
   quasar: 'Rose',
@@ -190,12 +190,13 @@ function signature(S, key, layout, product = false) {
   function numberArt(x, cy, W, H, mode = 'glass', align = 'middle') {
     const v = clean(d.version);
     if (!v) return headline(S, x, cy, W, H, align, ink);
+    mode = d.number || mode;
     if (mode === 'speed')
       return version(S, x, cy, W, H, { angular: true, ink: silver, accent: frost, a: align });
     const o = {
       wg: mode === 'thin' ? 410 : mode === 'glass' ? 685 : 790,
       wd: mode === 'thin' ? 95 : 107,
-      ls: -0.064,
+      ls: FACE === DEFAULT_FACE ? -0.064 : -0.015,
     };
     const z = Math.min(H / 0.72, (W * 0.96) / measure(v, o));
     const X = x - (align === 'middle' ? measure(v, o) * z * 0.5 : 0) - z * 0.027;
@@ -210,9 +211,9 @@ function signature(S, key, layout, product = false) {
       [
         [0, R.p[95], 0.96],
         [0.11, R.p[80], 0.86],
-        [0.39, R.p[40], 0.74],
+        [0.39, R.p[50], 0.8],
         [0.59, R.p[70], 0.84],
-        [0.82, R.p[40], 0.82],
+        [0.82, R.p[50], 0.86],
         [1, R.p[87], 0.9],
       ],
       true,
