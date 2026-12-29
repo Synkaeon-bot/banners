@@ -64,13 +64,13 @@ const polar = (f) => {
 };
 const SHAPE = {
   circle: polar(() => 49),
-  cookie12: polar(() => 48),
-  cookie9: 'M17 2H83L98 17V83L83 98H17L2 83V17Z',
-  cookie7: polar(() => 48),
+  cookie12: polar(() => 49),
+  cookie9: 'M23 3H77L97 23V77L77 97H23L3 77V23Z',
+  cookie7: 'M50 0L95 28V72L50 100L5 72V28Z',
   cookie6: 'M25 6H75L99 50L75 94H25L1 50Z',
-  cookie4: 'M23 9H97L77 91H3Z',
-  clover8: 'M0 50L50 0L100 50L50 100Z',
-  clover4: 'M17 2H85L98 17V85L83 98H15L2 83V15Z',
+  cookie4: 'M26 6H97L74 94H3Z',
+  clover8: 'M50 0L100 50L50 100L0 50Z',
+  clover4: 'M0 50L46 4H98L52 50L98 96H46Z',
   sunny: polar(() => 48),
   burst: 'M50 0L58 42L100 50L58 58L50 100L42 58L0 50L42 42Z',
   soft: polar((t) => 44 * (Math.abs(Math.sin(t)) ** 4 + Math.abs(Math.cos(t)) ** 4) ** -0.25),
@@ -106,8 +106,9 @@ const measures = new Map();
 const width = (s, size, wg = 600, wd = 100, ls = 0) => {
   if (!s) return 0;
   const key = FACE + '|' + wg + '|' + wd + '|' + ls + '|' + s;
-  if (measures.has(key)) return measures.get(key) * size;
-  if (!probe) {
+  if (probe?.isConnected && measures.has(key)) return measures.get(key) * size;
+  if (!probe || !probe.isConnected) {
+    measures.clear();
     const g = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
     g.style.cssText = 'position:absolute;left:-9999px;top:0;width:10px;height:10px;overflow:visible';
     probe = document.createElementNS('http://www.w3.org/2000/svg', 'text');
@@ -213,6 +214,12 @@ const glyph = (n, cx, cy, size, a, b) => {
 
 // ---- pictures: (S, cx, cy, r)  r is about half the size of the free area
 const seedr = (n) => () => (n = (n * 16807) % 2147483647) / 2147483647;
+// Small normalized drawings keep stroke weights and detail consistent across all formats.
+const plateAt = (x, y, r, body, angle = 0) =>
+  `<g transform="translate(${N(x)} ${N(y)}) scale(${r / 100}) rotate(${angle})">${body}</g>`;
+const plane = (path, fill) => `<path d="${path}" fill="${fill}"/>`;
+const traceLine = (path, ink, weight = 1, extra = '') =>
+  `<path d="${path}" fill="none" stroke="${ink}" stroke-width="${weight}" stroke-linecap="round" stroke-linejoin="round" ${extra}/>`;
 const ART = {
   orbit(S, x, y, r) {
     const { R } = S,
@@ -238,100 +245,50 @@ const ART = {
     );
   },
   galaxy(S, x, y, r) {
-    const { R } = S,
-      nm = [
-        'cookie9',
-        'circle',
-        'sunny',
-        'clover4',
-        'gem',
-        'cookie4',
-        'soft',
-        'cookie7',
-        'gem',
-        'clover8',
-        'burst',
-      ],
-      m = r / 450;
-    let s = '',
-      k = 0;
-    for (let q = 0; q < 4; q++) {
-      const M = q % 2 === 0;
-      let a = 0;
-      while (a < 4.7) {
-        const u = a / 4.7,
-          e = ((M ? 176 : 214) + u ** 1.15 * (M ? 560 : 520)) * m,
-          z =
-            (M
-              ? 24 + 50 * Math.sin(Math.PI * Math.min(1, u * 0.95 + 0.05)) ** 1.2
-              : 9 + 17 * Math.sin(Math.PI * Math.min(1, u + 0.05))) * m,
-          b = a + (q * Math.PI) / 2 + 0.3,
-          X = x + e * Math.cos(b),
-          Y = y + e * Math.sin(b) * 0.9,
-          c = M
-            ? q === 0
-              ? R.light
-                ? [R.c5, R.on1, R.c4]
-                : [R.p[95], '#fff', R.p[90]]
-              : [R.c2, R.c3, R.c1, R.acc]
-            : [R.c4, R.c3, R.light ? R.c1 : R.c5];
-        if (!S.keep || !S.keep(X, Y, z / 2))
-          s += shape(M ? nm[(k * 7 + q) % 11] : 'circle', X, Y, z, c[k % c.length], k * 31);
-        k++;
-        a += (z * (M ? 1.22 : 1.9)) / e;
+    const { R } = S, rand = seedr(701);
+    let body = '';
+    // A projected spiral with six irregular dust lanes and a luminous core.
+    for (let arm = 0; arm < 6; arm++) {
+      let path = '';
+      for (let j = 0; j < 86; j++) {
+        const t = j / 85, d = 7 + 89 * t, a = arm * Math.PI / 3 + 3.9 * Math.sqrt(t);
+        const px = N(d * Math.cos(a)), py = N(d * Math.sin(a) * 0.69);
+        path += (j ? 'L' : 'M') + px + ' ' + py;
+        if (j % 2) body += circ(px + (rand() - 0.5) * 14, py + (rand() - 0.5) * 11,
+          0.28 + rand() * 0.97, j % 7 ? R.c2 : R.acc);
       }
+      body += traceLine(path, arm % 2 ? R.c2 : R.ink, arm % 2 ? 0.63 : 1.25);
     }
-    return (
-      s +
-      shape('cookie12', x, y, 270 * m, '#0b0a0f') +
-      logo('mark', x - 106 * m, y - 61 * m, 212 * m, R, S.logo)
-    );
+    body += circ(0, 0, 10, R.acc) + circ(0, 0, 5.6, R.p[98]);
+    return plateAt(x, y, r, body, -32);
   },
   halo(S, x, y, r) {
     const { R } = S;
-    let s = circ(x, y, r * 0.98, R.bg2) + ring(x, y, r * 0.8, R.bg3, r * 0.03);
-    const C = 2 * Math.PI * r * 0.8;
-    s += ring(
-      x,
-      y,
-      r * 0.8,
-      R.light ? R.c4 : R.c1,
-      r * 0.05,
-      `stroke-dasharray="${N(C * 0.62)} ${N(C)}" stroke-linecap="round" transform="rotate(-150 ${N(x)} ${N(y)})"`,
-    );
-    const a = ((-150 + 0.62 * 360) * Math.PI) / 180;
-    return (
-      s +
-      shape('cookie9', x + r * 0.8 * Math.cos(a), y + r * 0.8 * Math.sin(a), r * 0.24, R.acc, 12) +
-      circ(x + r * 0.8 * Math.cos(2.62), y + r * 0.8 * Math.sin(2.62) * -1, 0, R.acc) +
-      shape('cookie12', x, y, r * 1.16, '#0b0a0f') +
-      logo('mark', x - r * 0.42, y - r * 0.42 * 0.575, r * 0.84, R, S.logo)
-    );
+    let body = circ(0, 0, 93, R.p[6]);
+    for (let i = 0; i < 16; i++) {
+      const radius = 54 + i * 2.35;
+      const length = 2 * Math.PI * radius;
+      body += ring(0, 0, radius, i < 5 ? R.p[95] : i < 10 ? R.c1 : R.c3, 1.18,
+        `stroke-dasharray="${N(length * (0.97 - i * 0.023))} ${N(length)}" transform="rotate(${-44 + i * 10})"`);
+    }
+    body += ring(0, 0, 96, R.c2, 0.45) + circ(68, -68, 3.2, R.acc);
+    return plateAt(x, y, r, body) + markInstead(S, x, y, r * 0.78, r * 0.48);
   },
   system(S, x, y, r) {
-    const { R } = S,
-      X = x + r * 0.42,
-      Y = y + r * 0.5;
-    let s = '';
-    [1.62, 1.3, 1, 0.72].forEach(
-      (q, i) => (s += ring(X, Y, r * q, R.light ? R.bg3 : R.p[20], r * 0.02)),
-    );
-    s += shape('cookie12', X, Y, r * 0.9, R.c2, 4) + shape('cookie12', X, Y, r * 0.62, R.c1, 18);
-    [
-      [1.62, 212, 'cookie6', 0.26, R.c3],
-      [1.62, 258, 'circle', 0.13, R.acc],
-      [1.3, 190, 'circle', 0.34, R.light ? R.c5 : R.p[90]],
-      [1.3, 238, 'clover4', 0.15, R.c1],
-      [1, 222, 'sunny', 0.27, R.acc],
-      [1, 170, 'circle', 0.1, R.c3],
-      [0.72, 256, 'soft', 0.15, R.light ? R.c4 : R.p[95]],
-      [0.72, 196, 'circle', 0.12, R.c4],
-    ].forEach(([q, a, n, z, c]) => {
-      const A = X + r * q * Math.cos((a * Math.PI) / 180),
-        B = Y + r * q * Math.sin((a * Math.PI) / 180);
-      if (!S.keep || !S.keep(A, B, (r * z) / 2)) s += shape(n, A, B, r * z, c, a);
-    });
-    return s;
+    const { R } = S;
+    const orbitColor = R.light ? R.p[40] : R.p[80];
+    let body = '';
+    for (const [dist, angle, radius, color] of [
+      [27, 0.4, 2.3, R.c2], [39, 4.1, 4.6, R.acc], [53, 2.75, 5.2, R.c3],
+      [69, 5.5, 8.5, R.c1], [88, 1.8, 10.7, R.acc2], [102, 3.57, 4.2, R.c2],
+    ]) {
+      const a = dist * Math.cos(angle), b = dist * 0.69 * Math.sin(angle);
+      body += `<ellipse rx="${dist}" ry="${dist * 0.69}" fill="none" stroke="${orbitColor}" opacity=".64" stroke-width=".64"/>`;
+      body += circ(a, b, radius, color) + plane(`M${a} ${b-radius}a${radius} ${radius} 0 0 1 0 ${2*radius}Q${a+radius*0.8} ${b} ${a} ${b-radius}`, R.p[30]);
+      if (dist === 88) body += traceLine('M-30 58Q-18 69 0 58', R.c2, 1.45);
+    }
+    body += ring(0, 0, 16, R.acc, 0.7) + circ(0, 0, 13, R.acc) + circ(-2, -2, 9.8, R.acc2);
+    return plateAt(x, y, r, body, -35);
   },
   warp(S, x, y, r) {
     const { R } = S,
@@ -501,67 +458,53 @@ Object.assign(ART, {
     );
   },
   grid(S, x, y, r) {
-    const { R } = S,
-      n = Object.keys(SHAPE),
-      g = (r * 1.96) / 5,
-      c = [R.c1, R.c3, R.c2, R.c4, R.acc, R.c5];
-    let s = '';
-    for (let i = 0; i < 25; i++) {
-      const X = x + ((i % 5) - 2) * g,
-        Y = y + (Math.floor(i / 5) - 2) * g;
-      s +=
-        i === 12
-          ? ''
-          : shape(n[(i * 5 + 3) % n.length], X, Y, g * 0.84, c[(i * 7 + Math.floor(i / 5)) % 6], i * 13);
+    const { R } = S;
+    // Modular print studies. Each quadrant explores a different geometric construction.
+    let body = box(-92, -92, 184, 184, 12, R.p[10]);
+    for (let i = 0; i < 7; i++) {
+      body += ring(-45, -45, 5 + i * 4.85, R.c1, 2.4);
+      body += traceLine(`M${10 + i * 8} -12l22 -66`, R.acc, 3.5);
+      body += box(-78 + i * 9, 12, 5.1, 66 - i * 6.5, 0, R.c3);
+      body += plane(`M12 78V${12+i*9}L${78-i*9} 78Z`, i % 2 ? R.p[10] : R.p[95]);
     }
-    return (
-      s +
-      shape('soft', x, y, g * 1.42, '#0b0a0f') +
-      logo('mark', x - g * 0.5, y - g * 0.288, g, R, S.logo)
-    );
+    body += traceLine('M-82 0H82M0 -82V82', R.p[40], 0.64);
+    return plateAt(x, y, r, body);
   },
   retro(S, x, y, r) {
     const { R } = S;
-    let b = '';
-    for (let i = 0; i < 8; i++)
-      b += box(
-        x - r,
-        y - r + i * r * 0.25,
-        r * 2,
-        r * 0.25 * (1 - i * 0.085),
-        0,
-        [R.acc2, R.acc, R.acc, R.c1, R.c1, R.c2, R.c3, R.c4][i],
-      );
-    return (
-      circ(x, y, r * 1.0, R.bg2) +
-      clip(`<circle cx="${N(x)}" cy="${N(y)}" r="${N(r * 0.9)}"/>`, b) +
-      shape('burst', x - r * 0.95, y - r * 0.8, r * 0.16, R.c1) +
-      circ(x + r * 0.98, y - r * 0.62, r * 0.05, R.acc)
-    );
+    const [sky, dusk] = gradient([[0, R.acc2], [0.44, R.acc], [1, R.c3]], false, true);
+    // The horizon and its reflection share the same circular aperture.
+    let art = circ(0, 0, 100, dusk) + circ(0, -21, 41, R.p[98]);
+    for (let i = 0; i < 6; i++) {
+      const top = -20 + i * 7;
+      art += box(-43, top, 86, 1 + i * 0.64, 0, dusk);
+    }
+    art += '<path d="M-102 3 Q-67 -44 -29 0 T42 1 Q72 -38 103 -12 V101 H-102Z" fill="' + R.p[40] + '"/>' +
+      '<path d="M-101 -11 Q-74 -4 -54 12 T8 19 Q69 -11 102 3 V101 H-101Z" fill="' + R.p[20] + '"/>' +
+      box(-100, 24, 200, 78, 0, R.p[10]);
+    for (let i = 0; i < 8; i++) {
+      const half = 34 - i * 3.8, top = 26 + i * 6 + i * i * 0.48;
+      art += box(-100, top, 200, 1.5 + i * 0.38, 0, R.p[40]) +
+        box(-half + 4 * Math.sin(i * 3.8), top, 2 * half, 2 + i * 0.36, 3, i < 4 ? R.acc : R.c2);
+    }
+    return sky + '<g transform="translate(' + N(x) + ' ' + N(y) + ') scale(' + r / 105 + ')">' +
+      ring(0, 0, 103, R.acc, 1.4) + clip(circ(0, 0, 99, '#000'), art) +
+      shape('spark', 77, -75, 30, R.ink, 9) + shape('spark', 56, -94, 10, R.ink) + '</g>';
   },
   pulse(S, x, y, r) {
-    const { R } = S,
-      c = R.light
-        ? [R.p[90], R.p[87], R.p[80], R.p[70], R.p[60]]
-        : [R.p[12], R.p[20], R.p[30], R.p[40], R.p[60]];
-    let s = '';
-    c.forEach((k, i) => (s += circ(x, y, r * (1.35 - i * 0.22), k)));
-    return (
-      s +
-      shape('cookie12', x, y, r * 0.8, '#0b0a0f') +
-      logo('mark', x - r * 0.29, y - r * 0.167, r * 0.58, R, S.logo) +
-      [20, 95, 170, 235, 310]
-        .map((a, i) =>
-          shape(
-            ['circle', 'cookie7', 'sunny', 'circle', 'clover4'][i],
-            x + r * (i % 2 ? 0.91 : 1.13) * Math.cos(a * rad),
-            y + r * (i % 2 ? 0.91 : 1.13) * Math.sin(a * rad),
-            r * (i % 2 ? 0.15 : 0.1),
-            i % 2 ? R.acc : R.light ? R.c5 : R.p[95],
-          ),
-        )
-        .join('')
-    );
+    const { R } = S;
+    let body = '';
+    for (let i = -24; i <= 24; i++) {
+      const a = Math.abs(i);
+      const amplitude = 4 + 70 * Math.exp(-((a - 4) ** 2) / 9) + 25 * Math.exp(-((a - 13) ** 2) / 13);
+      const mid = 10 * Math.sin(i * 0.48);
+      const color = a < 3 ? R.acc : a < 7 ? R.ink : a < 13 ? R.c2 : R.c3;
+      body += box(i * 4 - 1.19, mid - amplitude, 2.38, 2 * amplitude, 1.19, color);
+    }
+    for (const side of [-1, 1])
+      for (let i = -12; i <= 12; i++)
+        body += box(i * 8 - 0.39, side * 91, 0.78, i % 4 ? 1.6 : 4.3, 0, R.c2);
+    return plateAt(x, y, r, body);
   },
   aurora(S, x, y, r) {
     const { R } = S,
@@ -599,73 +542,56 @@ Object.assign(ART, {
     );
   },
   planets(S, x, y, r) {
-    const { R } = S,
-      pl = (a, b, q, c1, c2, c3) =>
-        circ(a, b, q, c1) +
-        clip(
-          `<circle cx="${N(a)}" cy="${N(b)}" r="${N(q)}"/>`,
-          `<g transform="rotate(-18 ${N(a)} ${N(b)})">` +
-            box(a - q * 1.2, b - q * 0.42, q * 2.4, q * 0.3, q, c2) +
-            box(a - q * 0.5, b + q * 0.1, q * 2, q * 0.22, q, c3) +
-            box(a - q * 1.4, b + q * 0.5, q * 1.8, q * 0.26, q, c2) +
-            '</g>',
-        );
-    return (
-      pl(x + r * 0.12, y + r * 0.1, r * 0.78, R.c2, R.c1, R.c3) +
-      pl(x - r * 0.72, y - r * 0.62, r * 0.34, R.acc, R.acc2, R.accDeep) +
-      pl(x + r * 0.86, y - r * 0.74, r * 0.2, R.c4, R.c3, R.c5) +
-      shape('sunny', x - r * 0.86, y + r * 0.66, r * 0.22, R.acc2) +
-      shape('burst', x + r * 0.98, y + r * 0.68, r * 0.13, R.c1)
-    );
+    const { R } = S;
+    // The far and near halves of the rings pass behind and in front of the sphere.
+    const band = (near) => [82, 87, 96, 101].map((size, i) =>
+      traceLine(`M-${size} 0A${size} ${size*0.19} 0 0 ${near ? 0 : 1} ${size} 0`,
+        i === 1 ? R.acc : R.c1, [1.7, 5.8, 2.2, 0.76][i])).join('');
+    let globe = circ(0, 0, 63, R.p[70]);
+    for (const [height, width, color] of [[-42, 8, R.p[80]],[-30, 2, R.acc],[-15, 18, R.c1],
+      [1, 4, R.p[50]],[12, 9, R.c3],[32, 21, R.p[40]],[50, 4, R.p[30]]])
+      globe += traceLine(`M-72 ${height}q72 23 144 0`, color, width);
+    globe += plane('M-8 -64C53 -40 48 44 -25 63H65V-64Z', R.p[20]);
+    const body = band(false) + clip(circ(0, 0, 63, '#000'), globe) + band(true) +
+      circ(-41, -84, 12, R.acc) + circ(67, 63, 4, R.c1);
+    return plateAt(x, y, r * 1.065, body, -31);
   },
   rocket(S, x, y, r) {
-    const { R } = S,
-      P = (d) => `<path d="${d}"`;
-    let s =
-      circ(x - r * 0.1, y + r * 0.12, r * 0.92, R.bg2) +
-      shape('cookie9', x + r * 0.72, y - r * 0.62, r * 0.42, R.c4) +
-      shape('burst', x - r * 0.92, y - r * 0.55, r * 0.13, R.c1) +
-      circ(x + r * 0.95, y + r * 0.35, r * 0.05, R.acc);
-    s +=
-      `<g transform="translate(${N(x)} ${N(y)}) rotate(38) scale(${N(r / 100)})">` +
-      P('M-20 62Q-16 84 0 104Q16 84 20 62Z') +
-      ` fill="${R.acc}"/>` +
-      P('M-10 62Q-8 76 0 88Q8 76 10 62Z') +
-      ` fill="${R.acc2}"/>` +
-      P('M-30 22L-52 52V68L-26 58ZM30 22L52 52V68L26 58Z') +
-      ` fill="${R.c3}"/>` +
-      P('M0 -88C30 -62 38 -20 30 40Q28 58 20 62H-20Q-28 58 -30 40C-38 -20 -30 -62 0 -88Z') +
-      ` fill="${R.light ? R.on1 : R.p[95]}"/>` +
-      P('M0 -88C16 -74 26 -56 30.500 -36H-30.500C-26 -56 -16 -74 0 -88Z') +
-      ` fill="${R.c3}"/><circle cy="-6" r="16" fill="${R.c1}"/><circle cy="-6" r="10" fill="#0b0a0f"/></g>`;
-    return s;
+    const { R } = S;
+    // Plan view of a delta-wing orbital vehicle over a cropped planetary limb.
+    let art = circ(0, 0, 96, R.p[10]) +
+      clip(circ(0, 0, 96, '#000'), circ(0, 218, 186, R.c4) + ring(0, 218, 194, R.c1, 1.4) +
+        ring(0, 218, 190, R.c3, 4));
+    for (const [a, b, size] of [[-56,-43,1],[39,-68,1.2],[58,-35,0.8],[-42,-67,0.78],[73,4,1.2]])
+      art += circ(a, b, size, R.p[95]);
+    for (const side of [-1, 1]) {
+      art += `<g transform="scale(${side} 1)">` +
+        plane('M6 41L11 41L7 95Z', R.acc) +
+        plane('M9 -21Q15 5 44 28L46 40L12 34Z', R.c1) +
+        plane('M11 -9L45 32L46 40L12 34Z', R.c3) +
+        plane('M1 30H13L16 42H2Z', R.p[30]) +
+        plane('M0 -81Q11 -65 12 -21L14 33H0Z', side < 0 ? R.p[98] : R.p[80]) +
+        traceLine('M5 -12V19L11 26M16 23L36 32', R.p[30], 0.9) + '</g>';
+    }
+    art += plane('M-7 -36L0 -46L7 -36L6 -31L0 -35L-6 -31Z', R.p[10]) +
+      plane('M0 6L4 36L0 45L-4 36Z', R.p[40]) + ring(0, 0, 96, R.c3, 0.58);
+    return plateAt(x, y, r, art, 37);
   },
   blocks(S, x, y, r) {
-    const { R } = S,
-      g = (r * 1.92) / 4,
-      c = [R.c1, R.c3, R.acc, R.c4, R.light ? R.on1 : R.p[95], R.c2, R.acc2, R.c5];
-    let s = '';
-    for (let i = 0; i < 16; i++) {
-      const X = x + ((i % 4) - 2) * g,
-        Y = y + (Math.floor(i / 4) - 2) * g,
-        a = c[(i * 3 + 1) % 8],
-        b = c[(i * 5 + 4) % 8],
-        k = (i * 7) % 5,
-        q = (i * 3) % 4;
-      s +=
-        box(X, Y, g + 0.5, g + 0.5, 0, a) +
-        (k < 2
-          ? `<path d="M0 0H${N(g)}A${N(g)} ${N(g)} 0 0 1 0 ${N(g)}Z" fill="${b}" transform="translate(${N(X + g / 2)} ${N(Y + g / 2)}) rotate(${q * 90}) translate(${N(-g / 2)} ${N(-g / 2)})"/>`
-          : k === 2
-            ? circ(X + g / 2, Y + g / 2, g * 0.34, b)
-            : k === 3
-              ? `<path d="M0 0H${N(g)}L0 ${N(g)}Z" fill="${b}" transform="translate(${N(X + g / 2)} ${N(Y + g / 2)}) rotate(${q * 90}) translate(${N(-g / 2)} ${N(-g / 2)})"/>`
-              : shape('cookie9', X + g / 2, Y + g / 2, g * 0.8, b));
-    }
-    return clip(
-      `<rect x="${N(x - g * 2)}" y="${N(y - g * 2)}" width="${N(g * 4)}" height="${N(g * 4)}" rx="${N(r * 0.16)}"/>`,
-      s,
-    );
+    const { R } = S;
+    let body = '';
+    // Orthographic block study, back-to-front in increasing depth.
+    const elevations = [[3, 2, 1], [2, 1, 2], [1, 2, 3]];
+    for (let i = 0; i < 3; i++)
+      for (let j = 0; j < 3; j++) {
+        const X = (i - j) * 32, Y = (i + j) * 17 - 15, z = elevations[i][j] * 20;
+        const high = i === 1 && j === 1;
+        body += `<g transform="translate(${X} ${Y-z})">` +
+          plane(`M-30 0L0 16v${z}l-30 -16Z`, high ? R.accDeep : R.p[40]) +
+          plane(`M30 0L0 16v${z}l30 -16Z`, high ? R.accInk : R.p[20]) +
+          plane('M-30 0L0 -16L30 0L0 16Z', high ? R.acc : i === j ? R.p[95] : R.c1) + '</g>';
+      }
+    return plateAt(x, y, r, body);
   },
 });
 
@@ -1157,7 +1083,7 @@ function displayHeader(S) {
     )
   );
 }
-function displayCaption(S, ink = S.R.ink, sub = S.R.light ? S.R.p[30] : S.R.p[80]) {
+function displayCaption(S, ink = S.R.ink, sub = S.R.light ? S.R.p[20] : S.R.p[95]) {
   const { w, h, u, d } = S;
   const [title, device] = captions(d);
   return (
@@ -1208,123 +1134,68 @@ LAYOUT.Poster = (S) => {
     )
   );
 };
-LAYOUT.Glitch = (S) =>
-  display(S, (S, x, y, W, H) => {
-    const { R, u } = S,
-      v = S.d.version,
-      ratio = digits(v, 0, 0, 100, '', '').w / 100;
-    const height = Math.min(H, W / ratio),
-      ww = ratio * height,
-      X = x - ww / 2,
-      Y = y - height / 2;
-    const stripes = [
-      [0, 0.11, 0],
-      [0.11, 0.235, -0.055],
-      [0.235, 0.283, 0.128],
-      [0.283, 0.5, 0],
-      [0.5, 0.579, -0.155],
-      [0.579, 0.665, 0.064],
-      [0.665, 0.825, 0],
-      [0.825, 0.885, 0.093],
-      [0.885, 1, 0],
-    ];
-    let out = '';
-    for (const [start, end, shift] of stripes) {
-      const draw = (dx, a, b = a) => digits(v, X + (shift + dx) * height, Y, height, a, b).svg;
-      out += section(
-        0,
-        Y + height * start,
-        S.w,
-        height * (end - start) + 0.6,
-        draw(-0.036, R.acc) +
-          draw(0.035, R.c3) +
-          draw(0, R.light ? R.p[20] : '#fff', R.light ? R.p[40] : R.p[80]),
-      );
-    }
-    const rand = seedr(41);
-    for (let i = 0; i < 10; i++)
-      out += box(
-        X + ww * rand() * 0.94,
-        Y + height * rand(),
-        u * (0.02 + 0.086 * rand()),
-        u * 0.008,
-        0,
-        [R.acc, R.c2, R.c4][i % 3],
-      );
-    return out;
-  });
-function dotted(S, x, y, W, H) {
-  const { R, d, u } = S;
-  const ratio = digits(d.version, 0, 0, 100, '', '').w / 100;
-  const h = Math.min(H, W / ratio),
-    w = ratio * h;
-  const step = h / 20,
-    cols = Math.ceil(w / step);
-  // Rasterize the digit outlines on a tiny, supersampled mask, independent of export resolution.
-  const cv = document.createElement('canvas');
-  cv.width = cols * 4;
-  cv.height = 80;
-  const g = cv.getContext('2d', { willReadFrequently: true });
-  let p = 14;
-  for (const ch of d.version) {
-    const digit = DIGIT[ch];
-    if (!digit) continue;
-    g.beginPath();
-    for (const poly of digit[1])
-      poly.forEach(([a, b], i) => {
-        const X = (p + a - 0.268 * (b - 50)) * 0.8,
-          Y = b * 0.8;
-        if (i) g.lineTo(X, Y);
-        else g.moveTo(X, Y);
-      });
-    g.fill('evenodd');
-    p += digit[0] + 13;
-  }
-  const pixels = g.getImageData(0, 0, cv.width, cv.height).data;
-  let out = '';
-  for (let row = 0; row < 20; row++)
-    for (let col = 0; col < cols; col++) {
-      let a = 0;
-      for (let i = 0; i < 16; i++)
-        a += pixels[4 * ((row * 4 + (i >> 2)) * cv.width + col * 4 + (i & 3)) + 3];
-      const active = a > 16 * 255 * 0.45;
-      const ink =
-        col < 14 ? R.ink : (row * 9 + col * 7) % 31 === 0 ? R.acc : R.light ? R.p[40] : R.p[70];
-      out += circ(
-        x + (col + 0.5 - cols / 2) * step,
-        y + (row - 9.5) * step,
-        step * (active ? 0.445 : 0.088),
-        active ? ink : R.bg3,
-      );
-    }
-  return out;
+// Keep the complete legend editable, including release suffixes and title-only announcements.
+function graphicLegend(S, W, H, paint) {
+  const { w, h, d } = S, x = w / 2, y = h * 0.449;
+  const v = clean(d.version), text = v || clean(d.title) || firstDevice(d) || clean(d.tag);
+  const o = { ...heavy, wg: 900, a: 'middle' };
+  const z = Math.min(H / 0.81, W * 0.95 / Math.max(1, measure(text, o)));
+  const p = !v && z < H * 0.39 ? typeset(text, H * 0.41, W, o, 2, 0.44) : { z, out: [text] };
+  const content = paint(x, y, p.z, ink => printType(p, x, y, ink, o));
+  return `<g data-edit="${v ? 'version' : 'text'}" data-text="${esc(text)}">${content}</g>`;
 }
-LAYOUT.Dots = (S) => display(S, dotted);
+LAYOUT.Glitch = (S) => {
+  const { w, h, u, R } = S, W = 0.81 * w, H = Math.min(h * 0.39, u * 0.52);
+  const high = R.light ? R.t[30] : R.t[80], low = R.light ? R.p[40] : R.p[80];
+  let rails = '';
+  for (const sign of [-1, 1]) {
+    const y = h * (0.449 + sign * 0.233);
+    for (let i = 0; i < 22; i++) {
+      const span = (i % 7 === 0 ? 0.036 : i % 3 === 0 ? 0.018 : 0.007) * w;
+      rails += box(w * 0.5 + sign * (i - 10.5) * w * 0.04 - span / 2, y,
+        span, u * 0.006, 0, i % 7 === 0 ? high : low);
+    }
+  }
+  return rails + graphicLegend(S, W, H, (x, y, z, draw) => {
+    const [def, fill] = gradient([[0,R.ink],[0.28,R.ink],[0.28,high],[0.32,high],
+      [0.32,R.ink],[0.69,R.ink],[0.69,low],[0.78,low],[0.78,R.ink],[1,R.ink]], false, true);
+    // Vector shadows follow the glyph outlines, with no duplicate editable text.
+    const id = 'k' + ++uid, dx = N(Math.min(0.015 * u, z * 0.038));
+    const echo = (offset, color, i) =>
+      `<feOffset in="SourceAlpha" dx="${offset}" result="a${i}"/><feFlood flood-color="${color}"/><feComposite in2="a${i}" operator="in" result="c${i}"/>`;
+    return `<defs>${def}<filter id="${id}" color-interpolation-filters="sRGB" x="-20%" width="140%">${echo(-dx,high,0)}${echo(dx,low,1)}<feMerge><feMergeNode in="c0"/><feMergeNode in="c1"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><g filter="url(#${id})">${draw(fill)}</g>`;
+  }) + displayHeader(S) + displayCaption(S);
+};
+LAYOUT.Dots = (S) => {
+  const { w, h, u, R } = S, W = 0.82 * w, H = Math.min(h * 0.379, u * 0.53);
+  const panel = box(w * 0.054, h * 0.199, w * 0.892, h * 0.505, u * 0.092, R.bg);
+  return panel + graphicLegend(S, W, H, (x, y, z, draw) => {
+    const id = 'k' + ++uid, step = N(Math.min(u / 40, z / 20));
+    const ink = R.light ? R.p[20] : R.p[90];
+    const tile = `<defs><pattern id="${id}" width="${step}" height="${step}" patternUnits="userSpaceOnUse">${circ(step/2,step/2,step*0.459,ink)}</pattern></defs>`;
+    return tile + draw('url(#' + id + ')');
+  }) + displayHeader(S) + displayCaption(S);
+};
 LAYOUT['Big number'] = (S) => {
-  const { w, h, u, d, R, wide } = S;
-  const x = w * 0.06,
-    bg = R.light ? R.p[80] : R.p[30],
-    ink = R.light ? R.p[10] : '#fff';
-  const cy = h * 0.446;
-  let out =
-    box(0, 0, w, h, 0, bg) +
-    shape('cookie12', w * 0.21, h * 0.25, u * 1.38, R.light ? R.p[87] : R.p[40], 10);
-  out +=
-    shape('sunny', w * 0.911, h * 0.32, u * 0.21, R.acc, 9) +
-    circ(w * 0.911, h * 0.32, u * 0.054, R.accInk);
-  const vw = w * 0.76;
-  out += d.version
-    ? version(S, x, cy, vw, h * 0.42, { angular: true, ink, accent: R.light ? R.p[30] : R.p[80] })
-    : headline(S, x, cy, vw, h * 0.42, 'start', ink);
-  const panel = wide ? u * 0.52 : w * 0.27;
-  out +=
-    box(w - panel, h * 0.7, panel + u * 0.1, h * 0.42, u * 0.07, '#0b0a0f') +
-    markInstead(S, w - panel / 2, h * 0.85, panel * 0.76, h * 0.21);
-  const W = w - panel - x - w * 0.04;
-  out +=
-    label(x, h * 0.79, W, u * 0.073, captions(d)[0], ink, heavy, 2, 0.68) +
-    label(x, h * 0.92, W, u * 0.044, captions(d)[1], ink, regular, 2);
-  return out + displayHeader(S);
+  const { w, h, u, d, R } = S;
+  const bg = R.light ? R.p[90] : R.p[10], ink = R.light ? R.p[10] : R.p[95];
+  const accent = R.light ? R.t[30] : R.t[80], y = h * 0.447;
+  const v = clean(d.version);
+  let body = box(0, 0, w, h, 0, bg);
+  const [title, device] = captions(d);
+  const left = w * 0.06, foot = h * 0.726;
+  const tile = Math.min(u * 0.213, w * 0.254);
+  body += box(left, foot, w * 0.88 - tile - u * 0.014, h * 0.218, 0.055 * u, R.light ? R.p[95] : R.p[20]) +
+    box(w - left - tile, foot, tile, h * 0.218, u * 0.105, R.acc);
+  const tx = w - left - tile / 2;
+  body += v
+    ? version(S, w / 2, y, w * 0.913, h * 0.415, { a: 'middle', ink, accent })
+    : headline(S, w / 2, y, w * 0.84, h * 0.41, 'middle', ink);
+  body += shape('sunny', tx, h * 0.835, u * 0.15, R.accInk, 8) + circ(tx, h * 0.835, u * 0.028, R.acc);
+  const W = w * 0.88 - tile - u * 0.094;
+  body += label(left + u * 0.04, h * (device ? 0.795 : 0.835), W, u * 0.054, title, ink, heavy, 2, 0.62) +
+    label(left + u * 0.04, h * 0.89, W, u * 0.038, device, R.sub, regular, 1, 0.64);
+  return body + displayHeader(S);
 };
 LAYOUT.Split = (S) => {
   const { w, h, R, wide } = S;
@@ -1345,11 +1216,14 @@ LAYOUT.Split = (S) => {
     y = wide ? h * 0.5 : h * 0.528;
   const q = wide ? Math.min(h * 0.89, w * 0.4) : Math.min(w * 0.7, h * 0.54);
   let s = pline(points, R.light ? R.p[80] : R.p[40]);
-  s += clip(
-    pline(points, '#000'),
-    shape('cookie12', x + q * 0.165, y - q * 0.12, q * 1.16, R.light ? R.p[70] : R.p[50], 11) +
-      shape('sunny', x + q * 0.452, y + q * 0.301, q * 0.31, R.acc, 11),
-  );
+  let stripes = '';
+  for (let i = -6; i <= 6; i++) {
+    const xx = x + q * i * 0.105;
+    stripes += pline([[xx + q * 0.54, y - q], [xx + q * 0.59, y - q],
+      [xx - q * 0.49, y + q], [xx - q * 0.54, y + q]],
+      i === -6 ? R.acc : R.light ? R.p[70] : R.p[50]);
+  }
+  s += clip(pline(points, '#000'), stripes);
   s += markInstead(S, x, y, q * 0.82, h * 0.253 + (wide ? h * 0.28 : 0));
   if (!wide && h / w < 1.12)
     return (
@@ -1363,15 +1237,16 @@ LAYOUT.Split = (S) => {
 LAYOUT['Type wall'] = (S) => {
   const { w, h, u, R, wide, d } = S,
     o = { wg: 900, wd: 110, ls: -0.042 };
-  const v = d.version || 'S',
-    z = u * 0.269,
-    delta = measure(v, o) * z + z * 0.15,
-    line = z * 0.79;
+  const v = clean(d.version) || clean(d.title) || 'S',
+    z = Math.max(u * 0.108, Math.min(u * 0.223, (w * 0.88) / measure(v, o))),
+    delta = measure(v, o) * z + z * 0.32,
+    line = z * 0.99;
   let pattern = '';
   for (let row = 0; row <= h / line + 1; row++) {
     for (let i = -1; i < w / delta + 1; i++) {
-      const c = (i + row * 3 + 8) % 7 === 0 ? R.acc : (row + i) % 2 ? R.c2 : R.light ? R.c1 : R.c5;
-      pattern += T(delta * (i + (row % 2 ? 0.42 : 0)), line * row - z * 0.046, z, v, c, o);
+      const c = row % 3 === 0 ? R.acc : R.c1;
+      const opts = row % 3 ? { ...o, x2: `stroke="${c}" stroke-width="${N(z * 0.017)}"` } : o;
+      pattern += T(delta * (i + (row % 2 ? 0.43 : 0.12)), line * row - z * 0.12, z, v, row % 3 ? 'none' : c, opts);
     }
   }
   const a = wide ? w * 0.59 : w * 0.88,
@@ -1401,7 +1276,7 @@ LAYOUT['Type wall'] = (S) => {
     regular,
     2,
   );
-  return '<g aria-hidden="true">' + pattern + '</g>' + card;
+  return '<g aria-hidden="true" opacity="0.68">' + pattern + '</g>' + card;
 };
 // Full-width units on tighter canvases avoid type running into the lobes.
 LAYOUT.Buttons = (S) => {
@@ -1422,7 +1297,17 @@ LAYOUT.Buttons = (S) => {
     return box(x, y, ww, H, H / 2, bg) + t;
   };
   const a = W - (wide ? 2 : 1) * (H + g),
-    sun = (row, x, c, n) => shape(n, x + H / 2, m + row * (H + g) + H / 2, H, c, 10);
+    sun = (row, x, c, n) => {
+      const icon = {
+        cookie9: 'M-36 0H36M0 -36V36',
+        sunny: 'M-31 31L31 -31M-28 -31H31V28',
+        gem: 'M-35 -15L0 20L35 -15',
+        clover4: 'M-31 -25H31M-31 0H14M-31 25H31',
+      }[n];
+      const cy = m + row * (H + g) + H / 2;
+      return box(x, cy - H / 2, H, H, H * 0.32, c) +
+        plateAt(x + H / 2, cy, H / 2, traceLine(icon, R.p[10], 12));
+    };
   let s = unit(0, m, a, '#0b0a0f', '#fff', null) + sun(0, m + a + g, R.acc, 'cookie9');
   if (wide) {
     const left = (W - H - g * 2) * 0.47,
@@ -1669,28 +1554,30 @@ function scenic(S, name) {
           colors[Math.floor(k / 2)],
         );
       }
-    } else if (i === 2 || i === 6) {
-      const count = [12, 0, 8, 0, 0, 0, 16][i];
-      for (let j = 0; j < count; j++) {
-        const p =
-          i === 0
-            ? box(x - r * 0.19, y - r, r * 0.38, r * 0.92, r * 0.19, colors[j % 3])
-            : i === 2
-              ? shape('clover4', x, y - r * 0.6, r * 0.77, colors[j % 4], 27)
-              : pline(
-                  [
-                    [x, y],
-                    [x, y - r],
-                    [x + r * 0.385, y - r * 0.924],
-                  ],
-                  colors[j % 4],
-                );
-        out += `<g transform="rotate(${(360 * j) / count} ${x} ${y})">${p}</g>`;
+    } else if (i === 2) {
+      // Four mirrored prisms form a continuous tessellation across the diagonals.
+      const prism = plane('M0 0H88L51 37Z', R.c1) + plane('M0 0L51 37L0 88Z', R.p[40]) +
+        plane('M0 88L51 37L88 88Z', R.c3) + plane('M88 0V88L51 37Z', R.acc) +
+        plane('M88 0L72 72L51 37Z', R.acc2) + plane('M0 0L51 37L23 65Z', R.p[20]) +
+        plane('M0 88L23 65L88 88Z', R.p[80]);
+      for (const dx of [-1, 1])
+        for (const dy of [-1, 1])
+          out += plateAt(x, y, r, `<g transform="scale(${dx} ${dy})">${prism}</g>`);
+    } else if (i === 6) {
+      for (let j = 0; j < 16; j++) {
+        const blade = pline([[x, y], [x, y-r], [x+r*0.385, y-r*0.924]], colors[j % 4]);
+        out += `<g transform="rotate(${22.5 * j} ${x} ${y})">${blade}</g>`;
       }
       out += circ(x, y, r * 0.337, R.p[10]) + markInstead(S, x, y, r * 0.52, r * 0.31);
     } else if (i === 1) {
-      for (let j = 0; j < 10; j++)
-        out += shape('cookie7', x, y, r * (2.16 - j * 0.2), colors[j % 6], j * 7);
+      let surface = '';
+      for (let j = 1; j <= 22; j++) {
+        const radius = 5 + j * 4.45;
+        const width = 0.65 + 2.3 * (0.5 + 0.5 * Math.sin(j * 0.75));
+        surface += `<ellipse cy="${25 - j * 1.5}" rx="${radius}" ry="${radius * 0.52}" fill="none" stroke="${j % 6 ? tint : R.acc}" stroke-width="${width}"/>`;
+      }
+      surface += circ(0, -22, 8, R.acc) + circ(-2, -24, 3, R.acc2);
+      out += plateAt(x, y, r, surface, -21);
     } else if (i === 3) {
       for (let j = -10; j <= 10; j++) {
         const t = r * (0.55 + 0.33 * Math.cos(j * 0.69));
@@ -1800,11 +1687,14 @@ function scenic(S, name) {
   const W = wide ? w * 0.443 : w * 0.849,
     mid = wide ? w * 0.277 : w / 2;
   const metallic = metal || scene === 'alloy' || scene === 'perigee';
+  const silverType = metallic && !R.light
+    ? paint([[0, '#fff'], [1, '#c8cfdf']], false, true)
+    : ink;
   out += wordmark(S, mid, h * (wide ? 0.175 : 0.081), Math.min(W * 0.73, u * 0.574), 'middle');
   if (d.version)
     out += version(S, mid, h * (wide ? 0.427 : 0.202), W * 0.94, h * (wide ? 0.304 : 0.111), {
-      ink: metallic && !R.light ? silver : ink,
-      accent: metallic && !R.light ? shine : tint,
+      ink: silverType,
+      accent: metallic ? silverType : tint,
       angular: metal || scene === 'alloy',
       a: 'middle',
     });

@@ -20,14 +20,23 @@
           fixture = document.querySelector('#fixture');
         const font = new FontFace('G', 'url(' + FONTS[DEFAULT_FACE].files[0][0] + ')', { weight: '100 1000' });
         document.fonts.add(await font.load());
-        const base = SNAPSHOT[0],
-          photo = { src: 'assets/images/devices/marble.webp', w: 614, h: 798 };
+        const base = SNAPSHOT[0];
+        async function photoFor(codename) {
+          const src = 'assets/images/devices/' + codename + '.webp';
+          const image = new Image();
+          image.src = src;
+          await image.decode();
+          return { src, w: image.naturalWidth, h: image.naturalHeight, codename };
+        }
+        const photo = await photoFor(base.codename);
+        const planned = await (await fetch('assets/data/planned.json')).json();
+        const published = await Promise.all(SNAPSHOT.filter(i => i.ready).map(async i => ({...i, photo:await photoFor(i.codename)})));
         const normal = {
           ...base,
           tag: base.android,
           photo,
           items: base.items.map((i) => [i.icon, i.title, i.text]),
-          devices: SNAPSHOT.filter((i) => i.ready),
+          devices: published,
         };
         const stress = {
           ...normal,
@@ -45,6 +54,14 @@
         // a post without a version: the headline takes its place
         const news = { ...normal, version: '', title: 'Now official' };
         const beta = { ...normal, version: '2.0 Beta 3' };
+        const otherDevices = await Promise.all(['myron','elish','lyriq'].map(async codename => {
+          const d = [...SNAPSHOT,...planned].find(i => i.codename === codename);
+          return {...normal,...d, photo:await photoFor(codename), version:'2.0 Beta 3', items:normal.items, tag:normal.tag,
+            title:normal.title};
+        }));
+        const one = {...beta, items: normal.items.slice(0,1)};
+        const twelve = {...beta, items:Array.from({length:12}, (_,i) => normal.items[i % normal.items.length])};
+        const fixtures = [normal,stress,news,beta,one,twelve,...otherDevices];
         const errors = [];
         let total = 0;
         // check.html?fonts draws every style in every font instead
@@ -72,7 +89,7 @@
         for (const layout in LAYOUT) {
           for (const [w, h] of sizes)
             for (const mode of byFont ? fonts : ['dark', 'light'])
-              for (const data of byFont ? [normal] : [normal, stress, news, beta]) {
+              for (const data of byFont ? [normal] : fixtures) {
                 try {
                   const svg = render({ layout, w, h, mode: byFont ? 'dark' : mode, face: byFont ? mode : PRESETS[layout].font, theme: PRESETS[layout].color, data: { ...data, number: PRESETS[layout].number } });
                   fixture.innerHTML = svg;
@@ -80,9 +97,11 @@
                     throw Error('invalid value');
                   const root = fixture.firstChild;
                   const handsets = root.querySelectorAll('[data-handset]');
+                  if (!rosterNames.includes(layout) && data.photo && [...handsets].some(e => e.getAttribute('href') !== data.photo.src))
+                    throw Error('wrong handset');
                   if (!GROUPS.Phone.includes(layout) && handsets.length) throw Error('unexpected phone');
                   if (
-                    data === normal &&
+                    data.photo &&
                     GROUPS.Phone.includes(layout) &&
                     !rosterNames.includes(layout) &&
                     !handsets.length
@@ -134,6 +153,14 @@
                       if (Math.min(a.right, b.right) - Math.max(a.left, b.left) > 3 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 3)
                         throw Error('touch ' + (e.dataset.text || e.dataset.edit).slice(0, 18) + ' / ' + (f.dataset.text || f.dataset.edit).slice(0, 18));
                   });
+                  for (const cell of root.querySelectorAll('[data-cell]')) {
+                    const [x,y,cw,ch] = cell.dataset.cell.split(' ').map(Number);
+                    for (const t of cell.querySelectorAll('text')) {
+                      const b = t.getBBox(), z = parseFloat(t.style.fontSize), baseline = +t.getAttribute('y');
+                      if (b.x < x - 2 || b.x + b.width > x+cw+2 || baseline-z*.74 < y-2 || baseline+z*.2 > y+ch+2)
+                        throw Error('cell bounds ' + t.textContent);
+                    }
+                  }
                   const texts = [...root.querySelectorAll('text')].filter(
                     (e) => !e.closest('[aria-hidden]'),
                   );
@@ -150,7 +177,7 @@
                   }
                   total++;
                 } catch (e) {
-                  errors.push([layout, w, h, mode, data.version, String(e)]);
+                  errors.push([layout, w, h, mode, data.version, String(e), data.codename, data.items.length]);
                 }
               }
           result.textContent = layout + ' ' + total;

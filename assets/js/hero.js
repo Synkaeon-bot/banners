@@ -79,10 +79,10 @@ function heroKit(S, key, product) {
       X = a === 'middle' ? x - W / 2 : a === 'end' ? x - W : x;
     return { x: X, w: W, h: z * 0.72, body: (fill, more = '') => T(X, cy + z * 0.355, z, text, fill, { ...face, x2: more }) };
   };
-  const steel = () => paint(light ? [[0, R.p[30]], [0.5, R.p[50]], [1, R.p[20]]] : [[0, '#ffffff'], [0.4, '#ffffff'], [0.56, R.p[95]], [0.8, R.p[87]], [1, R.p[70]]], true);
+  const steel = () => paint(light ? [[0, R.p[30]], [0.5, R.p[50]], [1, R.p[20]]] : [[0, '#ffffff'], [0.48, '#ffffff'], [1, R.p[87]]], true);
   const flame = () => paint(light ? [[0, R.p[50]], [1, R.p[30]]] : [[0, R.p[95]], [0.35, R.p[80]], [1, R.p[60]]], true);
   const look = () =>
-    d.number === 'color' ? flame() : d.number === 'glass' ? paint([[0, ink, 0.95], [0.5, main, 0.6], [1, main, 0.95]], true) : thin ? ink : steel();
+    d.number === 'color' ? flame() : d.number === 'glass' ? paint([[0, ink], [1, main]], true) : thin ? ink : steel();
   const asVersion = (body) => `<g data-edit="version"${v ? ` data-text="${esc(v)}"` : ''}>${body}</g>`;
   const mono = (x, y, W, a = 'start') => {
     const H = lh('line', W),
@@ -115,25 +115,25 @@ function heroKit(S, key, product) {
     body += `<image href="${esc(p.src)}" x="${N(x - pw / 2 + ph * 0.02)}" y="${N(y - ph / 2 + ph * 0.03)}" width="${N(pw)}" height="${N(ph)}" opacity=".55" ${filter(`<feColorMatrix values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0"/><feGaussianBlur stdDeviation="${N(ph * 0.03)}"/>`)}/>`;
     return s + `<g data-edit="phone">${body}<image data-handset="1" href="${esc(p.src)}" x="${N(f.left)}" y="${N(f.top)}" width="${N(pw)}" height="${N(ph)}"/></g>`;
   };
-  const caps = { wg: 640, wd: 104, ls: 0.17 };
+  const caps = { wg: 640, wd: 104, ls: 0.105 };
   // the main lettering in a field: the version, or the headline on up to two lines when there is none
   const bigText = (x, cy, W, H, a = 'start') => {
     if (!v) return label(x, cy, W, Math.min(H * 0.42, u * 0.2), clean(d.title) || firstDevice(d), ink, { ...heavy, a }, 2, 0.4);
     const n = numeral(v, x, cy, W, H, a);
-    return asVersion(`<g ${blur(u * 0.045)} opacity=".5">${n.body(glow)}</g>` + n.body(look()));
+    return asVersion(n.body(look()));
   };
   // a line of facts with small headings
-  const facts = (x, y, W, size, a = 'start', most = wide ? 4 : 3) => {
+  const facts = (x, y, W, size, a = 'start', most = 2) => {
     const items = [
       ['Device', firstDevice(d)],
       ['System', clean(d.tag)],
       ['Codename', clean(d.codename)],
       ['Maintainer', clean(d.maintainer)],
     ].filter((i) => i[1]);
-    const n = Math.min(items.length, most),
+    const n = Math.min(items.length, most, 2),
       gap = size * 1.3,
       parts = items.slice(0, n).map(([k, t]) => {
-        const width = Math.max(measure(t, { wg: 700 }) * size, measure(k.toUpperCase(), caps) * size * 0.56);
+        const width = Math.max(measure(t, { wg: 700 }) * size, measure(k.toUpperCase(), caps) * size * 0.61);
         return [k, t, width];
       });
     const total = parts.reduce((s, p) => s + p[2], 0) + gap * 2 * (n - 1),
@@ -142,7 +142,7 @@ function heroKit(S, key, product) {
       s = '';
     parts.forEach(([k, t, width], i) => {
       if (i) s += box(X - gap * f, y - size * 1.02 * f, size * 0.055, size * 2.05 * f, 0, soft, 'opacity=".4"');
-      s += label(X, y - size * 0.62 * f, width * f * 1.04 + 2, size * 0.56 * f, k.toUpperCase(), main, caps);
+      s += label(X, y - size * 0.62 * f, width * f * 1.04 + 2, size * 0.61 * f, k.toUpperCase(), main, caps);
       s += label(X, y + size * 0.42 * f, width * f * 1.04 + 2, size * f, t, ink, { wg: 700, ls: -0.005 });
       X += (width + gap * 2) * f;
     });
@@ -160,7 +160,7 @@ function heroKit(S, key, product) {
 // ---- compositions
 // Under the big lettering: headline, then the facts
 const under = (K, x, y1, y2, W, a = 'start', most) =>
-  (K.v ? label(x, y1, W, K.u * 0.05, K.title.toUpperCase(), K.ink, { ...K.caps, a }, 1, 0.5) : '') + K.facts(x, y2, W, K.u * 0.036, a, most);
+  (K.v ? label(x, y1, W, K.u * 0.066, K.title, K.ink, { ...K.caps, a }, 1, 0.5) : '') + K.facts(x, y2, W, K.u * 0.056, a, most);
 
 HEROES.titan = (S, key, product) => {
   const K = heroKit(S, key, product),
@@ -168,7 +168,7 @@ HEROES.titan = (S, key, product) => {
   let s = box(0, 0, w, h, 0, deep) + K.scene(wide ? (K.hasPhone ? 0.8 : 0.74) : 0.5, 0.5, K.hasPhone ? 1.12 : 1) + K.grade(0.45);
   const left = w * 0.045;
   if (wide) {
-    s += K.wash([[0, deep, 0.9], [0.42, deep, 0.6], [0.72, deep, 0.05], [1, deep, 0]]) + K.wash([[0, deep, 0.5], [0.3, deep, 0], [0.7, deep, 0], [1, deep, 0.8]], true);
+    s += K.wash([[0, deep, 0.9], [0.42, deep, 0.67], [K.hasPhone ? 0.67 : 0.55, deep, 0.52], [0.76, deep, 0.03], [1, deep, 0]]) + K.wash([[0, deep, 0.5], [0.3, deep, 0], [0.7, deep, 0], [1, deep, 0.8]], true);
     let W = w * 0.5;
     if (K.hasPhone) {
       const f = K.frame({ right: w * 0.955, y: h * 0.5, H: h * 0.88, W: w * 0.38 });
@@ -189,33 +189,16 @@ HEROES.window = (S, key, product) => {
   const K = heroKit(S, key, product),
     { w, h, u, wide, deep, v, light } = K;
   if (K.hasPhone || !v) return HEROES.titan(S, key, product);
-  let s = box(0, 0, w, h, 0, deep) + K.scene(0.5, 0.5, 1.4, `opacity=".3" ${K.blur(u * 0.03)}`) + K.grade(0.6) + K.vignette(0.9);
-  const n = K.numeral(v, w / 2, h * (wide ? 0.485 : 0.42), w * 0.88, h * (wide ? 0.54 : 0.36), 'middle'),
-    ground = K.paint(light ? [[0, K.R.p[70]], [1, K.R.p[40]]] : [[0, K.R.p[50]], [0.6, K.R.p[30]], [1, K.R.p[50]]], true);
-  // every digit gets the scene with its subject in the middle, or half of the number would stay dark
-  const pane = (part, cx) => {
-    const H = n.h * 1.9,
-      W = H * 2;
-    return clip(part, box(0, 0, w, h, 0, ground) + `<image href="${SCENES[K.key]}" x="${N(cx - W * 0.735)}" y="${N(h * (wide ? 0.485 : 0.42) - H / 2)}" width="${N(W)}" height="${N(H)}" preserveAspectRatio="none" style="mix-blend-mode:screen"/>`);
-  };
-  let panes = '';
-  if (K.logoDigits) {
-    const k = n.h / 100;
-    let q = 14;
-    for (const c of v) {
-      const g = DIGIT[c],
-        path = g[1].map((p) => 'M' + p.map(([X, Y]) => N(q + X - SLANT * (Y - 50)) + ' ' + Y).join('L') + 'Z').join('');
-      panes += pane(`<path transform="translate(${N(n.x)} ${N(h * (wide ? 0.485 : 0.42) - n.h / 2)}) scale(${k})" d="${path}" clip-rule="evenodd"/>`, n.x + (q + g[0] / 2) * k);
-      q += g[0] + 13;
-    }
-  } else panes = pane(n.body('#000'), w / 2);
-  s += K.asVersion(
-    `<g ${K.blur(u * 0.055)} opacity=".7">${n.body(K.glow)}</g>` +
-      panes +
-      n.body('none', `data-frame="1" stroke="${K.R.p[90]}" stroke-width="${N(K.logoDigits ? 0.5 : u * 0.0025)}"`),
-  );
+  let s = box(0, 0, w, h, 0, deep) + K.scene(0.72, 0.5) + K.grade(0.16);
+  // Leave the original texture intact between the three bands of type.
+  s += K.wash([[0, deep, 0.48], [0.21, deep, 0.04], [0.37, deep, 0.54],
+    [0.59, deep, 0.58], [0.71, deep, 0.19], [0.79, deep, 0.66], [1, deep, 0.93]], true);
+  const n = K.numeral(v, w / 2, h * (wide ? 0.485 : 0.42), w * 0.88, h * (wide ? 0.47 : 0.36), 'middle');
+  // One continuous lighting field; never tile the image in individual glyphs.
+  const pane = K.paint(light ? [[0, K.R.p[20]], [1, K.R.p[40]]] : [[0, '#fff'], [0.55, K.R.p[95]], [1, K.R.p[70]]], true);
+  s += K.asVersion(n.body(pane));
   s += K.mono(w / 2, h * (wide ? 0.115 : 0.1), u * (wide ? 0.52 : 0.6), 'middle');
-  return K.done(s + under(K, w / 2, h * (wide ? 0.835 : 0.72), h * (wide ? 0.93 : 0.84), w * 0.84, 'middle'));
+  return K.done(s + under(K, w / 2, h * (wide ? 0.803 : 0.72), h * (wide ? 0.92 : 0.84), w * 0.84, 'middle'));
 };
 HEROES.slash = (S, key, product) => {
   const K = heroKit(S, key, product),
@@ -225,7 +208,7 @@ HEROES.slash = (S, key, product) => {
     const y = h * 0.335,
       H = h * 0.42,
       t = w * 0.075;
-    s += K.scene(0.5, 0.5, 1.4, `opacity=".2" ${K.blur(u * 0.03)}`) + K.grade(0.6);
+    s += K.scene(0.5, 0.5, 1.4, 'opacity=".12"') + K.grade(0.6);
     s += clip(`<path d="M0 ${N(y + t)}L${w} ${N(y - t)}V${N(y + H - t)}L0 ${N(y + H + t)}Z"/>`, box(0, 0, w, h, 0, '#04050a') + K.scene(0.5, 0.54, 0.86, 'opacity="1"') + K.grade(0.35));
     [K.main, K.glow].forEach((c, i) => {
       const o = w * 0.02 * (i + 1);
@@ -236,7 +219,7 @@ HEROES.slash = (S, key, product) => {
     if (K.hasPhone) s += K.handset(K.frame({ x: w * 0.5, y: h * 0.55, H: h * 0.4, W: w * 0.68 }), { light: 0.3 });
     return K.done(s + under(K, w * 0.07, h * 0.86, h * 0.935, w * 0.86));
   }
-  s += K.scene(0.3, 0.5, 1.4, `opacity=".16" ${K.blur(u * 0.03)}`) + K.grade(0.6);
+  s += K.scene(0.3, 0.5, 1.4, 'opacity=".12"') + K.grade(0.6);
   const lean = SLANT * h,
     f = K.hasPhone ? K.frame({ right: w * 0.955, y: h * 0.5, H: h * 0.86, W: w * 0.36 }) : null,
     X = f ? f.left - lean - w * 0.02 : w * 0.56 - lean / 2;
@@ -248,7 +231,7 @@ HEROES.slash = (S, key, product) => {
     room = (y) => X - h * 0.2 + SLANT * (h - y) - left - w * 0.01;
   s += K.mono(left, h * 0.125, u * 0.54);
   s += K.bigText(left, h * 0.455, room(h * 0.7), h * 0.42);
-  return K.done(s + (K.v ? label(left, h * 0.765, room(h * 0.8), u * 0.05, K.title.toUpperCase(), K.ink, K.caps, 1, 0.45) : '') + K.facts(left, h * 0.9, room(h * 0.94), u * 0.036, 'start', 3));
+  return K.done(s + (K.v ? label(left, h * 0.765, room(h * 0.8), u * 0.064, K.title.toUpperCase(), K.ink, K.caps, 1, 0.45) : '') + K.facts(left, h * 0.9, room(h * 0.94), u * 0.056, 'start', 3));
 };
 HEROES.poster = (S, key, product) => {
   const K = heroKit(S, key, product),
@@ -256,19 +239,11 @@ HEROES.poster = (S, key, product) => {
   if (K.hasPhone) return HEROES.floor(S, key, product);
   let s = box(0, 0, w, h, 0, deep) + K.scene(0.5, 0.5, 1.1) + K.grade(0.4);
   s += K.wash(wide ? [[0, deep, 0.72], [0.36, deep, 0.05], [0.58, deep, 0], [0.8, deep, 0.7], [1, deep, 0.97]] : [[0, deep, 0.9], [0.32, deep, 0.05], [0.58, deep, 0], [0.8, deep, 0.92], [1, deep]], true);
-  s += K.mono(w / 2, h * (wide ? 0.21 : 0.13), wide ? Math.min(w * 0.56, h * 1.25) : w * 0.84, 'middle');
-  const y = h * (wide ? 0.79 : 0.79),
-    main = [v, title].filter(Boolean).join('  ·  ').toUpperCase() || firstDevice(K.d).toUpperCase(),
-    o = { ...K.caps, wg: 720 },
-    z = Math.min(u * 0.078, (w * 0.8) / measure(main, o)),
-    half = (measure(main, o) * z) / 2 + u * 0.05;
-  for (const side of [-1, 1]) {
-    const from = w / 2 + side * half,
-      to = w / 2 + side * w * 0.46;
-    if (Math.abs(to - w / 2) > half) s += box(Math.min(from, to), y - u * 0.0015, Math.abs(to - from), u * 0.003, 0, soft, 'opacity=".5"');
-  }
-  s += center(w / 2, y, w * 0.84, z, main, ink, o, 1, 0.5);
-  return K.done(s + K.facts(w / 2, h * (wide ? 0.915 : 0.89), w * 0.86, u * 0.036, 'middle'));
+  s += K.mono(w / 2, h * (wide ? 0.125 : 0.1), Math.min(w * 0.54, u * 0.66), 'middle');
+  s += K.wash([[0, deep, 0], [0.22, deep, 0], [0.42, deep, 0.56], [0.64, deep, 0.62], [0.8, deep, 0]], true);
+  s += K.bigText(w / 2, h * 0.50, w * 0.86, h * (wide ? 0.42 : 0.28), 'middle');
+  return K.done(s + under(K, w / 2, h * 0.795, h * 0.92, w * 0.84, 'middle'));
+
 };
 HEROES.floor = (S, key, product) => {
   const K = heroKit(S, key, product),
@@ -278,7 +253,7 @@ HEROES.floor = (S, key, product) => {
   const ground = h * (wide ? 0.87 : 0.745);
   s += K.wash([[0, deep, 0.4], [0.35, deep, 0], [(ground / h) * 0.95, deep, 0.2], [ground / h + 0.015, deep, 0.86], [1, deep, 0.97]], true);
   if (wide) {
-    s += K.wash([[0, deep, 0.88], [0.42, deep, 0.5], [0.7, deep, 0], [1, deep, 0]]);
+    s += K.wash([[0, deep, 0.88], [0.44, deep, 0.68], [0.66, deep, 0.6], [0.78, deep, 0], [1, deep, 0]]);
     const f = K.frame({ right: w * 0.945, bottom: ground, H: h * 0.79, W: w * 0.37 }),
       left = w * 0.045,
       W = f.left - left - w * 0.035;
@@ -330,7 +305,7 @@ HEROES.emblem = (S, key, product) => {
   const size = wide ? Math.min(w * 0.36, h * 0.8) : w * 0.62,
     cx = wide ? w * 0.735 : w / 2,
     cy = h * (wide ? 0.5 : 0.53);
-  s += wide ? K.wash([[0, deep, 0.9], [0.4, deep, 0.6], [0.66, deep, 0], [1, deep, 0]]) : K.wash([[0, deep, 0.92], [0.3, deep, 0.2], [0.66, deep, 0], [0.84, deep, 0.94], [1, deep]], true);
+  s += wide ? K.wash([[0, deep, 0.9], [0.5, deep, 0.68], [0.64, deep, 0], [1, deep, 0]]) : K.wash([[0, deep, 0.92], [0.3, deep, 0.2], [0.66, deep, 0], [0.84, deep, 0.94], [1, deep]], true);
   s += K.halo(cx, cy, size * 0.75, glow, 0.6);
   const M = `<path transform="translate(${N(cx - size / 2)} ${N(cy - lh('mark', size) / 2)}) scale(${size / MONO.mark.w})" d="${MONO.mark.path}" fill="${glow}" fill-rule="evenodd"/>`;
   s += `<g ${K.blur(u * 0.035)} opacity=".9" pointer-events="none">${M}</g>` + logo('mark', cx - size / 2, cy - lh('mark', size) / 2, size, K.R, S.logo);
@@ -342,17 +317,64 @@ HEROES.emblem = (S, key, product) => {
   return K.done(s + K.mono(w / 2, h * 0.07, w * 0.5, 'middle') + K.bigText(w / 2, h * 0.21, w * 0.84, h * 0.17, 'middle') + under(K, w / 2, h * 0.82, h * 0.905, w * 0.86, 'middle'));
 };
 
+// A product editorial: keep the device in a distinct gallery on the left, with
+// the brand and large release type composing the other side.
+HEROES.gallery = (S, key, product) => {
+  const K = heroKit(S, key, product), {w,h,u,wide,deep,main} = K;
+  if (!wide) return HEROES.floor(S,key,product);
+  const edge = w * 0.44, left = edge + u * 0.07, W = w - left - u * 0.07;
+  let s = box(0,0,w,h,0,deep) + clip(box(0,0,edge,h,0,'#fff'), K.scene(0.77,0.5,1.08,'opacity="1" transform="translate('+w+' 0) scale(-1 1)"'));
+  s += box(edge,0,w-edge,h,0,deep) + box(edge,0,u*0.008,h,0,main);
+  if(K.hasPhone) s += K.handset(K.frame({x:edge*0.5,y:h*0.5,H:h*0.84,W:edge*0.83}),{light:0.18});
+  s += K.mono(left, h * 0.15, Math.min(W, u * 0.65));
+  if (K.v) s += label(left, h * 0.345, W, u * 0.062, K.title, main, K.caps, 1, 0.45);
+  s += K.bigText(left, h * (K.v ? 0.545 : 0.485), W, h * (K.v ? 0.24 : 0.38));
+  s += box(left, h * 0.752, W, u * 0.0025, 0, main, 'opacity=".45"');
+  return K.done(s + K.facts(left, h * 0.867, W, u * 0.062));
+};
+
+// The header and footer frame a panoramic view with an uninterrupted skyline.
+HEROES.panorama = (S, key, product) => {
+  const K = heroKit(S, key, product);
+  const { w, h, u, deep, ink, v } = K;
+  if (!K.wide || K.hasPhone) return HEROES.titan(S, key, product);
+  const x = w * 0.046;
+  let s = box(0, 0, w, h, 0, deep) + K.scene(0.73, 0.46) + K.grade(0.32);
+  s += K.wash([[0, deep, 0.86], [0.36, deep, 0.57], [0.59, deep, 0.52], [0.7, deep, 0]]);
+  s += K.wash([[0, deep, 0.88], [0.18, deep, 0.57], [0.33, deep, 0], [0.65, deep, 0], [0.81, deep, 0.79], [1, deep, 0.96]], true);
+  s += K.mono(x, h * 0.145, u * 0.68);
+  if (v) s += label(w - x, h * 0.145, w * 0.46, u * 0.066, K.title, ink, { ...K.caps, a: 'end' });
+  s += K.bigText(x, h * 0.625, w * 0.575, h * 0.38);
+  return K.done(s + K.facts(w - x, h * 0.861, w * 0.35, u * 0.066, 'end'));
+};
+
+// Keep the product centred and the release details on opposite sides.
+HEROES.triptych = (S, key, product) => {
+  const K = heroKit(S, key, product);
+  const { w, h, u, deep, ink } = K;
+  if (!K.wide || w < h * 2.35 || !K.hasPhone) return HEROES.floor(S, key, product);
+  const f = K.frame({ x: w / 2, y: h / 2, H: h * 0.84, W: w * 0.31 });
+  const x = w * 0.042, W = f.left - x - u * 0.07;
+  let s = box(0, 0, w, h, 0, deep) + K.scene(0.5, 0.5, 1.9) + K.grade(0.45);
+  s += K.wash([[0, deep, 0.97], [0.25, deep, 0.76], [0.5, deep, 0.13], [0.75, deep, 0.77], [1, deep, 0.96]]);
+  s += K.handset(f, { light: 0.48 });
+  s += K.mono(x, h * 0.324, Math.min(W, u * 0.76));
+  s += K.bigText(x, h * 0.61, W, h * 0.31);
+  if (K.v) s += label(w - x, h * 0.384, W, u * 0.086, K.title, ink, { wg: 680, a: 'end' }, 2, 0.52);
+  return K.done(s + K.facts(w - x, h * (K.v ? 0.64 : 0.5), W, u * 0.062, 'end'));
+};
+
 // ---- which style uses which. The phone stands in those of GROUPS.Phone.
 const CAST = `
-Penumbra titan limb | Phone floor stage | Cold forge slash fold | Moonrise poster alpine | Spotlight podium vault
+Penumbra titan limb | Phone gallery stage | Cold forge slash fold | Moonrise panorama alpine | Spotlight podium vault
 Singularity titan accretion | Optical glass window glass | Equinox poster equinox | Obsidian window lava | Polar night poster polar
-Lightbox slash glass | After dark titan quasar | Phone orbit floor perigee | Carbon slash fold | Monolith podium vault
-Event horizon emblem stage | Signal titan lava | Stardust titan quasar | Echo emblem fold | Meridian floor limb
-Reflection floor equinox | Silverline titan alloy | Zenith slash perigee | Northstar floor polar
+Lightbox slash glass | After dark triptych quasar | Phone orbit floor perigee | Carbon slash fold | Monolith podium vault
+Event horizon emblem stage | Signal titan lava | Stardust panorama quasar | Echo emblem fold | Meridian gallery limb
+Reflection floor equinox | Silverline gallery alloy | Zenith slash perigee | Northstar gallery polar
 Orbit emblem saturn | Horizon poster perigee | Eclipse poster limb | Comet titan drift | Black hole poster accretion
-Aurora window polar | Poster poster plume | First light titan perigee | Spiral galaxy window quasar | Liquid alloy window alloy
-Supernova titan plume | Starlanes slash drift | Deep field poster relay | Titanium emblem fold | Silver disc slash foundry
-Studio glow titan polar | Stage lights titan equinox | Record slash foundry | Blueprint titan relay
+Aurora window polar | Poster poster plume | First light panorama perigee | Spiral galaxy window quasar | Liquid alloy window alloy
+Supernova titan plume | Starlanes slash drift | Deep field panorama relay | Titanium emblem fold | Silver disc slash foundry
+Studio glow triptych polar | Stage lights triptych equinox | Record slash foundry | Blueprint titan relay
 `
   .trim()
   .split(/\n| \| /)
