@@ -159,6 +159,8 @@ const logo = (k, x, y, w, R, kind = 'theme') => {
   ])}</defs><path d="${L.outer}" fill="url(#${i}r)"/><path d="${L.plate}" fill="#0b0a0f"/><path d="${L.chrome}" fill="url(#${i}c)" fill-rule="evenodd"/><path d="${L.violet}" fill="url(#${i}v)" fill-rule="evenodd"/></g>`;
 };
 const lh = (k, w) => (w * LOGO[k].h) / LOGO[k].w;
+// how far the first digit stands in from its left edge, in parts of its height: so that it lines up with the logo
+const digitInset = (c) => Math.min(...DIGIT[c][1].flat().map(([X, Y]) => 14 + X - 0.268 * (Y - 50))) / 100;
 // version number in the shape of the logo's letters
 const digits = (v, x, y, h, a, b) => {
   let q = 0,
@@ -619,8 +621,8 @@ const GROUPS = {
     'Tiles',
   ],
   Phone: ['Phone', 'Phone orbit', 'Phone and highlights', 'All devices'],
-  Boot: ['Halo', 'Warp', 'Pulse', 'Aurora', 'Dots', 'Glitch', 'Terminal'],
-  Bold: ['Big number', 'Poster', 'Type wall', 'Split', 'Buttons', 'Blocks', 'Shape grid', 'Ticket'],
+  Boot: ['Halo', 'Warp', 'Pulse', 'Aurora', 'Black hole', 'Terminal'],
+  Bold: ['Poster', 'Obsidian', 'Titanium', 'Split', 'Blocks', 'Shape grid', 'Ticket'],
 };
 // own colour: CIE LCh tones, pulled into sRGB
 const lch = (L, C, h) => {
@@ -802,7 +804,6 @@ function version(
   w,
   h,
   {
-    angular = false,
     a = 'start',
     ink = S.R.ink,
     accent = S.R.light ? S.R.c5 : S.R.c1,
@@ -811,22 +812,28 @@ function version(
 ) {
   const v = clean(S.d.version);
   if (!v) return '';
-  return `<g data-edit="version" data-text="${esc(v)}">${versionArt(S, x, cy, w, h, v, angular, a, ink, accent, tag)}</g>`;
+  return `<g data-edit="version" data-text="${esc(v)}">${versionArt(S, x, cy, w, h, v, a, ink, accent, tag)}</g>`;
 }
-function versionArt(S, x, cy, w, h, v, angular, a, ink, accent, tag) {
-  if (angular && /^[0-9.]+$/.test(v)) {
-    const ratio = digits(v, 0, 0, 100, '', '').w / 100,
-      H = Math.min(h, w / ratio);
-    return digits(v, a === 'middle' ? x - (H * ratio) / 2 : x, cy - H / 2, H, ink, accent).svg;
+// Digits as in the logo; words after them ("Beta 3") stand smaller beside them. A version that starts with a word is text.
+function versionArt(S, x, cy, w, h, v, a, ink, accent, tag) {
+  const m = /^([\d.]*\d)\s*(.*)$/.exec(v);
+  if (!m) {
+    const o = { ...heavy, a },
+      z = Math.min(h / 0.725, (w * 0.966) / measure(v, o));
+    return T(x, cy + z * 0.346, z, v, ink, o);
   }
-  // set tight only in the default font: in others the dot would disappear between the digits
-  const o = { wg: 860, wd: 105, ls: FACE === DEFAULT_FACE ? -0.065 : -0.015, a };
-  const z = Math.min(h / 0.725, (w * 0.966) / measure(v, o));
-  const length = measure(v, o) * z;
-  const mark = tag && w - length > h * 0.44 && z > 0.86 * h;
+  const type = { wg: 800, wd: 104, ls: 0.01 },
+    word = m[2].toUpperCase(),
+    ratio = digits(m[1], 0, 0, 100, '', '').w / 100,
+    extra = word ? measure(word, type) * 0.32 + 0.12 : 0,
+    H = Math.min(h, w / (ratio + extra)),
+    W = H * (ratio + extra),
+    X = a === 'middle' ? x - W / 2 : a === 'end' ? x - W : x - digitInset(m[1][0]) * H;
+  const mark = tag && !word && w - W > h * 0.44 && H > 0.86 * h;
   return (
-    T(x + (a === 'middle' ? -z * 0.012 : -z * 0.035), cy + z * 0.346, z, v, ink, o) +
-    (mark ? shape('spark', x + length + h * 0.215, cy - h * 0.31, h * 0.35, S.R.acc, 9) : '')
+    digits(m[1], X, cy - H / 2, H, ink, accent).svg +
+    (word ? `<g style="font-style:italic">${T(X + H * (ratio + 0.03), cy + H / 2, H * 0.32, word, accent, type)}</g>` : '') +
+    (mark ? shape('spark', X + W + h * 0.215, cy - h * 0.31, h * 0.35, S.R.acc, 9) : '')
   );
 }
 // Posts such as "New device" have no version. The headline then takes its place, and the device moves up to where the
@@ -862,7 +869,7 @@ const section = (x, y, w, h, content) => clip(box(x, y, w, h, 0, '#000'), conten
 
 // Portrait has three independent bands. There is no overlapping stack of
 // absolutely positioned labels sharing the bottom of the picture.
-function coverText(S, angular = false) {
+function coverText(S) {
   const { w, h, R, d, wide } = S;
   if (wide) {
     const x = w * 0.045,
@@ -875,7 +882,7 @@ function coverText(S, angular = false) {
     const deck = clean(d.device || d.codename);
     let out = wordmark(S, x, 0.115 * h, lw);
     if (has)
-      out += version(S, x, h * 0.415, W, vH, { angular, ink: R.light ? R.p[10] : R.p[98] });
+      out += version(S, x, h * 0.415, W, vH, { ink: R.light ? R.p[10] : R.p[98] });
     out += label(
       x,
       has ? 0.705 * h : 0.432 * h,
@@ -926,7 +933,7 @@ function coverText(S, angular = false) {
   if (sq) {
     const x = margin,
       W = w * 0.394;
-    if (d.version) out += version(S, x, h * 0.415, W, h * 0.23, { angular });
+    if (d.version) out += version(S, x, h * 0.415, W, h * 0.23);
     else out += headline(S, x, h * 0.415, W, h * 0.26);
     return (
       out +
@@ -947,7 +954,6 @@ function coverText(S, angular = false) {
   const bottom = tall ? 0.842 : 0.845;
   if (d.version)
     out += version(S, w / 2, h * (tall ? 0.207 : 0.206), w * 0.84, h * (tall ? 0.136 : 0.129), {
-      angular,
       a: 'middle',
     });
   else out += headline(S, w / 2, h * (tall ? 0.207 : 0.206), w * 0.84, h * (tall ? 0.136 : 0.129), 'middle');
@@ -969,7 +975,7 @@ function coverText(S, angular = false) {
 }
 // Styles without a phone that have a place for one, see withPhone
 const HOLDS_PHONE = new Set();
-function framed(art, { angular = false, factor = 1, offset = 0 } = {}) {
+function framed(art, { factor = 1, offset = 0 } = {}) {
   return (S) => {
     const { w, h, wide, d, R } = S,
       sq = !wide && h / w < 1.12;
@@ -1008,7 +1014,7 @@ function framed(art, { angular = false, factor = 1, offset = 0 } = {}) {
         content = clip(box(X, Y, W, H, w * 0.06, '#000'), content);
       } else content = section(...zone, content);
     }
-    return content + coverText(S, angular);
+    return content + coverText(S);
   };
 }
 const PLAIN = {
@@ -1044,7 +1050,7 @@ for (const [key, fn] of Object.entries(PLAIN)) {
       'Shape galaxy': 1.08,
     }[key] || 1;
   HOLDS_PHONE.add(key);
-  LAYOUT[key] = framed(fn, { factor, angular: ['Warp', 'Halo', 'Blocks', 'Pulse'].includes(key) });
+  LAYOUT[key] = framed(fn, { factor });
 }
 
 // Release summaries and icon tiles
@@ -1144,59 +1150,6 @@ function graphicLegend(S, W, H, paint) {
   const content = paint(x, y, p.z, ink => printType(p, x, y, ink, o));
   return `<g data-edit="${v ? 'version' : 'text'}" data-text="${esc(text)}">${content}</g>`;
 }
-LAYOUT.Glitch = (S) => {
-  const { w, h, u, R } = S, W = 0.81 * w, H = Math.min(h * 0.39, u * 0.52);
-  const high = R.light ? R.t[30] : R.t[80], low = R.light ? R.p[40] : R.p[80];
-  let rails = '';
-  for (const sign of [-1, 1]) {
-    const y = h * (0.449 + sign * 0.233);
-    for (let i = 0; i < 22; i++) {
-      const span = (i % 7 === 0 ? 0.036 : i % 3 === 0 ? 0.018 : 0.007) * w;
-      rails += box(w * 0.5 + sign * (i - 10.5) * w * 0.04 - span / 2, y,
-        span, u * 0.006, 0, i % 7 === 0 ? high : low);
-    }
-  }
-  return rails + graphicLegend(S, W, H, (x, y, z, draw) => {
-    const [def, fill] = gradient([[0,R.ink],[0.28,R.ink],[0.28,high],[0.32,high],
-      [0.32,R.ink],[0.69,R.ink],[0.69,low],[0.78,low],[0.78,R.ink],[1,R.ink]], false, true);
-    // Vector shadows follow the glyph outlines, with no duplicate editable text.
-    const id = 'k' + ++uid, dx = N(Math.min(0.015 * u, z * 0.038));
-    const echo = (offset, color, i) =>
-      `<feOffset in="SourceAlpha" dx="${offset}" result="a${i}"/><feFlood flood-color="${color}"/><feComposite in2="a${i}" operator="in" result="c${i}"/>`;
-    return `<defs>${def}<filter id="${id}" color-interpolation-filters="sRGB" x="-20%" width="140%">${echo(-dx,high,0)}${echo(dx,low,1)}<feMerge><feMergeNode in="c0"/><feMergeNode in="c1"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><g filter="url(#${id})">${draw(fill)}</g>`;
-  }) + displayHeader(S) + displayCaption(S);
-};
-LAYOUT.Dots = (S) => {
-  const { w, h, u, R } = S, W = 0.82 * w, H = Math.min(h * 0.379, u * 0.53);
-  const panel = box(w * 0.054, h * 0.199, w * 0.892, h * 0.505, u * 0.092, R.bg);
-  return panel + graphicLegend(S, W, H, (x, y, z, draw) => {
-    const id = 'k' + ++uid, step = N(Math.min(u / 40, z / 20));
-    const ink = R.light ? R.p[20] : R.p[90];
-    const tile = `<defs><pattern id="${id}" width="${step}" height="${step}" patternUnits="userSpaceOnUse">${circ(step/2,step/2,step*0.459,ink)}</pattern></defs>`;
-    return tile + draw('url(#' + id + ')');
-  }) + displayHeader(S) + displayCaption(S);
-};
-LAYOUT['Big number'] = (S) => {
-  const { w, h, u, d, R } = S;
-  const bg = R.light ? R.p[90] : R.p[10], ink = R.light ? R.p[10] : R.p[95];
-  const accent = R.light ? R.t[30] : R.t[80], y = h * 0.447;
-  const v = clean(d.version);
-  let body = box(0, 0, w, h, 0, bg);
-  const [title, device] = captions(d);
-  const left = w * 0.06, foot = h * 0.726;
-  const tile = Math.min(u * 0.213, w * 0.254);
-  body += box(left, foot, w * 0.88 - tile - u * 0.014, h * 0.218, 0.055 * u, R.light ? R.p[95] : R.p[20]) +
-    box(w - left - tile, foot, tile, h * 0.218, u * 0.105, R.acc);
-  const tx = w - left - tile / 2;
-  body += v
-    ? version(S, w / 2, y, w * 0.913, h * 0.415, { a: 'middle', ink, accent })
-    : headline(S, w / 2, y, w * 0.84, h * 0.41, 'middle', ink);
-  body += shape('sunny', tx, h * 0.835, u * 0.15, R.accInk, 8) + circ(tx, h * 0.835, u * 0.028, R.acc);
-  const W = w * 0.88 - tile - u * 0.094;
-  body += label(left + u * 0.04, h * (device ? 0.795 : 0.835), W, u * 0.054, title, ink, heavy, 2, 0.62) +
-    label(left + u * 0.04, h * 0.89, W, u * 0.038, device, R.sub, regular, 1, 0.64);
-  return body + displayHeader(S);
-};
 LAYOUT.Split = (S) => {
   const { w, h, R, wide } = S;
   const points = wide
@@ -1234,122 +1187,7 @@ LAYOUT.Split = (S) => {
     );
   return s + coverText(S, true);
 };
-LAYOUT['Type wall'] = (S) => {
-  const { w, h, u, R, wide, d } = S,
-    o = { wg: 900, wd: 110, ls: -0.042 };
-  const v = clean(d.version) || clean(d.title) || 'S',
-    z = Math.max(u * 0.108, Math.min(u * 0.223, (w * 0.88) / measure(v, o))),
-    delta = measure(v, o) * z + z * 0.32,
-    line = z * 0.99;
-  let pattern = '';
-  for (let row = 0; row <= h / line + 1; row++) {
-    for (let i = -1; i < w / delta + 1; i++) {
-      const c = row % 3 === 0 ? R.acc : R.c1;
-      const opts = row % 3 ? { ...o, x2: `stroke="${c}" stroke-width="${N(z * 0.017)}"` } : o;
-      pattern += T(delta * (i + (row % 2 ? 0.43 : 0.12)), line * row - z * 0.12, z, v, row % 3 ? 'none' : c, opts);
-    }
-  }
-  const a = wide ? w * 0.59 : w * 0.88,
-    b = wide ? h * 0.75 : Math.min(h * 0.692, w * 0.882),
-    x = (w - a) / 2,
-    y = (h - b) / 2;
-  let card = box(x, y, a, b, u * 0.065, R.light ? '#fff' : R.bg);
-  card += wordmark(S, w / 2, y + b * 0.164, Math.min(a * 0.6, u * 0.5), 'middle');
-  if (d.version) card += version(S, w / 2, y + b * 0.454, a * 0.81, b * 0.286, { a: 'middle' });
-  card += center(
-    w / 2,
-    y + b * (d.version ? 0.714 : 0.51),
-    a * 0.872,
-    d.version ? b * 0.078 : b * 0.146,
-    d.title,
-    R.ink,
-    heavy,
-    2,
-  );
-  card += center(
-    w / 2,
-    y + b * 0.857,
-    a * 0.876,
-    b * 0.057,
-    [firstDevice(d), d.tag].filter(Boolean).join('  ·  '),
-    R.light ? R.p[30] : R.p[80],
-    regular,
-    2,
-  );
-  return '<g aria-hidden="true" opacity="0.68">' + pattern + '</g>' + card;
-};
 // Full-width units on tighter canvases avoid type running into the lobes.
-LAYOUT.Buttons = (S) => {
-  const { u, w, h, R, d, wide } = S;
-  const m = u * 0.045,
-    g = u * 0.018,
-    W = w - m * 2,
-    rows = wide ? 3 : 5,
-    H = (h - m * 2 - g * (rows - 1)) / rows;
-  const unit = (row, x, ww, bg, c, s, size, lines = 1) => {
-    const y = m + row * (H + g),
-      cx = x + ww / 2,
-      cy = y + H / 2;
-    let t = '';
-    if (s === null) t = wordmark(S, cx, cy, Math.min(ww * 0.8, H * 3.45), 'middle');
-    else if (s) t = center(cx, cy, ww - H * 0.36, size * H, s, c, heavy, lines, 0.55);
-    else t = markInstead(S, cx, cy, ww * 0.7, H * 0.68);
-    return box(x, y, ww, H, H / 2, bg) + t;
-  };
-  const a = W - (wide ? 2 : 1) * (H + g),
-    sun = (row, x, c, n) => {
-      const icon = {
-        cookie9: 'M-36 0H36M0 -36V36',
-        sunny: 'M-31 31L31 -31M-28 -31H31V28',
-        gem: 'M-35 -15L0 20L35 -15',
-        clover4: 'M-31 -25H31M-31 0H14M-31 25H31',
-      }[n];
-      const cy = m + row * (H + g) + H / 2;
-      return box(x, cy - H / 2, H, H, H * 0.32, c) +
-        plateAt(x + H / 2, cy, H / 2, traceLine(icon, R.p[10], 12));
-    };
-  let s = unit(0, m, a, '#0b0a0f', '#fff', null) + sun(0, m + a + g, R.acc, 'cookie9');
-  if (wide) {
-    const left = (W - H - g * 2) * 0.47,
-      right = W - H - 2 * g - left;
-    s += sun(0, m + W - H, R.c3, 'clover4') + sun(1, m, R.c1, 'sunny');
-    s +=
-      unit(1, m + H + g, left, R.p[95], R.p[20], d.version || d.codename, d.version ? 0.69 : 0.4) +
-      unit(1, m + H + left + 2 * g, right, R.p[40], '#fff', d.title, 0.268, 2);
-    return (
-      s +
-      unit(2, m, left, R.p[80], R.p[10], d.tag, 0.287, 2) +
-      sun(2, m + left + g, R.acc2, 'gem') +
-      unit(
-        2,
-        m + left + H + 2 * g,
-        right,
-        R.light ? R.p[30] : R.p[90],
-        R.light ? '#fff' : R.p[10],
-        firstDevice(d),
-        0.302,
-        2,
-      )
-    );
-  }
-  s += sun(1, m, R.c3, 'sunny') + unit(1, m + H + g, a, R.p[95], R.p[20], d.version || d.codename, d.version ? 0.77 : 0.44);
-  s += unit(2, m, W, R.p[40], '#fff', d.title, 0.322, 2);
-  s += unit(3, m, a, R.p[80], R.p[10], d.tag, 0.302, 2) + sun(3, m + a + g, R.acc, 'gem');
-  return (
-    s +
-    sun(4, m, R.c2, 'clover4') +
-    unit(
-      4,
-      m + H + g,
-      a,
-      R.light ? R.p[30] : R.p[90],
-      R.light ? '#fff' : R.p[10],
-      firstDevice(d),
-      0.299,
-      2,
-    )
-  );
-};
 LAYOUT.Ticket = (S) => {
   const { u, w, h, wide, R, d } = S,
     m = u * 0.067,
@@ -1695,7 +1533,6 @@ function scenic(S, name) {
     out += version(S, mid, h * (wide ? 0.427 : 0.202), W * 0.94, h * (wide ? 0.304 : 0.111), {
       ink: silverType,
       accent: metallic ? silverType : tint,
-      angular: metal || scene === 'alloy',
       a: 'middle',
     });
   else out += headline(S, mid, h * (wide ? 0.427 : 0.202), W * 0.96, h * (wide ? 0.304 : 0.125), 'middle', ink);

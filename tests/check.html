@@ -12,6 +12,7 @@
     <script src="assets/js/signature.js"></script>
     <script src="assets/js/release.js"></script>
     <script src="assets/js/hero.js"></script>
+    <script src="assets/js/sheets.js"></script>
     <script src="assets/js/presets.js"></script>
     <script src="assets/js/ota.js"></script>
     <script>
@@ -91,7 +92,7 @@
             for (const mode of byFont ? fonts : ['dark', 'light'])
               for (const data of byFont ? [normal] : fixtures) {
                 try {
-                  const svg = render({ layout, w, h, mode: byFont ? 'dark' : mode, face: byFont ? mode : PRESETS[layout].font, theme: PRESETS[layout].color, data: { ...data, number: PRESETS[layout].number } });
+                  const svg = render({ layout, w, h, mode: byFont ? 'dark' : mode, face: byFont ? mode : PRESETS[layout].font, theme: PRESETS[layout].color, data });
                   fixture.innerHTML = svg;
                   if (/NaN|Infinity|undefined/.test(svg.replace(/href="data:[^"]+"/g, '')))
                     throw Error('invalid value');

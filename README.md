@@ -23,11 +23,11 @@ The phone pictures are product pictures of the makers and belong to them.
 
 ## Choosing a design
 
-The editor offers 87 designs. Penumbra is the default. **Signature** contains 24 presets including 10 phone compositions. Use **Browse** beside Background to pick one of 19 scenes. Select a chrome or monochrome logo finish. Each style has a look of its own in `presets.js`: colour, font and lettering of the version. Picking a style restores it and clears earlier changes to that style; one Undo brings them back, and **Reset** returns to it at any time. The monochrome paths in `mono.js` come from the Synkaeon Android drawable assets. **Phone** shows 19 layouts including All devices. **No phone** shows the other 68. Camera-ready images are matched by codename. Changing the device name manually or selecting an entry without a matching photo substitutes the Synkaeon mark.
+The editor offers 82 designs. Penumbra is the default. **Signature** contains 24 presets including 10 phone compositions. Use **Browse** beside Background to pick one of 19 scenes. Select a chrome or monochrome logo finish. Each style has a look of its own in `presets.js`: colour and font. The version always stands in the digits of the logo; words after it, such as "Beta 3", stand smaller beside them. Picking a style restores it and clears earlier changes to that style; one Undo brings them back, and **Reset** returns to it at any time. The monochrome paths in `mono.js` come from the Synkaeon Android drawable assets. **Phone** shows 19 layouts including All devices. **No phone** shows the other 63. Camera-ready images are matched by codename. Changing the device name manually or selecting an entry without a matching photo substitutes the Synkaeon mark.
 
 The Cinema and Metal groups use luminous scenes and reflective type. Material uses flat geometric artwork. The space and metal backgrounds are WebP files in `assets/images/backgrounds`. The wordmark, version, tag and device remain independent SVG elements. Select the arrow beside Save PNG for SVG or for a long-press PNG preview.
 
-The eight Highlights designs accept up to 12 entries. Devices includes All devices, Showroom, Device atlas and Device index. Each uses the published OTA lineup. On dense banners the renderer prioritizes titles, shortens long text and can omit secondary lines. Check the preview before publishing.
+The eight Highlights designs accept up to 12 entries. Devices includes All devices, Showroom, Device atlas and Device index. Each uses the published OTA lineup. All titles on a banner have one size, and so have all descriptions. When many long entries do not fit, the descriptions go first, then titles are shortened. Check the preview before publishing.
 
 ## Editing on the banner
 
@@ -54,8 +54,8 @@ Serve this folder with any web server, for example `python -m http.server`, and 
 
 After a change to a script or the style sheet, raise `?v=` in `index.html` and the number in `sw.js` together. `sw.js` keeps a copy for offline use: the page itself, and every background and font that was used once.
 
-- `tests/check.html` draws every style in all nine sizes, dark and light, with ordinary and difficult data. It also makes sure that nothing lies over or under a phone and that logo, version and texts do not touch. Expected: 6,264 pictures and an empty `errors` list.
-- `tests/check.html?fonts` draws every style in every font. Expected: 5,916 pictures, no errors.
+- `tests/check.html` draws every style in all nine sizes, dark and light, with ordinary and difficult data. It also makes sure that nothing lies over or under a phone and that logo, version and texts do not touch. Expected: 13,284 pictures and an empty `errors` list.
+- `tests/check.html?fonts` draws every style in every font. Expected: no errors.
 
 Both check positions and text edges. Look at the pictures as well, above all light mode and the tall sizes. `main` is the live site, so try changes on a branch.
 
@@ -69,7 +69,6 @@ A link restores the device and style using the current OTA data. Without `color`
 | --- | --- |
 | `scene` | Custom background key from BACKDROPS in signature.js, e.g. `polar` |
 | `finish` | Custom logo finish, `mono` or `chrome` |
-| `number` | lettering of the version: `speed` (like the logo), `glass`, `color`, `silver`, `thin` |
 | `font` | folder name in `assets/fonts`, such as `nunito`; also `recursive-casual`, `recursive-linear` |
 | `device` | codename: from OTA, planned, or any in the catalogue |
 | `photo` | colour of the phone, see `photos.json`, such as `white` |
@@ -90,9 +89,10 @@ assets/js             app.js        the page's behaviour
                       kit.js        draws the styles as one SVG
                       hero.js       the large compositions and which style uses which
                       signature.js  backgrounds and the older full-size layouts
-                      release.js    highlight and device styles
+                      release.js    which scene the highlight and device styles use
+                      sheets.js     draws the highlight and device styles
                       edit.js       editing on the banner, layers, library
-                      presets.js    colour, font and version lettering of each style
+                      presets.js    colour and font of each style
                       export.js     puts pictures and fonts into a saved banner
                       ota.js        reads Synkaeon/OTA
                       data.js       colours, logo, symbols, list of backgrounds

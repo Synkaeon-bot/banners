@@ -25,7 +25,6 @@ const st = {
   scene: '',
   finish: '',
   font: DEFAULT_FACE,
-  number: '',
   color: 'Violet',
   mode: 'dark',
   logo: 'theme',
@@ -83,7 +82,6 @@ const data = () => ({
   date: st.date,
   maintainer: st.maintainer,
   heading: st.heading,
-  number: st.number,
   withPhone: st.withPhone && !!st.photo && !phoneStyle(),
   photo: st.photo,
   devices: st.devices,
@@ -491,7 +489,6 @@ const phoneStyle = () => [...GROUPS.Phone].includes(st.style);
 function syncArt() {
   const recipe = EDITIONS[st.style];
   $('art').hidden = !recipe;
-  $('numberRow').hidden = !recipe || GROUPS.Highlights.includes(st.style) || rosterNames.includes(st.style);
   $('logo').parentElement.hidden = !!recipe && !usesChrome(st, recipe[1]);
   if (!recipe) return;
   const selected = st.scene || recipe[0];
@@ -507,7 +504,6 @@ function syncArt() {
   $('sample').src = SCENES[selected];
   $('backgroundName').textContent = BACKDROPS[selected];
   $('finish').value = st.finish;
-  $('number').value = st.number;
 }
 $('match').onclick = () => {
   st.color = MATCH[st.scene || EDITIONS[st.style][0]];
@@ -643,7 +639,6 @@ function draw() {
     ...(st.variant ? { photo: st.variant } : {}),
     ...(st.withPhone ? { phone: 1 } : {}),
     ...(st.font !== PRESETS[st.style].font && st.font !== 'own' ? { font: st.font } : {}),
-    ...(st.number !== PRESETS[st.style].number && st.number ? { number: st.number } : {}),
   });
   try {
     if (location.search !== '?' + q) history.replaceState(null, '', '?' + q + location.hash);
@@ -665,7 +660,7 @@ function thumbs() {
         config = opts({ layout: name, w: 640, h: 360, prefix: 't' + i + '_' });
       if (name !== st.style) {
         Object.assign(config, { theme: look.color, face: look.font, mode: 'dark', logo: 'theme' });
-        Object.assign(config.data, { scene: '', finish: '', number: look.number, withPhone: false });
+        Object.assign(config.data, { scene: '', finish: '', withPhone: false });
       }
       loadFace(config.face)
         .catch(() => {})
@@ -685,7 +680,7 @@ function scrollButtons() {
   $('next').disabled = l.scrollLeft + l.clientWidth >= l.scrollWidth - 2;
 }
 // What belongs to a style, as opposed to what the banner says
-const LOOK = ['style', 'color', 'font', 'number', 'mode', 'logo', 'scene', 'finish', 'withPhone'];
+const LOOK = ['style', 'color', 'font', 'mode', 'logo', 'scene', 'finish', 'withPhone'];
 const lookOf = (name) => ({
   ...PRESETS[name],
   style: name,
@@ -796,10 +791,6 @@ async function useFace(key) {
   both();
 }
 for (const [key, f] of Object.entries(FONTS)) $('font').add(new Option(f.name, key));
-$('number').onchange = (e) => {
-  st.number = e.target.value;
-  both();
-};
 $('font').onchange = (e) => useFace(e.target.value);
 $('fontFile').onchange = async (e) => {
   const f = e.target.files[0];
@@ -1108,7 +1099,6 @@ $('projectFile').onchange = async (e) => {
     (Object.hasOwn(legacy, v('style').toLowerCase()) ? legacy[v('style').toLowerCase()] : null) ||
     st.style;
   Object.assign(st, lookOf(st.style));
-  if (['glass', 'color', 'silver', 'thin', 'speed'].includes(v('number'))) st.number = v('number');
   if (EDITIONS[st.style]) {
     if (v('scene') !== 'own' && Object.hasOwn(BACKDROPS, v('scene'))) st.scene = v('scene');
     if (['chrome', 'mono'].includes(v('finish'))) st.finish = v('finish');

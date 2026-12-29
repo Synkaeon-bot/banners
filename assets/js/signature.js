@@ -192,7 +192,7 @@ function signature(S, key, layout, product = false) {
     if (!v) return headline(S, x, cy, W, H, align, ink);
     mode = d.number || mode;
     if (mode === 'speed')
-      return version(S, x, cy, W, H, { angular: true, ink: silver, accent: frost, a: align });
+      return version(S, x, cy, W, H, { ink: silver, accent: frost, a: align });
     const o = {
       wg: mode === 'thin' ? 410 : mode === 'glass' ? 685 : 790,
       wd: mode === 'thin' ? 95 : 107,
