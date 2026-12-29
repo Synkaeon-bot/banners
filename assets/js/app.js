@@ -618,7 +618,7 @@ function draw() {
     ? st.devices.some((d) => !d.photo)
     : phoneStyle() && !st.photo;
   const note = missing
-    ? 'No matching photo · using the Synkaeon mark'
+    ? 'No picture of this phone yet · add your own'
     : uses && !o.data.items.length
       ? 'No highlights selected'
       : v.querySelector('[data-truncated]')
@@ -640,6 +640,8 @@ function draw() {
     ...(st.withPhone ? { phone: 1 } : {}),
     ...(st.font !== PRESETS[st.style].font && st.font !== 'own' ? { font: st.font } : {}),
   });
+  // while the devices are still loading, the link must keep the one it came with
+  if (!document.body.dataset.ready) return;
   try {
     if (location.search !== '?' + q) history.replaceState(null, '', '?' + q + location.hash);
   } catch {}
@@ -1144,6 +1146,7 @@ $('projectFile').onchange = async (e) => {
   if (v('photo') && PHOTOS[st.codename]?.[v('photo')]) await usePicture(v('photo'));
   $('device').disabled = $('png').disabled = $('more').disabled = false;
   document.body.dataset.ready = 1;
+  draw();
   $('lay').querySelector('.on')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   if (location.protocol === 'https:' && 'serviceWorker' in navigator)
     navigator.serviceWorker.register('./sw.js').catch(() => {});
