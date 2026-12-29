@@ -103,6 +103,11 @@
                   if (/NaN|Infinity|undefined/.test(svg.replace(/href="data:[^"]+"/g, '')))
                     throw Error('invalid value');
                   const root = fixture.firstChild;
+                  if (['Phone', 'Penumbra'].includes(layout) && data.version) {
+                    const mark = root.querySelector('[data-edit=version] text');
+                    if (!mark || mark.textContent !== data.version || parseFloat(mark.style.fontSize) > h * .1)
+                      throw Error('missing, split or oversized release mark');
+                  }
                   const handsets = root.querySelectorAll('[data-handset]');
                   if (!rosterNames.includes(layout) && data.photo && [...handsets].some(e => e.getAttribute('href') !== data.photo.src))
                     throw Error('wrong handset');
@@ -162,8 +167,13 @@
                   });
                   for (const cell of root.querySelectorAll('[data-cell]')) {
                     const [x,y,cw,ch] = cell.dataset.cell.split(' ').map(Number);
+                    const symbol = cell.querySelector('[data-symbol]')?.getBBox();
                     for (const t of cell.querySelectorAll('text')) {
+                      if (t.closest('[data-symbol]')) continue;
                       const b = t.getBBox(), z = parseFloat(t.style.fontSize), baseline = +t.getAttribute('y');
+                      if (symbol && b.x < symbol.x + symbol.width && b.x + b.width > symbol.x &&
+                          baseline - z * .74 < symbol.y + symbol.height && baseline + z * .2 > symbol.y)
+                        throw Error('highlight symbol touches ' + t.textContent);
                       if (b.x < x - 2 || b.x + b.width > x+cw+2 || baseline-z*.74 < y-2 || baseline+z*.2 > y+ch+2)
                         throw Error('cell bounds ' + t.textContent);
                     }

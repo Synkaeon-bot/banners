@@ -92,11 +92,11 @@ function highlightSheet(S, key, style) {
     // without a version the device already is the large line above
     facts = [K.v || K.title ? firstDevice(K.d) : '', clean(K.d.tag)].filter(Boolean).join('   ·   '),
     byline = [K.v ? K.title : '', firstDevice(K.d), clean(K.d.tag)].filter(Boolean).join('   ·   ');
-  const tone = light ? '#ffffff' : R.p[12],
-    tone2 = light ? R.p[90] : R.p[20],
-    edge = `stroke="${main}" stroke-opacity="${light ? 0.25 : 0.2}" stroke-width="${N(u * 0.0016)}"`;
+  const tone = light ? '#f0eff6' : '#1b1a27',
+    tone2 = light ? R.p[90] : R.p[17],
+    edge = `stroke="${main}" stroke-opacity=".055" stroke-width="${N(u * 0.0016)}"`;
   let s = box(0, 0, w, h, 0, deep);
-  const picture = K.scene(0.74, wide ? 0.5 : 0.3, 1);
+  const picture = K.scene(0.74, wide ? 0.5 : 0.3, 1, K.d.scene ? '' : 'opacity=".18"');
   s += (side && !right ? `<g transform="translate(${w} 0) scale(-1 1)">${picture}</g>` : picture) + K.grade(0.45);
 
   // ---- heading, and the field that is left for the highlights
@@ -117,11 +117,12 @@ function highlightSheet(S, key, style) {
     if (withPhone && K.hasPhone) {
       const f = K.frame({ x: x + room / 2, bottom: h * 0.7, H: h * 0.6, W: room * 0.9 });
       s += K.handset(f, { light: 0.6 });
-      s += K.lettering(K.v || firstDevice(K.d), x + room / 2, h * 0.815, room * 0.8, h * 0.115, 'middle');
-      s += center(x + room / 2, h * 0.925, room, u * 0.036, K.v ? facts : [clean(K.d.tag), clean(K.d.codename)].filter(Boolean).join('   ·   '), soft, noteType, 1, 0.5);
+      s += center(x + room / 2, h * .81, room, u * .072, firstDevice(K.d), ink, nameType, 1, .32);
+      s += center(x + room / 2, h * 0.925, room, u * 0.036, [K.v && K.title, clean(K.d.tag)].filter(Boolean).join(" · "), soft, noteType, 1, 0.5);
     } else {
       s += K.mono(x, h * 0.135, Math.min(room * 0.9, u * 0.52));
-      s += K.bigText(x, h * 0.45, room, h * 0.34);
+      s += label(x, h * .38, room, u * .088, K.v ? 'Highlights' : K.title || 'Highlights', ink, nameType, 2, .4);
+      if (K.v) s += releaseMark(K, x, h * .545, room, u * .084);
       s += bracketed(K, x, h * 0.72, room, 'start') + K.facts(x, h * 0.875, room, u * 0.044, 'start', 2);
     }
     X = right ? m : split + m * 0.35;
@@ -130,7 +131,8 @@ function highlightSheet(S, key, style) {
     H = h - 2 * m;
     if (withPhone && K.hasPhone) {
       s += K.mono(X, h * 0.135, Math.min(W * 0.55, u * 0.5));
-      if (K.title) s += label(X + W, h * 0.135, W * 0.42, u * 0.042, K.title, ink, { ...nameType, a: 'end' }, 1, 0.5);
+      if (K.v) s += releaseMark(K, X + W, h * .135, W * .42, u * .074, 'end');
+      else s += label(X + W, h * .135, W * .42, u * .042, K.title, ink, { ...nameType, a: 'end' }, 1, .5);
       Y = h * 0.225;
       H = h - m - Y;
     }
@@ -138,7 +140,7 @@ function highlightSheet(S, key, style) {
     s += K.wash([[0, deep, 0.6], [0.2, deep, 0.45], [0.34, deep, 0.78], [1, deep, 0.92]], true);
     s += K.mono(m, h * 0.128, Math.min(w * 0.4, u * 0.56));
     s += label(m, h * 0.227, w * 0.6, u * 0.038, byline, soft, noteType, 1, 0.5);
-    if (K.v) s += K.lettering(K.v, w - m, h * 0.165, w * 0.3, h * 0.165, 'end');
+    if (K.v) s += releaseMark(K, w - m, h * .128, w * .32, u * .09, 'end');
     else s += label(w - m, h * 0.165, w * 0.34, u * 0.08, K.title, ink, { ...nameType, a: 'end' }, 2, 0.4);
     Y = h * 0.3;
     H = h - m - Y;
@@ -150,19 +152,19 @@ function highlightSheet(S, key, style) {
         room = f.left - m - w * 0.04;
       s += K.handset(f, { light: 0.5 });
       s += K.mono(m, h * 0.078, Math.min(room, w * 0.42));
-      s += K.bigText(m, h * 0.194, room, h * 0.1);
+      s += K.v ? releaseMark(K, m, h * .194, room, u * .086) : K.bigText(m, h * .194, room, h * .1);
       s += K.v ? label(m, h * 0.278, room, w * 0.042, K.title, ink, nameType, 1, 0.5) : '';
       s += label(m, h * 0.322, room, w * 0.034, facts, soft, noteType, 1, 0.5);
       Y = h * (top + 0.045);
     } else if (square) {
       s += K.mono(m, h * 0.095, w * 0.44);
-      if (K.v) s += K.lettering(K.v, w - m, h * 0.125, w * 0.36, h * 0.14, 'end');
+      if (K.v) s += releaseMark(K, w - m, h * .095, w * .36, u * .074, 'end');
       s += label(m, h * 0.178, w * 0.48, w * 0.036, K.title, ink, nameType, 1, 0.5);
       s += label(m, h * 0.226, K.v ? w * 0.48 : W, w * 0.031, facts, soft, noteType, 1, 0.5);
       Y = h * 0.285;
     } else {
       s += K.mono(w / 2, h * 0.062, w * 0.44, 'middle');
-      s += K.bigText(w / 2, h * 0.163, w * 0.84, h * 0.105, 'middle');
+      s += K.v ? releaseMark(K, w / 2, h * .163, W, u * .095, 'middle') : K.bigText(w / 2, h * .163, W, h * .105, 'middle');
       s += bracketed(K, w / 2, h * 0.248, W, 'middle', true) + K.facts(w / 2, h * 0.322, W, w * 0.036, 'middle', 2);
       Y = h * 0.375;
     }
@@ -187,14 +189,15 @@ function highlightSheet(S, key, style) {
       else if (ground === 'plus') b += center(cx, cy, size, size * 0.7, '+', main, { wg: 700 }, 1, 0.5);
       else {
         if (ground === 'solid') b += circ(cx, cy, size / 2, main);
-        if (ground === 'soft') b += circ(cx, cy, size / 2, tone2);
+        if (ground === 'soft') b += box(cx - size/2, cy - size/2, size, size, size * .32, tone2);
         if (ground === 'ring') b += circ(cx, cy, size / 2, tone, `stroke="${main}" stroke-width="${N(size * 0.045)}"`);
         const c1 = ground === 'solid' ? (light ? '#fff' : R.p[10]) : main;
         b += glyph(c.q[0], cx, cy, size * 0.5, c1, c1);
       }
-      return feature(c, b + textBlock(fit.t[i], c.x + from, cy, ink, soft));
+      return feature(c, `<g data-symbol="1">${b}</g>` + textBlock(fit.t[i], c.x + from, cy, ink, soft));
     });
   };
+  const shades = light ? ['#efecfb', '#e2f4eb', '#e8effc'] : ['#241f37', '#142b28', '#19263b'];
   // the symbol above the text
   const stackOf = (cells, centred) => {
     const ch = Math.min(...cells.map((c) => c.h)),
@@ -214,24 +217,24 @@ function highlightSheet(S, key, style) {
         cx = centred ? x : x + size / 2,
         top = c.y + lift.get(c.y),
         cy = top + size + pad * 0.55 + (t.tall + t.gap + t.low) / 2;
-      let b = box(c.x, c.y, c.w, c.h, Math.min(u * 0.045, ch * 0.16), tone, edge);
-      b += box(cx - size / 2, top, size, size, size * (centred ? 0.32 : 0.5), centred ? main : tone2);
+      const base = box(c.x, c.y, c.w, c.h, Math.min(u * 0.045, ch * 0.16), shades[i % 3], edge);
+      let b = box(cx - size / 2, top, size, size, size * .32, centred ? main : tone2);
       const c1 = centred ? (light ? '#fff' : R.p[10]) : main;
       b += glyph(c.q[0], cx, top + size / 2, size * 0.52, c1, c1);
-      return feature(c, b + textBlock(t, x, cy, ink, soft, centred ? 'middle' : 'start'));
+      return feature(c, base + `<g data-symbol="1">${b}</g>` + textBlock(t, x, cy, ink, soft, centred ? 'middle' : 'start'));
     });
   };
   const line = (x, y, W) => box(x, y, W, Math.max(1, u * 0.0016), 0, main, 'opacity=".28"');
   const listCols = side ? (n > 7 || (flat && n > 4) ? 2 : 1) : wide ? (n > 8 ? 3 : n > 3 ? 2 : 1) : n > 8 || (square && n > 5) ? 2 : 1;
 
   if (style === 'cards' || style === 'tiles') {
-    const most = wide ? (n > 8 ? 6 : 4) : n > 8 ? 3 : 2,
+    const most = wide ? (n > 8 ? 4 : style === 'tiles' && !flat ? 2 : 3) : n > 8 ? 3 : 2,
       rows = evenRows(n, most).length;
     const cells = rowCells(items, X, Y, W, H, most, gap);
     // cells that are much wider than high look better with the symbol beside the text
     const lying = !wide && n === 1 ? false : cells[0].w > cells[0].h * 2.3 || H / rows < u * 0.17;
     if (lying) {
-      s += cells.map((c) => box(c.x, c.y, c.w, c.h, Math.min(u * 0.045, c.h * 0.2), tone, edge)).join('');
+      s += cells.map((c) => box(c.x, c.y, c.w, c.h, Math.min(u * 0.045, c.h * 0.2), style === 'tiles' ? shades[c.i % 3] : tone, edge)).join('');
       s += rowOf(cells, { ground: style === 'tiles' ? 'solid' : 'soft', pad: 0.18 }).join('');
     } else s += stackOf(cells, style === 'tiles').join('');
   } else if (style === 'pills') {
@@ -268,12 +271,12 @@ function deviceSheet(S, key, style) {
     m = wide ? h * 0.075 : w * 0.06,
     rows = style === 'directory' || n > (wide ? (w / h > 2.6 ? 6 : 5) : 4),
     side = style === 'atlas' && wide,
-    name = { lineup: 'Official devices', showroom: 'Showroom', atlas: 'Device atlas', directory: 'Device index' }[style],
+    name = { lineup: 'Official devices', showroom: 'Showroom', atlas: 'Device atlas', directory: 'Devices' }[style],
     count = n + (n === 1 ? ' device' : ' devices');
-  const tone = light ? '#ffffff' : R.p[12],
-    edge = `stroke="${main}" stroke-opacity="${light ? 0.25 : 0.2}" stroke-width="${N(u * 0.0016)}"`;
+  const tone = light ? '#f0eff6' : '#1b1a27',
+    edge = `stroke="${main}" stroke-opacity=".055" stroke-width="${N(u * 0.0016)}"`;
   let s = box(0, 0, w, h, 0, deep);
-  const picture = K.scene(0.74, 0.5, 1);
+  const picture = style === 'directory' && !K.d.scene ? '' : K.scene(0.74, 0.5);
   s += (side ? `<g transform="translate(${w} 0) scale(-1 1)">${picture}</g>` : picture) + K.grade(0.45);
   let X = m,
     Y,
@@ -323,7 +326,7 @@ function deviceSheet(S, key, style) {
   const cell = (c, body) => `<g data-device="${c.i}" data-cell="${N(c.x)} ${N(c.y)} ${N(c.w)} ${N(c.h)}">${body}</g>`;
 
   if (rows) {
-    const gap = Math.min(u * 0.02, H * 0.03),
+    const gap = Math.min(u * (style === 'directory' ? .007 : .02), H * .03),
       cols = wide ? (n > 15 ? 4 : n > 8 ? 3 : n > 1 && (style !== 'directory' || n > 3) ? 2 : 1) : n > 8 ? 2 : 1,
       cells = columnCells(info, X, Y, W, H, cols, gap, gap),
       ch = Math.min(cells[0].h, u * (wide ? 0.32 : 0.3)),
@@ -345,7 +348,7 @@ function deviceSheet(S, key, style) {
       b += put(q.q, c.x + pad + pw / 2, c.y + ch * 0.93, ch * 0.86, pw);
       b += label(c.x + tx, cy - z * (three ? 0.88 : 0.48), room, z, q.first, ink, nameType, 1, 1);
       if (three) b += label(c.x + tx, cy + z * 0.12, room, z * 0.62, q.also, soft, noteType, 1, 0.7);
-      if (big) b += K.lettering(clean(q.q.version), c.x + cw - pad * 2.5, cy, cw * 0.2, ch * 0.42, 'end');
+      if (big) b += label(c.x + cw - pad * 2.5, cy, cw * .2, Math.min(z * .84, ch * .23), 'v' + clean(q.q.version), main, { ...noteType, a: 'end' });
       b += label(c.x + tx, cy + z * (three ? 0.98 : 0.58), room, z * 0.62, big ? clean(q.q.codename) : q.meta, main, { ...noteType, wg: 600 }, 1, 0.7);
       s += cell(c, b);
     });

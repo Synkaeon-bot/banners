@@ -1,9 +1,10 @@
 // The large compositions. Each one is a function of the scene, the look and the canvas:
-//   titan   the version fills the banner, the phone stands in front of it
+//   home    orbital artwork with a two-tone device headline
+//   titan   device headline beside the landscape or handset
 //   window  the version is a window into the scene
 //   slash   the scene in slanted fields, in the angle of the logo
 //   poster  the scene alone, wide lettering above and below
-//   floor   the phone on a mirror, the version glowing beside it
+//   floor   the phone on a mirror beside the release details
 //   podium  the phone on the podium of the picture
 //   emblem  the S as a light in the scene
 // Nothing may lie over or under the phone: every composition measures the phone first (frame) and gives the rest what is left.
@@ -73,7 +74,7 @@ function heroKit(S, key, product) {
       word = m[2].toUpperCase(),
       z = 0.32,
       extra = word ? inFlex(() => measure(word, wordType)) * z + 0.12 : 0,
-      H = Math.min(maxH, maxW / (ratio + extra)),
+      H = Math.min(maxH, h * .21, maxW / (ratio + extra)),
       k = H / 100,
       W = H * (ratio + extra),
       [near, far] = digitSpan(m[1]),
@@ -248,9 +249,7 @@ HEROES.titan = (S, key, product) => {
       s += K.handset(f);
       W = f.left - left - w * 0.03;
     }
-    s += K.mono(left, h * 0.115, Math.min(u * 0.54, W * 0.8));
-    s += K.bigText(left, h * 0.48, W, h * (w / h > 2.6 ? 0.46 : 0.5));
-    return K.done(s + under(K, left, h * 0.805, h * 0.92, W));
+    return K.done(s + launchCopy(K, left, W, h * .06, h * .88));
   }
   s += K.wash([[0, deep, 0.88], [0.3, deep, 0.25], [0.6, deep, 0.05], [0.84, deep, 0.95], [1, deep]], true);
   if (K.hasPhone) {
@@ -321,6 +320,7 @@ HEROES.poster = (S, key, product) => {
   s += wide
     ? K.wash([[0, deep, 0.7], [0.4, deep, 0.42], [0.72, deep, 0], [1, deep, 0]]) + K.wash([[0, deep, 0.35], [0.4, deep, 0], [0.7, deep, 0.1], [1, deep, 0.8]], true)
     : K.wash([[0, deep, 0.85], [0.34, deep, 0.2], [0.6, deep, 0], [0.8, deep, 0.85], [1, deep]], true);
+  if (wide) return K.done(s + launchCopy(K, w * .065, w * .48, h * .055, h * .89));
   s += K.mono(x, h * (wide ? 0.15 : 0.1), u * (wide ? 0.5 : 0.62), 'middle');
   s += K.bigText(x, h * (wide ? 0.47 : 0.33), wide ? w * 0.6 : w * 0.84, h * (wide ? 0.42 : 0.24), 'middle');
   return K.done(s + under(K, x, h * (wide ? 0.765 : 0.8), h * (wide ? 0.9 : 0.9), wide ? w * 0.6 : w * 0.86, 'middle'));
@@ -340,9 +340,7 @@ HEROES.floor = (S, key, product) => {
       W = Math.min(f.left - left - w * 0.035, ['stage', 'saturn'].includes(K.key) ? w * 0.44 : w);
     s += box(f.left - w * 0.08, ground, f.w + w * 0.13, h * 0.0025, 0, K.paint([[0, main, 0], [0.5, main, 1], [1, main, 0]]));
     s += K.handset(f, { mirror: 0.4, light: 0.6 });
-    s += K.mono(left, h * 0.125, Math.min(u * 0.54, W));
-    s += K.bigText(left, h * 0.47, W, h * 0.48, 'start');
-    return K.done(s + under(K, left, h * 0.8, h * 0.92, W));
+    return K.done(s + launchCopy(K, left, W, h * .06, h * .88));
   }
   const f = K.frame({ x: w / 2, bottom: ground, H: h * 0.42, W: w * 0.7 });
   s += box(w * 0.1, ground, w * 0.8, h * 0.002, 0, K.paint([[0, main, 0], [0.5, main, 1], [1, main, 0]]));
@@ -368,9 +366,7 @@ HEROES.podium = (S, key, product) => {
       room = Math.min(f.left, cx - W * 0.212) - left - w * 0.02;
     s += K.wash([[0, deep, 0.9], [0.45, deep, 0.35], [0.62, deep, 0], [1, deep, 0]]);
     s += K.handset(f, { light: 0.35 });
-    s += K.mono(left, h * 0.125, Math.min(u * 0.54, room));
-    s += K.bigText(left, h * 0.46, room, h * 0.46, 'start');
-    return K.done(s + under(K, left, h * 0.785, h * 0.91, room, 'start', 3));
+    return K.done(s + launchCopy(K, left, room, h * .06, h * .88));
   }
   // on narrow banners the picture ends before the edge: let it fade out instead
   const end = (x + W) / w;
@@ -403,9 +399,71 @@ HEROES.emblem = (S, key, product) => {
   return K.done(s + head(K, Math.min(cy - lh('mark', size) / 2 - h * 0.035, h * 0.33)) + under(K, w / 2, h * 0.82, h * 0.905, w * 0.86, 'middle'));
 };
 
-// ---- which style uses which. The phone stands in those of GROUPS.Phone.
+function releaseMark(K, x, y, room, size, a = 'start') {
+  if (!K.v) return '';
+  const face = { wg: 640, ls: -.024, a };
+  const z = Math.min(size, room * .96 / measure(K.v, face));
+  return K.asVersion(T(x, y + z * .345, z, K.v, K.main, face));
+}
+
+// Official site masthead. A short release number stays attached to the wordmark.
+// The two lines below follow the same hierarchy as the homepage's two-tone headline.
+function launchCopy(K, x, W, top, H) {
+  const { title, ink, main, soft, d } = K;
+  const unit = Math.min(W / 1.04, H);
+  const width = Math.min(unit * .50, W * .56);
+  const y = top + H * .12;
+  let s = K.mono(x, y, width);
+  const start = x + width + unit * .054;
+  s += releaseMark(K, start, y, W - start + x, unit * .092);
+  const name = firstDevice(d), tag = clean(d.tag);
+  const primary = name || title;
+  const secondary = name && title ? title : tag;
+  s += label(x, top + H * .45, W, unit * .185, primary, ink, { wg: 720, ls: -.042 }, 1, .25);
+  s += label(x, top + H * .64, W, unit * .092, secondary, main, { wg: 640, ls: -.025 }, 1, .34);
+  if (tag && secondary !== tag) s += label(x, top + H * .865, W, unit * .063, tag, soft, { wg: 490, ls: -.012 });
+  return s;
+}
+
+// Elliptical tracks and four-point stars from the site's Synk Lab visual language.
+function satellites(K, x, y, r) {
+  let s = K.halo(x, y, r * 1.42, K.glow, K.light ? .19 : .22);
+  for (const angle of [-36, -24, -12]) {
+    s += `<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r * .54}" transform="rotate(${angle} ${x} ${y})" fill="none" stroke="${K.main}" stroke-width="${r * .003}" opacity=".21"/>`;
+  }
+  for (const [dx, dy, size] of [[-.75,-.44,.053],[.66,-.72,.035],[.88,.34,.052],[-.32,.72,.027]]) {
+    const a = size * r;
+    s += `<path transform="translate(${x + r*dx} ${y + r*dy}) scale(${a})" fill="${K.main}" d="M0 -1 Q.08 -.08 1 0 Q.08 .08 0 1 Q-.08 .08 -1 0 Q-.08 -.08 0 -1"/>`;
+  }
+  return s;
+}
+
+HEROES.home = (S, key, product) => {
+  const K = heroKit(S, key, product);
+  const { w, h, wide, light, deep } = K;
+  const x = w * (wide ? .745 : .5), y = h * (wide ? .5 : .322);
+  const r = wide ? Math.min(w * .24, h * .53) : Math.min(w * .455, h * .31);
+  let s = box(0, 0, w, h, 0, light ? '#faf9ff' : '#0b0b11');
+  if (K.key !== 'stage' || K.d.scene) {
+    s += K.scene(x / w, y / h, wide ? 1 : 1.08, `opacity="${light ? .24 : .87}"`);
+    s += K.wash(wide ? [[0,deep,.96],[.36,deep,.84],[.75,deep,.03]] :
+      [[0,deep,.12],[.35,deep,.13],[.59,deep,.96],[1,deep,1]], !wide);
+  }
+  s += satellites(K, x, y, r);
+  if (K.hasPhone) {
+    const f = K.frame({ x, y, H: r * 1.48, W: r * 1.2 });
+    s += K.handset(f, { light: .16 });
+  } else if (product || K.d.withPhone) {
+    const size = r * .96;
+    s += logo('mark', x - size / 2, y - lh('mark', size) / 2, size, K.R, S.logo);
+  }
+  return K.done(s + (wide ? launchCopy(K, w*.065, w*.445, h*.06, h*.88)
+    : launchCopy(K, w*.075, w*.85, h*.555, h*.425)));
+};
+
+// GROUPS.Phone determines which scenes use a handset.
 const CAST = `
-Penumbra titan limb | Phone floor stage | Cold forge slash fold | Moonrise poster alpine | Spotlight podium vault
+Penumbra home limb | Phone home stage | Cold forge slash fold | Moonrise poster alpine | Spotlight podium vault
 Singularity titan accretion | Optical glass window glass | Equinox poster equinox | Obsidian window lava | Polar night poster polar
 Lightbox slash glass | After dark titan quasar | Phone orbit floor perigee | Carbon slash fold | Monolith podium vault
 Event horizon emblem stage | Signal titan lava | Stardust titan quasar | Echo emblem fold | Meridian floor limb

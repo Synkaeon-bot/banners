@@ -1,43 +1,43 @@
 // The look that belongs to each style: colour and font. Picking a style restores it.
-// The version always stands in the digits of the logo.
+// Each layout chooses compact text or display digits for the version.
 const PRESETS = Object.fromEntries(
   `
-Penumbra | Coral | exo-2
-Phone | Purple | google-sans-flex
+Penumbra | Violet | google-sans-flex
+Phone | Violet | google-sans-flex
 Cold forge | Graphite | big-shoulders-text
-Moonrise | Indigo | comfortaa
-Spotlight | Ink | google-sans
+Moonrise | Violet | google-sans-flex
+Spotlight | Violet | google-sans-flex
 Singularity | Ember | exo-2
 Optical glass | Magenta | play
-Equinox | Grape | poppins
+Equinox | Violet | google-sans-flex
 Obsidian | Red | big-shoulders-text
 Polar night | Mint | google-sans
 Lightbox | Magenta | exo-2
 After dark | Rose | poppins
 Phone orbit | Sunset | exo-2
 Carbon | Graphite | ibm-plex-sans
-Monolith | Red | rubik
+Monolith | Violet | google-sans-flex
 Event horizon | Purple | exo-2
 Signal | Red | exo-2
 Stardust | Rose | exo-2
 Echo | Indigo | play
 Meridian | Coral | poppins
-Reflection | Grape | poppins
+Reflection | Violet | google-sans-flex
 Silverline | Violet | play
 Zenith | Sunset | exo-2
 Northstar | Mint | poppins
-List | Sunset | google-sans-flex
-Highlight cards | Rose | google-sans-flex
-Highlight pills | Mint | nunito
-Phone and highlights | Purple | google-sans-flex
+List | Violet | google-sans-flex
+Highlight cards | Violet | google-sans-flex
+Highlight pills | Violet | google-sans-flex
+Phone and highlights | Violet | google-sans-flex
 Terminal | Ember | recursive-linear
-Tiles | Magenta | rubik
+Tiles | Violet | google-sans-flex
 Launch log | Sky | ibm-plex-sans
 Transmission | Aqua | play
-All devices | Sunset | google-sans-flex
-Showroom | Grape | google-sans
-Device atlas | Rose | exo-2
-Device index | Indigo | ibm-plex-sans
+All devices | Violet | google-sans-flex
+Showroom | Violet | google-sans-flex
+Device atlas | Violet | google-sans-flex
+Device index | Violet | google-sans-flex
 Orbit | Sky | play
 Halo | Purple | comfortaa
 Horizon | Sunset | poppins
