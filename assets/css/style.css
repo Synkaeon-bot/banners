@@ -1159,7 +1159,8 @@ dialog .actions {
 #gallery h2 {
   font-size: 20px;
 }
-#exitArt {
+#exitArt,
+#closeLibrary {
   width: auto;
   height: 44px;
   padding: 10px 15px;
@@ -1614,9 +1615,39 @@ aside > #editbar[hidden] {
     position: static;
   }
 }
-#numberRow {
-  margin-top: 12px;
+
+/* phones: one row of tools above the banner, targets large enough for a finger */
+#expand {
+  flex: none;
 }
-#numberRow[hidden] {
-  display: none;
+@media (max-width: 620px) {
+  #dims {
+    display: none;
+  }
+  #edittools {
+    flex-wrap: nowrap;
+    gap: 6px;
+  }
+  .stagebar {
+    flex-wrap: nowrap;
+  }
+}
+@media (pointer: coarse), (max-width: 620px) {
+  #expand {
+    width: 38px;
+    height: 38px;
+  }
+  .it button {
+    min-width: 40px;
+    min-height: 40px;
+  }
+  .it input[type='checkbox'] {
+    width: 26px;
+    height: 26px;
+  }
+}
+/* the cross that removes a highlight */
+.it button {
+  font-size: 20px;
+  line-height: 1;
 }

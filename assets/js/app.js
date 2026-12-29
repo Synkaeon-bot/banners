@@ -373,13 +373,14 @@ function deviceList(code) {
   s.onchange = () => pick(s.value);
   st.devices = devices.filter((d) => d.ready);
 }
-const blob = async () => {
+const blobOnce = async () => {
   const o = opts(),
     svg = await portable(o);
   return new Promise((ok, no) => {
     const i = new Image(),
       u = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
     i.onload = async () => {
+      try {
       const c = document.createElement('canvas');
       c.width = o.w;
       c.height = o.h;
@@ -390,6 +391,9 @@ const blob = async () => {
       g.drawImage(i, 0, 0);
       URL.revokeObjectURL(u);
       c.toBlob((b) => (b ? ok(b) : no(new Error('empty'))), 'image/png');
+      } catch (e) {
+        no(e);
+      }
     };
     i.onerror = () => {
       URL.revokeObjectURL(u);
@@ -398,6 +402,8 @@ const blob = async () => {
     i.src = u;
   });
 };
+// a busy phone sometimes needs a second try
+const blob = () => blobOnce().catch(() => new Promise((r) => setTimeout(r, 600)).then(blobOnce));
 const file = (x) =>
     ['Synkaeon', st.version, st.codename, st.style, SIZES[st.size].join('x')]
       .filter(Boolean)
@@ -1151,6 +1157,8 @@ $('projectFile').onchange = async (e) => {
   if (v('photo') && PHOTOS[st.codename]?.[v('photo')]) await usePicture(v('photo'));
   $('device').disabled = $('png').disabled = $('more').disabled = false;
   document.body.dataset.ready = 1;
+  // the small pictures of the device styles show every official phone
+  Promise.all(st.devices.map(async (d) => hasPicture(d) && (d.photo ||= await loadPhoto(d)))).then(thumbs, () => {});
   draw();
   $('lay').querySelector('.on')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   if (location.protocol === 'https:' && 'serviceWorker' in navigator)

@@ -7,13 +7,11 @@ function asData(url) {
     const job = (async () => {
       const r = await fetch(url);
       if (!r.ok) throw new Error(r.status + ' ' + url);
-      const blob = new Blob([await r.arrayBuffer()], { type: TYPES[url.split('.').pop()] });
-      return new Promise((ok, no) => {
-        const f = new FileReader();
-        f.onload = () => ok(f.result);
-        f.onerror = no;
-        f.readAsDataURL(blob);
-      });
+      // straight from the bytes: a FileReader can fail when the browser is short of memory
+      const bytes = new Uint8Array(await r.arrayBuffer());
+      let text = '';
+      for (let i = 0; i < bytes.length; i += 0x8000) text += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+      return `data:${TYPES[url.split('.').pop()]};base64,${btoa(text)}`;
     })();
     embedded.set(url, job);
     job.catch(() => embedded.delete(url));

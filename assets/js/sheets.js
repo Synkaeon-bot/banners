@@ -89,6 +89,8 @@ function highlightSheet(S, key, style) {
     side = wide && ['ledger', 'handset', 'index', 'wave'].includes(style),
     right = style === 'wave',
     m = wide ? h * 0.075 : w * 0.06,
+    // without a version the device already is the large line above
+    facts = [K.v || K.title ? firstDevice(K.d) : '', clean(K.d.tag)].filter(Boolean).join('   ·   '),
     byline = [K.v ? K.title : '', firstDevice(K.d), clean(K.d.tag)].filter(Boolean).join('   ·   ');
   const tone = light ? '#ffffff' : R.p[12],
     tone2 = light ? R.p[90] : R.p[20],
@@ -116,7 +118,7 @@ function highlightSheet(S, key, style) {
       const f = K.frame({ x: x + room / 2, bottom: h * 0.7, H: h * 0.6, W: room * 0.9 });
       s += K.handset(f, { light: 0.6 });
       s += K.lettering(K.v || firstDevice(K.d), x + room / 2, h * 0.815, room * 0.8, h * 0.115, 'middle');
-      s += center(x + room / 2, h * 0.925, room, u * 0.036, [firstDevice(K.d), clean(K.d.tag)].filter(Boolean).join('   ·   '), soft, noteType, 1, 0.5);
+      s += center(x + room / 2, h * 0.925, room, u * 0.036, K.v ? facts : [clean(K.d.tag), clean(K.d.codename)].filter(Boolean).join('   ·   '), soft, noteType, 1, 0.5);
     } else {
       s += K.mono(x, h * 0.135, Math.min(room * 0.9, u * 0.52));
       s += K.bigText(x, h * 0.45, room, h * 0.34);
@@ -150,18 +152,18 @@ function highlightSheet(S, key, style) {
       s += K.mono(m, h * 0.078, Math.min(room, w * 0.42));
       s += K.bigText(m, h * 0.194, room, h * 0.1);
       s += K.v ? label(m, h * 0.278, room, w * 0.042, K.title, ink, nameType, 1, 0.5) : '';
-      s += label(m, h * 0.322, room, w * 0.034, [firstDevice(K.d), clean(K.d.tag)].filter(Boolean).join('   ·   '), soft, noteType, 1, 0.5);
+      s += label(m, h * 0.322, room, w * 0.034, facts, soft, noteType, 1, 0.5);
       Y = h * (top + 0.045);
     } else if (square) {
       s += K.mono(m, h * 0.095, w * 0.44);
       if (K.v) s += K.lettering(K.v, w - m, h * 0.125, w * 0.36, h * 0.14, 'end');
       s += label(m, h * 0.178, w * 0.48, w * 0.036, K.title, ink, nameType, 1, 0.5);
-      s += label(m, h * 0.226, K.v ? w * 0.48 : W, w * 0.031, [firstDevice(K.d), clean(K.d.tag)].filter(Boolean).join('   ·   '), soft, noteType, 1, 0.5);
+      s += label(m, h * 0.226, K.v ? w * 0.48 : W, w * 0.031, facts, soft, noteType, 1, 0.5);
       Y = h * 0.285;
     } else {
       s += K.mono(w / 2, h * 0.062, w * 0.44, 'middle');
       s += K.bigText(w / 2, h * 0.163, w * 0.84, h * 0.105, 'middle');
-      s += bracketed(K, w / 2, h * 0.248, W, 'middle') + K.facts(w / 2, h * 0.322, W, w * 0.036, 'middle', 2);
+      s += bracketed(K, w / 2, h * 0.248, W, 'middle', true) + K.facts(w / 2, h * 0.322, W, w * 0.036, 'middle', 2);
       Y = h * 0.375;
     }
     H = h - m - Y;
@@ -295,9 +297,12 @@ function deviceSheet(S, key, style) {
       s += label(w - m, h * 0.172, w * 0.45, u * 0.034, count, main, { ...noteType, a: 'end' }, 1, 0.5);
       Y = h * 0.235;
     } else {
-      s += K.mono(w / 2, h * 0.07, w * 0.5, 'middle');
-      s += center(w / 2, h * 0.145, W, w * 0.07, name, ink, nameType, 1, 0.5);
-      Y = h * 0.2;
+      const lw = w * (h / w < 1.12 ? 0.42 : 0.5),
+        LH = lh('line', lw),
+        ty = h * 0.036 + LH + h * 0.028 + w * 0.035;
+      s += K.mono(w / 2, h * 0.036 + LH / 2, lw, 'middle');
+      s += center(w / 2, ty, W, w * 0.07, name, ink, nameType, 1, 0.5);
+      Y = ty + w * 0.035 + h * 0.035;
     }
   }
   const H = h - m - Y;

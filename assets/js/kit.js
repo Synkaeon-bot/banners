@@ -95,6 +95,16 @@ const clip = (d, b) => {
 // Optical sizing stays off: text is measured once at 100 px, so its width must not change with the size.
 const DEFAULT_FACE = 'google-sans-flex';
 let FACE = DEFAULT_FACE;
+// words of the version always stand in the default font, whose letters can lean like the digits
+const inDefaultFace = (draw) => {
+  const before = FACE;
+  FACE = DEFAULT_FACE;
+  try {
+    return draw();
+  } finally {
+    FACE = before;
+  }
+};
 const vs = (wg, wd) => {
   if (FACE === DEFAULT_FACE)
     return `font-family:G,Arial,sans-serif;font-variation-settings:'wght' ${wg},'wdth' ${wd}`;
@@ -159,6 +169,16 @@ const logo = (k, x, y, w, R, kind = 'theme') => {
   ])}</defs><path d="${L.outer}" fill="url(#${i}r)"/><path d="${L.plate}" fill="#0b0a0f"/><path d="${L.chrome}" fill="url(#${i}c)" fill-rule="evenodd"/><path d="${L.violet}" fill="url(#${i}v)" fill-rule="evenodd"/></g>`;
 };
 const lh = (k, w) => (w * LOGO[k].h) / LOGO[k].w;
+// left and right end of the visible digits, in parts of their height
+const digitSpan = (text) => {
+  let q = 14,
+    all = [];
+  for (const c of text) {
+    all.push(...DIGIT[c][1].flat().map(([X, Y]) => q + X - 0.268 * (Y - 50)));
+    q += DIGIT[c][0] + 13;
+  }
+  return [Math.min(...all) / 100, Math.max(...all) / 100];
+};
 // how far the first digit stands in from its left edge, in parts of its height: so that it lines up with the logo
 const digitInset = (c) => Math.min(...DIGIT[c][1].flat().map(([X, Y]) => 14 + X - 0.268 * (Y - 50))) / 100;
 // version number in the shape of the logo's letters
@@ -680,16 +700,17 @@ function versionArt(S, x, cy, w, h, v, a, ink, accent, tag) {
   const type = { wg: 800, wd: 104, ls: 0.01 },
     word = m[2].toUpperCase(),
     ratio = digits(m[1], 0, 0, 100, '', '').w / 100,
-    extra = word ? measure(word, type) * 0.32 + 0.12 : 0,
+    extra = word ? inDefaultFace(() => measure(word, type)) * 0.32 + 0.12 : 0,
     H = Math.min(h, w / (ratio + extra)),
     W = H * (ratio + extra),
-    X = a === 'middle' ? x - W / 2 : a === 'end' ? x - W : x - digitInset(m[1][0]) * H;
+    [near, far] = digitSpan(m[1]),
+    X = a === 'middle' ? x - ((near + (word ? ratio + extra : far)) / 2) * H : a === 'end' ? x - W : x - digitInset(m[1][0]) * H;
   const mark = tag && !word && w - W > h * 0.44 && H > 0.86 * h;
   const [def, metal] = gradient(metalStops(S.R));
   return (
     def +
     digits(m[1], X, cy - H / 2, H, ink, accent === S.R.c1 || accent === S.R.c5 ? metal : accent).svg +
-    (word ? `<g style="font-style:italic">${T(X + H * (ratio + 0.03), cy + H / 2, H * 0.32, word, accent, type)}</g>` : '') +
+    (word ? `<g style="font-style:italic">${inDefaultFace(() => T(X + H * (ratio + 0.03), cy + H / 2, H * 0.32, word, accent, type))}</g>` : '') +
     (mark ? shape('spark', X + W + h * 0.215, cy - h * 0.31, h * 0.35, S.R.acc, 9) : '')
   );
 }
@@ -923,7 +944,7 @@ function displayHeader(S) {
   const { w, h, u, R, d } = S;
   const y = h * 0.117;
   return (
-    wordmark(S, w * 0.061, y, Math.min(u * 0.53, w * 0.454)) +
+    wordmark(S, w * 0.061, y, Math.min(u * 0.53, w * 0.424)) +
     badge(
       w * 0.94,
       y,
@@ -1029,10 +1050,12 @@ LAYOUT.Split = (S) => {
     return (
       s +
       displayHeader(S) +
-      center(w / 2, h * 0.247, w * 0.78, w * 0.12, S.d.version || S.d.title, R.ink) +
+      (clean(S.d.version)
+        ? version(S, w / 2, h * 0.245, w * 0.78, w * 0.12, { a: 'middle' })
+        : center(w / 2, h * 0.247, w * 0.78, w * 0.12, S.d.title, R.ink)) +
       displayCaption(S)
     );
-  return s + coverText(S, true);
+  return s + coverText(S);
 };
 // Full-width units on tighter canvases avoid type running into the lobes.
 const collection = {
@@ -1149,128 +1172,23 @@ function scenic(S, name) {
     );
     if (!card) out += box(0, 0, w, h, 0, veil);
   } else if (material) {
-    const i = collection.Material.indexOf(name),
-      colors = [R.c1, R.c3, R.acc, R.c5, R.acc2, R.c2];
-    if (i === 0) {
-      for (let k = 0; k < 10; k++) {
-        const dx = x - r * 0.92 + k * r * 0.168;
-        const dy = r * (0.3 + 0.6 * Math.sin(((k + 1) * Math.PI) / 11));
-        out += pline(
-          [
-            [dx - r * 0.2, y + dy],
-            [dx + r * 0.2, y - dy],
-            [dx + r * 0.335, y - dy],
-            [dx - r * 0.065, y + dy],
-          ],
-          colors[Math.floor(k / 2)],
-        );
-      }
-    } else if (i === 2) {
-      // Four mirrored prisms form a continuous tessellation across the diagonals.
-      const prism = plane('M0 0H88L51 37Z', R.c1) + plane('M0 0L51 37L0 88Z', R.p[40]) +
-        plane('M0 88L51 37L88 88Z', R.c3) + plane('M88 0V88L51 37Z', R.acc) +
-        plane('M88 0L72 72L51 37Z', R.acc2) + plane('M0 0L51 37L23 65Z', R.p[20]) +
-        plane('M0 88L23 65L88 88Z', R.p[80]);
-      for (const dx of [-1, 1])
-        for (const dy of [-1, 1])
-          out += plateAt(x, y, r, `<g transform="scale(${dx} ${dy})">${prism}</g>`);
-    } else if (i === 6) {
-      for (let j = 0; j < 16; j++) {
-        const blade = pline([[x, y], [x, y-r], [x+r*0.385, y-r*0.924]], colors[j % 4]);
-        out += `<g transform="rotate(${22.5 * j} ${x} ${y})">${blade}</g>`;
-      }
-      out += circ(x, y, r * 0.337, R.p[10]) + markInstead(S, x, y, r * 0.52, r * 0.31);
-    } else if (i === 1) {
-      let surface = '';
-      for (let j = 1; j <= 22; j++) {
-        const radius = 5 + j * 4.45;
-        const width = 0.65 + 2.3 * (0.5 + 0.5 * Math.sin(j * 0.75));
-        surface += `<ellipse cy="${25 - j * 1.5}" rx="${radius}" ry="${radius * 0.52}" fill="none" stroke="${j % 6 ? tint : R.acc}" stroke-width="${width}"/>`;
-      }
-      surface += circ(0, -22, 8, R.acc) + circ(-2, -24, 3, R.acc2);
-      out += plateAt(x, y, r, surface, -21);
-    } else if (i === 3) {
-      for (let j = -10; j <= 10; j++) {
-        const t = r * (0.55 + 0.33 * Math.cos(j * 0.69));
-        out += box(
-          x + r * (j * 0.099 - 0.041),
-          y - t,
-          r * 0.083,
-          t * 2,
-          r * 0.05,
-          colors[Math.floor((j + 10) / 4)],
-        );
-      }
-    } else if (i === 7) {
-      for (let j = 0; j < 8; j++)
-        out += box(
-          x - r + j * r * 0.12,
-          y - r + j * r * 0.193,
-          r * (2 - j * 0.24),
-          r * (1.92 - j * 0.193),
-          r * 0.45,
-          colors[j % 6],
-        );
-    } else
-      for (let j = 0; j < 16; j++) {
-        const X = x + r * ((j % 4) - 1.5) * 0.5,
-          Y = y + r * (Math.floor(j / 4) - 1.5) * 0.5;
-        out +=
-          i === 4
-            ? shape(SHN[j % 8], X, Y, r * (0.26 + rand() * 0.26), colors[j % 6], j * 15)
-            : box(X - r * 0.235, Y - r * 0.21, r * 0.47, r * 0.42, r * 0.21, colors[j % 6]) +
-              circ(X + (j % 3 ? 0.044 : -0.044) * r, Y, r * 0.163, R.p[10]);
-      }
+    // Ripple
+    let surface = '';
+    for (let j = 1; j <= 22; j++) {
+      const radius = 5 + j * 4.45;
+      const width = 0.65 + 2.3 * (0.5 + 0.5 * Math.sin(j * 0.75));
+      surface += `<ellipse cy="${25 - j * 1.5}" rx="${radius}" ry="${radius * 0.52}" fill="none" stroke="${j % 6 ? tint : R.acc}" stroke-width="${width}"/>`;
+    }
+    surface += circ(0, -22, 8, R.acc) + circ(-2, -24, 3, R.acc2);
+    out += plateAt(x, y, r, surface, -21);
   } else {
     if (!R.light) glow(x, y, r * 1.75, R.p[30]);
-    if (!metal && !photo)
-      for (let i = 0; i < 240; i++)
-        out += circ(rand() * w, rand() * h, rand() * u * 0.002, tint, `opacity="${rand() * 0.55}"`);
-    if (
-      name === 'Supernova' ||
-      name === 'Binary suns' ||
-      name === 'Studio glow' ||
-      name === 'Stage lights'
-    ) {
-      glow(x - r * 0.42, y - r * 0.24, r * 1.19, R.c3);
-      glow(x + r * 0.49, y + r * 0.28, r * 1.23, R.acc);
-      if (!photo) {
-        out += circ(x, y, r * 0.683, base) + ring(x, y, r * 0.686, silver, r * 0.011);
-        if (name === 'Binary suns') out += circ(x + r * 0.47, y + r * 0.39, r * 0.36, shine);
-        else out += shape('spark', x - r * 0.48, y + r * 0.49, r * 0.65, '#fff');
-      } else if (name === 'Stage lights')
-        for (let i = 0; i < 6; i++)
-          out += box(x + r * (i * 0.37 - 1), y - r, r * 0.115, r * 2, r * 0.06, i % 2 ? silver : shine);
-    } else if (name === 'Silver disc' || name === 'Record') {
-      out += circ(x, y, r, silver);
-      for (let i = 0; i < 60; i++)
-        out += ring(x, y, r * (0.31 + i * 0.0114), '#101224', r * 0.003, 'opacity=".52"');
-      out += circ(x, y, r * 0.31, shine) + circ(x, y, r * 0.1, base);
-    } else if (name === 'Chrome wave' || name === 'Spectrum' || name === 'Starlanes') {
+    if (name === 'Spectrum')
       for (let j = 0; j < 17; j++)
-        out += `<path transform="translate(${x} ${y}) scale(${r}) rotate(${name === 'Chrome wave' ? j * 5 : -22})" d="M-1 ${-0.69 + j * 0.08} Q-.35 -1 0 0 T1 ${0.69 - j * 0.067}" fill="none" stroke="${name === 'Spectrum' ? (j % 2 ? R.acc : R.c3) : name === 'Starlanes' ? tint : silver}" stroke-width="${name === 'Starlanes' ? 0.006 : 0.048}" stroke-linecap="round"/>`;
-    } else if (name === 'Machined' || name === 'Blueprint') {
-      for (let j = 0; j < 289; j++)
-        out += circ(
-          x + r * ((j % 17) - 8) * 0.114,
-          y + r * (Math.floor(j / 17) - 8) * 0.114,
-          r * 0.029,
-          name === 'Machined' ? silver : tint,
-        );
-      out += markInstead(S, x, y, r * 1.45, r);
-    } else {
+        out += `<path transform="translate(${x} ${y}) scale(${r * 0.88}) rotate(-22)" d="M-1 ${-0.69 + j * 0.08} Q-.35 -1 0 0 T1 ${0.69 - j * 0.067}" fill="none" stroke="${j % 2 ? R.acc : R.c3}" stroke-width=".048" stroke-linecap="round"/>`;
+    else
       for (let i = 0; i < 10; i++)
-        out += ring(
-          x,
-          y,
-          r * (1 - i * 0.076),
-          i % 2 ? shine : silver,
-          r * (name === 'Platinum' ? 0.073 : 0.019),
-          `transform="rotate(${i * 15} ${x} ${y}) translate(${r * 0.12} 0)"`,
-        );
-      if (name === 'Titanium') out += markInstead(S, x, y, r * 1.52, r * 0.85);
-      if (name === 'Deep field') out += shape('spark', x, y, r * 0.91, R.acc);
-    }
+        out += ring(x - r * 0.06, y, r * 0.95 * (1 - i * 0.076), i % 2 ? shine : silver, r * 0.073, `transform="rotate(${i * 15} ${x} ${y}) translate(${r * 0.12} 0)"`);
   }
   if (!material && !scene) {
     const fade = paint(
