@@ -54,7 +54,7 @@ Serve this folder with any web server, for example `python -m http.server`, and 
 
 After a change to a script or the style sheet, raise `?v=` in `index.html` and the number in `sw.js` together. `sw.js` keeps a copy for offline use: the page itself, and every background and font that was used once.
 
-- `tests/check.html` draws every style in all nine sizes, dark and light, with ordinary and difficult data. It also makes sure that nothing lies over or under a phone and that logo, version and texts do not touch. Expected: 13,284 pictures and an empty `errors` list.
+- `tests/check.html` draws every style in all nine sizes, dark and light, with ordinary and difficult data. It also makes sure that `index.html` and `sw.js` name the same version and scripts, that nothing lies over or under a phone and that logo, version and texts do not touch. Expected: 13,284 pictures and an empty `errors` list.
 - `tests/check.html?fonts` draws every style in every font. Expected: no errors.
 
 Both check positions and text edges. They cannot judge looks: export the changed styles in 4K and look at each one large, also in light mode and the tall sizes. `main` is the live site, so try changes on a branch.

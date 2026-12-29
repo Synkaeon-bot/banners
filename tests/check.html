@@ -87,6 +87,12 @@
           parse('Highlights:\n- Screen: new\nNotes:\n- secret').items.length !== 1
         )
           errors.push('Notes');
+        // the offline copy has to name the same files and version as the page
+        const [page, worker] = await Promise.all(['index.html', 'sw.js'].map(async (f) => (await fetch(f, { cache: 'no-store' })).text()));
+        const versions = new Set([...page.matchAll(/\?v=(\d+)/g), ...worker.matchAll(/(?:\?v=|banners-)(\d+)/g)].map((m) => m[1]));
+        if (versions.size !== 1) errors.push('versions differ: ' + [...versions]);
+        for (const [, name] of page.matchAll(/assets\/js\/([\w-]+)\.js/g))
+          if (!worker.includes(`'${name}'`)) errors.push('sw.js lacks ' + name);
         for (const layout in LAYOUT) {
           for (const [w, h] of sizes)
             for (const mode of byFont ? fonts : ['dark', 'light'])
