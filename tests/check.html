@@ -149,6 +149,19 @@
                           throw Error('overlap ' + (e.dataset.text || e.dataset.edit) + ' ' + Math.round(Math.min(bottom, p.bottom) - Math.max(top, p.top)));
                     }
                   }
+                  // A caption can be inside the canvas and still cross the icon
+                  // of the neighbouring item. Compare in banner coordinates.
+                  const symbols = [...root.querySelectorAll('[data-symbol]')].map(e => e.getBBox());
+                  if (symbols.length) {
+                    for (const t of root.querySelectorAll('[data-edit=text] text,[data-edit=version] text')) {
+                      // Numbered markers and console prompts are text inside their own symbols.
+                      if (t.closest('[data-symbol]')) continue;
+                      const b = t.getBBox(), z = parseFloat(t.style.fontSize), y = +t.getAttribute('y');
+                      if (symbols.some(r => b.x < r.x + r.width && b.x + b.width > r.x &&
+                          y - z * .74 < r.y + r.height && y + z * .2 > r.y))
+                        throw Error('caption crosses highlight symbol ' + t.textContent);
+                    }
+                  }
                   // logo, version and texts do not touch each other
                   const blocks = [...root.querySelectorAll('[data-edit=text],[data-edit=version],[data-edit=logo]')]
                     .filter((e) => !e.parentElement.closest('[data-edit]') && !e.closest('[aria-hidden]') && e.childElementCount)
@@ -169,9 +182,8 @@
                     const [x,y,cw,ch] = cell.dataset.cell.split(' ').map(Number);
                     const symbol = cell.querySelector('[data-symbol]')?.getBBox();
                     for (const t of cell.querySelectorAll('text')) {
-                      if (t.closest('[data-symbol]')) continue;
                       const b = t.getBBox(), z = parseFloat(t.style.fontSize), baseline = +t.getAttribute('y');
-                      if (symbol && b.x < symbol.x + symbol.width && b.x + b.width > symbol.x &&
+                      if (symbol && !t.closest('[data-symbol]') && b.x < symbol.x + symbol.width && b.x + b.width > symbol.x &&
                           baseline - z * .74 < symbol.y + symbol.height && baseline + z * .2 > symbol.y)
                         throw Error('highlight symbol touches ' + t.textContent);
                       if (b.x < x - 2 || b.x + b.width > x+cw+2 || baseline-z*.74 < y-2 || baseline+z*.2 > y+ch+2)

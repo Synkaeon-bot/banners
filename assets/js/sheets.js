@@ -121,9 +121,12 @@ function highlightSheet(S, key, style) {
       s += center(x + room / 2, h * 0.925, room, u * 0.036, [K.v && K.title, clean(K.d.tag)].filter(Boolean).join(" · "), soft, noteType, 1, 0.5);
     } else {
       s += K.mono(x, h * 0.135, Math.min(room * 0.9, u * 0.52));
-      s += label(x, h * .38, room, u * .088, K.v ? 'Highlights' : K.title || 'Highlights', ink, nameType, 2, .4);
-      if (K.v) s += releaseMark(K, x, h * .545, room, u * .084);
-      s += bracketed(K, x, h * 0.72, room, 'start') + K.facts(x, h * 0.875, room, u * 0.044, 'start', 2);
+      const heading = { index: 'Launch log', wave: 'Transmission' }[style] || 'Highlights';
+      s += label(x, h * .365, room, u * .093, heading, ink, nameType, 1, .42);
+      s += releaseMark(K, x, h * .51, room, u * .078);
+      s += label(x, h * .67, room, u * .053, K.title, main, { wg: 610 }, 2, .52);
+      s += label(x, h * .815, room, u * .062, firstDevice(K.d), ink, nameType, 1, .48);
+      s += label(x, h * .9, room, u * .046, clean(K.d.tag), soft, noteType, 1, .5);
     }
     X = right ? m : split + m * 0.35;
     W = w - split - m * 1.35;

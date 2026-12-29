@@ -128,10 +128,12 @@ const width = (s, size, wg = 600, wd = 100, ls = 0) => {
   }
   probe.setAttribute(
     'style',
-    vs(wg, wd) + `;font-size:100px;letter-spacing:${ls * 100}px;white-space:pre`,
+    vs(wg, wd) + `;font-size:100px;letter-spacing:0;white-space:pre`,
   );
   probe.textContent = s;
-  const unit = probe.getComputedTextLength() / 100;
+  // WebKit can omit tracking in getComputedTextLength on SVG text.
+  // Measure the natural run once and account for the tracking explicitly.
+  const unit = probe.getComputedTextLength() / 100 + ls * Array.from(s).length;
   if (measures.size >= 3500) measures.clear();
   measures.set(key, unit);
   return unit * size;
@@ -750,46 +752,8 @@ const section = (x, y, w, h, content) => clip(box(x, y, w, h, 0, '#000'), conten
 function coverText(S) {
   const { w, h, R, d, wide } = S;
   if (wide) {
-    const x = w * 0.045,
-      W = w * 0.445,
-      u = Math.min(h, W / 0.83),
-      has = d.version;
-    const mid = d.title || d.device || d.tag || 'Synkaeon';
-    const lw = Math.min(W * 0.81, u * 0.53),
-      vH = 0.41 * u;
-    const deck = clean(d.device || d.codename);
-    let out = wordmark(S, x, 0.115 * h, lw);
-    if (has)
-      out += version(S, x, h * 0.415, W, vH, { ink: R.light ? R.p[10] : R.p[98] });
-    out += label(
-      x,
-      has ? 0.705 * h : 0.432 * h,
-      W,
-      has ? u * 0.07 : u * 0.13,
-      mid,
-      R.ink,
-      heavy,
-      has ? 2 : 3,
-    );
-    if (deck && mid !== deck)
-      out += label(
-        x,
-        has ? 0.8 * h : 0.665 * h,
-        W,
-        u * 0.044,
-        deck,
-        R.light ? R.p[30] : R.p[80],
-        { wg: 580, ls: -0.012 },
-        1,
-        0.73,
-      );
-    const tagY = h * (has ? 0.905 : 0.824),
-      t = clean(d.tag);
-    if (t && t !== mid)
-      out += badge(x, tagY, W, u * 0.084, t, R.light ? R.p[30] : R.c1, R.light ? '#fff' : R.p[10], {
-        symbol: /^Android/i.test(t),
-      });
-    return out;
+    const K = heroKit(S, '', false);
+    return launchCopy(K, w * .054, w * .422, h * .055, h * .89);
   }
   const sq = h / w < 1.12,
     tall = h / w > 1.5,
@@ -1212,7 +1176,7 @@ function scenic(S, name) {
     out += box(0, 0, w, h, 0, fade);
   }
   if (photo) out += phone(S, x, y, r * 1.825, r * 1.53);
-  if (material && wide) return out + coverText(S);
+  if (wide) return out + coverText(S);
   const W = wide ? w * 0.443 : w * 0.849,
     mid = wide ? w * 0.277 : w / 2;
   const metallic = metal || scene === 'alloy' || scene === 'perigee';

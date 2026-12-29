@@ -4,13 +4,13 @@ const PRESETS = Object.fromEntries(
   `
 Penumbra | Violet | google-sans-flex
 Phone | Violet | google-sans-flex
-Cold forge | Graphite | big-shoulders-text
+Cold forge | Graphite | barlow
 Moonrise | Violet | google-sans-flex
 Spotlight | Violet | google-sans-flex
 Singularity | Ember | exo-2
 Optical glass | Magenta | play
 Equinox | Violet | google-sans-flex
-Obsidian | Red | big-shoulders-text
+Obsidian | Red | rubik
 Polar night | Mint | google-sans
 Lightbox | Magenta | exo-2
 After dark | Rose | poppins
@@ -56,7 +56,7 @@ Liquid alloy | Violet | play
 Supernova | Ember | exo-2
 Starlanes | Aqua | play
 Deep field | Ocean | ibm-plex-sans
-Titanium | Graphite | big-shoulders-text
+Titanium | Graphite | space-grotesk
 Silver disc | Ink | google-sans
 Platinum | Ink | google-sans
 Spectrum | Magenta | exo-2
