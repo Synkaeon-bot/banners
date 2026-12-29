@@ -9,7 +9,7 @@ Moonrise | Indigo | comfortaa
 Spotlight | Ink | google-sans
 Singularity | Ember | exo-2
 Optical glass | Magenta | play
-Equinox | Grape | reem-kufi
+Equinox | Grape | poppins
 Obsidian | Red | big-shoulders-text
 Polar night | Mint | google-sans
 Lightbox | Magenta | exo-2
@@ -39,51 +39,51 @@ Showroom | Grape | google-sans
 Device atlas | Rose | exo-2
 Device index | Indigo | ibm-plex-sans
 Orbit | Sky | play
-Shape galaxy | Rose | rubik
 Halo | Purple | comfortaa
-Solar system | Sky | rubik
-Warp | Aqua | exo-2
-Horizon | Sunset | reem-kufi
-Constellation | Ocean | google-sans
+Horizon | Sunset | poppins
 Eclipse | Coral | exo-2
-Moon phases | Indigo | comfortaa
 Comet | Aqua | exo-2
 Black hole | Ember | play
-Shape grid | Magenta | poppins
 Retro sun | Sunset | aclonica
-Pulse | Magenta | comfortaa
 Aurora | Mint | exo-2
 Planets | Sky | nunito
 Rocket | Ember | rubik
-Blocks | Indigo | poppins
 Poster | Ember | oswald
 Split | Azure | rubik
-Ticket | Gold | zilla-slab
 First light | Sunset | poppins
 Spiral galaxy | Rose | exo-2
 Liquid alloy | Violet | play
 Supernova | Ember | exo-2
-Binary suns | Purple | google-sans
 Starlanes | Aqua | play
 Deep field | Ocean | ibm-plex-sans
 Titanium | Graphite | big-shoulders-text
 Silver disc | Ink | google-sans
-Chrome wave | Violet | play
-Machined | Graphite | ibm-plex-sans
 Platinum | Ink | google-sans
 Spectrum | Magenta | exo-2
-Crossfade | Magenta | rubik
 Ripple | Purple | nunito
-Kaleidoscope | Violet | poppins
-Wavelength | Mint | comfortaa
-Confetti | Rose | nunito
-Switchboard | Azure | rubik
-Pinwheel | Sunset | poppins
-Terraces | Indigo | comfortaa
 Studio glow | Mint | poppins
 Stage lights | Grape | exo-2
 Record | Ink | play
 Blueprint | Azure | ibm-plex-sans
+Comet core | Aqua | exo-2
+Prism core | Violet | poppins
+Disc core | Ink | google-sans
+Moon core | Indigo | exo-2
+Ring core | Sky | play
+Galaxy slash | Rose | poppins
+Lava slash | Red | exo-2
+Polar slash | Mint | google-sans
+Nebula slash | Ember | exo-2
+Gravity slash | Ember | play
+Alloy slash | Violet | exo-2
+Summit slash | Indigo | google-sans
+Polar mark | Mint | exo-2
+Galaxy mark | Rose | exo-2
+Lava mark | Red | rubik
+Nebula phone | Ember | poppins
+Comet phone | Aqua | exo-2
+Saturn phone | Sky | google-sans
+Alloy phone | Violet | exo-2
 `
     .trim()
     .split('\n')

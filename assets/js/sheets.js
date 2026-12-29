@@ -38,20 +38,27 @@ function columnCells(items, x, y, W, H, cols, gapX, gapY) {
 }
 // The largest size at which every title and description fits its place whole; below `least` texts are shortened.
 // `area(cell, z)` gives the width and height left for the text.
-function fitTexts(cells, z, least, area, noteLines = 2) {
-  const at = (size, min, notes) =>
+function fitTexts(cells, z, least, area, noteLines = 2, oneLine = false) {
+  const at = (size, min, notes, nameLines = 2) =>
     cells.map((c) => {
       const a = area(c, size),
-        name = typeset(c.q[1], size, a.w, nameType, 2, min),
+        name = typeset(c.q[1], size, a.w, nameType, nameLines, min),
         note = notes && clean(c.q[2]) ? typeset(c.q[2], size * 0.74, a.w, noteType, noteLines, min) : { out: [], z: 0 },
         tall = name.out.length * size * 1.13,
         low = note.out.length * size * 0.74 * 1.2;
       return { name, note, tall, low, gap: note.out.length ? size * 0.16 : 0, ok: !name.cut && !note.cut && tall + low + size * 0.16 <= a.h, high: tall + low + size * 0.16 <= a.h };
     });
-  for (let size = z; size > least * 0.72; size *= 0.96) {
-    const t = at(size, 1, true);
-    if (t.every((q) => q.ok)) return { z: size, t };
-  }
+  const largest = (nameLines, min) => {
+    for (let size = z; size > min; size *= 0.96) {
+      const t = at(size, 1, true, nameLines);
+      if (t.every((q) => q.ok)) return { z: size, t };
+    }
+  };
+  // a title on one line looks calmer, as long as it does not cost much size
+  const two = largest(2, least * 0.72),
+    one = oneLine && largest(1, least);
+  if (one && one.z > (two?.z || 0) * 0.82) return one;
+  if (two) return two;
   for (const notes of [true, false])
     for (let size = least; size > least * (notes ? 0.72 : 0.3); size *= 0.95) {
       const t = at(size, 1, notes);
@@ -169,7 +176,7 @@ function highlightSheet(S, key, style) {
       inset = Math.min(ch * pad, u * 0.034),
       size = Math.min(ch * 0.58, u * 0.105, Math.min(...cells.map((c) => c.w)) * 0.155),
       from = inset + size + Math.min(size * 0.42, u * 0.032),
-      fit = fitTexts(cells, z, u * 0.03, (c) => ({ w: c.w - from - inset * 1.2, h: c.h * 0.94 }));
+      fit = fitTexts(cells, z, u * 0.03, (c) => ({ w: c.w - from - inset * 1.2, h: c.h * (ground === 'solid' && style === 'pills' ? 0.84 : 0.92) }), 2, true);
     return cells.map((c, i) => {
       const cy = c.y + c.h / 2,
         cx = c.x + inset + size / 2;
@@ -190,14 +197,20 @@ function highlightSheet(S, key, style) {
   const stackOf = (cells, centred) => {
     const ch = Math.min(...cells.map((c) => c.h)),
       cw = Math.min(...cells.map((c) => c.w)),
-      pad = Math.min(ch * 0.12, cw * 0.09, u * 0.04),
-      size = Math.min(ch * 0.27, cw * 0.3, u * 0.12),
-      fit = fitTexts(cells, u * 0.06, u * 0.028, (c) => ({ w: c.w - 1.7 * pad, h: c.h - 2.5 * pad - size }), 2);
+      pad = Math.min(ch * 0.12, cw * 0.075, u * 0.034),
+      size = Math.min(ch * 0.3, cw * 0.3, u * 0.12),
+      fit = fitTexts(cells, u * 0.06, u * 0.028, (c) => ({ w: c.w - 1.7 * pad, h: c.h - 2.5 * pad - size }), 3);
+    // symbol and text stand in the middle of the cell, all titles of a row on one line
+    const lift = new Map();
+    cells.forEach((c, i) => {
+      const t = fit.t[i];
+      lift.set(c.y, Math.min(lift.get(c.y) ?? 1e9, Math.max(pad, (c.h - size - pad * 0.55 - t.tall - t.gap - t.low) / 2)));
+    });
     return cells.map((c, i) => {
       const t = fit.t[i],
         x = centred ? c.x + c.w / 2 : c.x + pad,
         cx = centred ? x : x + size / 2,
-        top = c.y + pad,
+        top = c.y + lift.get(c.y),
         cy = top + size + pad * 0.55 + (t.tall + t.gap + t.low) / 2;
       let b = box(c.x, c.y, c.w, c.h, Math.min(u * 0.045, ch * 0.16), tone, edge);
       b += box(cx - size / 2, top, size, size, size * (centred ? 0.32 : 0.5), centred ? main : tone2);
@@ -339,12 +352,17 @@ function deviceSheet(S, key, style) {
     gap = u * 0.03,
     cells = rowCells(info, X, Y, W, H, most, gap),
     cw = Math.min(...cells.map((c) => c.w)),
-    ch = cells[0].h,
-    z = sizeFor(Math.min(ch * 0.095, u * 0.07), cw * 0.9),
+    full = cells[0].h,
+    z = sizeFor(Math.min(full * 0.095, u * 0.07), cw * 0.9),
     also = info.some((i) => i.also),
     foot = z * (also ? 3.1 : 2.3) + (style === 'atlas' ? z * 0.35 : 0),
     panel = style !== 'lineup',
-    tall = ch - foot - (panel ? ch * 0.07 : ch * 0.02);
+    air = panel ? 0.07 : 0.02,
+    // where the width limits the phones, the cells end above them instead of standing half empty
+    reach = Math.max(...info.map((i) => { const p = i.q.photo?.w > 0 ? i.q.photo : { w: 0.8, h: 1 }; return (p.h * cw * 0.84) / p.w; })),
+    tall = Math.min(full - foot - full * air, reach * 1.14),
+    ch = tall + foot + full * air;
+  for (const c of cells) c.y += (full - ch) / 2;
   if (style === 'lineup')
     for (const y of new Set(cells.map((c) => c.y))) s += box(X, y + ch - foot, W, Math.max(1, u * 0.003), 0, K.paint([[0, main, 0], [0.5, main, 1], [1, main, 0]]));
   cells.forEach((c) => {

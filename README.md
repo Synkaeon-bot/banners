@@ -23,9 +23,9 @@ The phone pictures are product pictures of the makers and belong to them.
 
 ## Choosing a design
 
-The editor offers 82 designs. Penumbra is the default. **Signature** contains 24 presets including 10 phone compositions. Use **Browse** beside Background to pick one of 19 scenes. Select a chrome or monochrome logo finish. Each style has a look of its own in `presets.js`: colour and font. The version always stands in the digits of the logo; words after it, such as "Beta 3", stand smaller beside them. Picking a style restores it and clears earlier changes to that style; one Undo brings them back, and **Reset** returns to it at any time. The monochrome paths in `mono.js` come from the Synkaeon Android drawable assets. **Phone** shows 19 layouts including All devices. **No phone** shows the other 63. Camera-ready images are matched by codename. Changing the device name manually or selecting an entry without a matching photo substitutes the Synkaeon mark.
+The editor offers 82 designs. Penumbra is the default. **Signature** contains 24 presets including 10 phone compositions. Use **Browse** beside Background to pick one of 19 scenes. Select a chrome or monochrome logo finish. Each style has a look of its own in `presets.js`: colour and font. The version always stands in the digits of the logo; words after it, such as "Beta 3", stand smaller beside them. Picking a style restores it and clears earlier changes to that style; one Undo brings them back, and **Reset** returns to it at any time. The monochrome paths in `mono.js` come from the Synkaeon Android drawable assets. **Phone** shows all layouts with a phone, **No phone** the others. Camera-ready images are matched by codename. Changing the device name manually or selecting an entry without a matching photo substitutes the Synkaeon mark.
 
-The Cinema and Metal groups use luminous scenes and reflective type. Material uses flat geometric artwork. The space and metal backgrounds are WebP files in `assets/images/backgrounds`. The wordmark, version, tag and device remain independent SVG elements. Select the arrow beside Save PNG for SVG or for a long-press PNG preview.
+The Cinema and Metal groups use luminous scenes and reflective type. Material uses drawn artwork. The space and metal backgrounds are WebP files in `assets/images/backgrounds`. The wordmark, version, tag and device remain independent SVG elements. Select the arrow beside Save PNG for SVG or for a long-press PNG preview.
 
 The eight Highlights designs accept up to 12 entries. Devices includes All devices, Showroom, Device atlas and Device index. Each uses the published OTA lineup. All titles on a banner have one size, and so have all descriptions. When many long entries do not fit, the descriptions go first, then titles are shortened. Check the preview before publishing.
 
@@ -57,7 +57,7 @@ After a change to a script or the style sheet, raise `?v=` in `index.html` and t
 - `tests/check.html` draws every style in all nine sizes, dark and light, with ordinary and difficult data. It also makes sure that nothing lies over or under a phone and that logo, version and texts do not touch. Expected: 13,284 pictures and an empty `errors` list.
 - `tests/check.html?fonts` draws every style in every font. Expected: no errors.
 
-Both check positions and text edges. Look at the pictures as well, above all light mode and the tall sizes. `main` is the live site, so try changes on a branch.
+Both check positions and text edges. They cannot judge looks: export the changed styles in 4K and look at each one large, also in light mode and the tall sizes. `main` is the live site, so try changes on a branch.
 
 ## Links
 

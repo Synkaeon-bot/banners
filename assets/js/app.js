@@ -1095,7 +1095,12 @@ $('projectFile').onchange = async (e) => {
     v = (k) => q.get(k) || '';
   const low = (o, x) =>
     Object.keys(o).find((k) => k.toLowerCase() === x.toLowerCase().replace(/[-_+]/g, ' '));
-  const legacy = { petals: 'Phone', bloom: 'Crossfade' };
+  // links to styles that no longer exist lead to a close one
+  const legacy = {
+    petals: 'Phone', bloom: 'Ripple', 'shape-galaxy': 'Galaxy mark', 'solar-system': 'Orbit', warp: 'Comet', constellation: 'Stardust',
+    'moon-phases': 'Moonrise', 'binary-suns': 'Eclipse', 'chrome-wave': 'Silverline', machined: 'Titanium', kaleidoscope: 'Prism core',
+    blocks: 'Prism core', 'type-wall': 'Poster', 'big-number': 'Obsidian', glitch: 'Optical glass', dots: 'Titanium', ticket: 'Poster',
+  };
   st.style =
     low(LAYOUT, v('style')) ||
     (Object.hasOwn(legacy, v('style').toLowerCase()) ? legacy[v('style').toLowerCase()] : null) ||

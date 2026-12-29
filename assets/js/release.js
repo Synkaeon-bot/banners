@@ -39,48 +39,29 @@ const plates = {
   'Spiral galaxy': 'quasar',
   'Liquid alloy': 'alloy',
   Supernova: 'plume',
-  'Binary suns': 'limb',
   Starlanes: 'drift',
   'Deep field': 'relay',
   Titanium: 'fold',
   'Silver disc': 'foundry',
-  'Chrome wave': 'alloy',
-  Machined: 'fold',
   Platinum: 'vault',
   Spectrum: 'glass',
-  Crossfade: 'glass',
   Ripple: 'stage',
-  Kaleidoscope: 'prism',
-  Wavelength: 'polar',
-  Confetti: 'quasar',
-  Switchboard: 'fold',
-  Pinwheel: 'foundry',
-  Terraces: 'alpine',
   'Studio glow': 'polar',
   'Stage lights': 'equinox',
   Record: 'foundry',
   Blueprint: 'relay',
   Orbit: 'saturn',
-  'Shape galaxy': 'quasar',
-  'Solar system': 'saturn',
   Horizon: 'perigee',
-  Constellation: 'relay',
   Eclipse: 'limb',
-  'Moon phases': 'perigee',
   Comet: 'drift',
   'Black hole': 'accretion',
   Planets: 'saturn',
   Rocket: 'relay',
   'Retro sun': 'alpine',
   Halo: 'stage',
-  Warp: 'drift',
-  Pulse: 'glass',
   Aurora: 'polar',
   Poster: 'plume',
   Split: 'glass',
-  Blocks: 'fold',
-  'Shape grid': 'prism',
-  Ticket: 'alpine',
 };
 const fullBleed = {
   Orbit: 'trace',
@@ -120,7 +101,6 @@ for (const [name, key] of Object.entries(plates)) {
         art =
           box(0, 0, w, h, 0, R.light ? R.p[95] : R.p[4]) +
           spot(w * (wide ? 0.78 : 0.5), h * 0.45, big * 0.52, R.light ? R.p[80] : R.p[30], 0.95) +
-          spot(w * 0.98, h * 1.02, big * 0.42, R.light ? R.t[80] : R.t[30], 0.75) +
           spot(0, h * 0.02, big * 0.36, R.light ? R.p[87] : R.p[20], 0.9);
       return defs + art + draw({ ...S, plate: true });
     };

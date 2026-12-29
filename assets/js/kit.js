@@ -246,24 +246,6 @@ const ART = {
       shape('burst', x + 330 * k, y + 345 * k, 48 * k, R.c1)
     );
   },
-  galaxy(S, x, y, r) {
-    const { R } = S, rand = seedr(701);
-    let body = '';
-    // A projected spiral with six irregular dust lanes and a luminous core.
-    for (let arm = 0; arm < 6; arm++) {
-      let path = '';
-      for (let j = 0; j < 86; j++) {
-        const t = j / 85, d = 7 + 89 * t, a = arm * Math.PI / 3 + 3.9 * Math.sqrt(t);
-        const px = N(d * Math.cos(a)), py = N(d * Math.sin(a) * 0.69);
-        path += (j ? 'L' : 'M') + px + ' ' + py;
-        if (j % 2) body += circ(px + (rand() - 0.5) * 14, py + (rand() - 0.5) * 11,
-          0.28 + rand() * 0.97, j % 7 ? R.c2 : R.acc);
-      }
-      body += traceLine(path, arm % 2 ? R.c2 : R.ink, arm % 2 ? 0.63 : 1.25);
-    }
-    body += circ(0, 0, 10, R.acc) + circ(0, 0, 5.6, R.p[98]);
-    return plateAt(x, y, r, body, -32);
-  },
   halo(S, x, y, r) {
     const { R } = S;
     let body = circ(0, 0, 93, R.p[6]);
@@ -275,44 +257,6 @@ const ART = {
     }
     body += ring(0, 0, 96, R.c2, 0.45) + circ(68, -68, 3.2, R.acc);
     return plateAt(x, y, r, body) + markInstead(S, x, y, r * 0.78, r * 0.48);
-  },
-  system(S, x, y, r) {
-    const { R } = S;
-    const orbitColor = R.light ? R.p[40] : R.p[80];
-    let body = '';
-    for (const [dist, angle, radius, color] of [
-      [27, 0.4, 2.3, R.c2], [39, 4.1, 4.6, R.acc], [53, 2.75, 5.2, R.c3],
-      [69, 5.5, 8.5, R.c1], [88, 1.8, 10.7, R.acc2], [102, 3.57, 4.2, R.c2],
-    ]) {
-      const a = dist * Math.cos(angle), b = dist * 0.69 * Math.sin(angle);
-      body += `<ellipse rx="${dist}" ry="${dist * 0.69}" fill="none" stroke="${orbitColor}" opacity=".64" stroke-width=".64"/>`;
-      body += circ(a, b, radius, color) + plane(`M${a} ${b-radius}a${radius} ${radius} 0 0 1 0 ${2*radius}Q${a+radius*0.8} ${b} ${a} ${b-radius}`, R.p[30]);
-      if (dist === 88) body += traceLine('M-30 58Q-18 69 0 58', R.c2, 1.45);
-    }
-    body += ring(0, 0, 16, R.acc, 0.7) + circ(0, 0, 13, R.acc) + circ(-2, -2, 9.8, R.acc2);
-    return plateAt(x, y, r, body, -35);
-  },
-  warp(S, x, y, r) {
-    const { R } = S,
-      q = seedr(77);
-    let s = '';
-    for (let i = 0; i < 120; i++) {
-      const a = i * 2.39996 + q() * 0.12,
-        e = r * (0.52 + 1.25 * q() ** 0.8),
-        l = r * (0.06 + 0.26 * q()) * (e / r),
-        w = r * (0.01 + 0.024 * q()) * (0.5 + e / r),
-        c = [R.c1, R.c2, R.c3, R.c4, R.acc, R.light ? R.c5 : R.p[90]][i % 6];
-      const X = x + e * Math.cos(a),
-        Y = y + e * Math.sin(a);
-      if (!S.keep || !S.keep(X + (l * Math.cos(a)) / 2, Y + (l * Math.sin(a)) / 2, l / 2))
-        s += `<line x1="${N(X)}" y1="${N(Y)}" x2="${N(X + l * Math.cos(a))}" y2="${N(Y + l * Math.sin(a))}" stroke="${c}" stroke-width="${N(w)}" stroke-linecap="round"/>`;
-    }
-    return (
-      s +
-      shape('burst', x, y, r * 1.0, R.c5, 4) +
-      shape('cookie12', x, y, r * 0.74, '#0b0a0f') +
-      logo('mark', x - r * 0.28, y - r * 0.161, r * 0.56, R, S.logo)
-    );
   },
   horizon(S, x, y, r) {
     const { R, w, h } = S,
@@ -336,38 +280,6 @@ const ART = {
       hill(b + (h - b) * 0.28, r * 0.09, 3.3, R.c4) +
       hill(b + (h - b) * 0.58, r * 0.08, 5.6, R.light ? R.on1 : R.p[20])
     );
-  },
-  stars(S, x, y, r) {
-    const { R } = S,
-      L = LOGO.mark,
-      k = (r * 1.75) / L.w,
-      P = L.corners.map(([a, b]) => [x + (a - L.w / 2) * k, y + (b - L.h / 2) * k]);
-    const q = seedr(5);
-    let s = '';
-    for (let i = 0; i < 46; i++)
-      s += circ(
-        x + r * 2.1 * (q() - 0.5) * 1.1,
-        y + r * 2.1 * (q() - 0.5),
-        r * (0.006 + 0.012 * q()),
-        R.light ? R.c1 : R.p[40],
-      );
-    s += `<path d="M${P.map((p) => p.map(N).join(' ')).join('L')}Z" fill="${R.bg2}" stroke="${R.light ? R.c2 : R.c4}" stroke-width="${N(r * 0.016)}" stroke-linejoin="round"/>`;
-    L.parts.forEach((p, j) => {
-      const Q = p.map(([a, b]) => [x + (a - L.w / 2) * k, y + (b - L.h / 2) * k]);
-      s += `<path d="M${Q.map((p) => p.map(N).join(' ')).join('L')}Z" fill="${j ? (S.logo === 'original' ? '#a79eff' : R.c3) : '#e9eaef'}"/>`;
-    });
-    P.forEach(
-      (p, i) =>
-        (s += shape(
-          ['sunny', 'circle', 'burst', 'cookie7'][i % 4],
-          p[0],
-          p[1],
-          r * (i % 3 ? 0.055 : 0.115),
-          i % 4 === 0 ? R.acc : R.light ? R.c4 : R.c1,
-          i * 20,
-        )),
-    );
-    return s;
   },
   eclipse(S, x, y, r) {
     const { R } = S;
@@ -395,35 +307,6 @@ const phone = (S, cx, cy, H, maxW = 1e9) => {
   return markInstead(S, cx, cy, Math.min(maxW, H * 0.86), H * 0.64);
 };
 Object.assign(ART, {
-  moons(S, x, y, r) {
-    const { R } = S;
-    let s = ring(x, y + r * 0.55, r * 1.12, R.light ? R.bg3 : R.p[20], r * 0.02);
-    [-68, -34, 0, 34, 68].forEach((a, i) => {
-      const X = x + r * 1.12 * Math.sin(a * rad),
-        Y = y + r * 0.55 - r * 1.12 * Math.cos(a * rad),
-        q = i === 2 ? r * 0.36 : r * 0.19;
-      s +=
-        circ(X, Y, q, i === 2 ? R.acc2 : R.c1) +
-        (i === 2
-          ? circ(X - q * 0.3, Y - q * 0.25, q * 0.16, R.acc) +
-            circ(X + q * 0.28, Y + q * 0.2, q * 0.24, R.acc) +
-            circ(X - q * 0.1, Y + q * 0.55, q * 0.1, R.acc)
-          : clip(
-              `<circle cx="${N(X)}" cy="${N(Y)}" r="${N(q * 1.02)}"/>`,
-              circ(
-                X + (i < 2 ? -1 : 1) * q * [0.55, 1.05, 0, 1.05, 0.55][i],
-                Y,
-                q * 1.02,
-                R.light ? R.on1 : R.p[20],
-              ),
-            ));
-    });
-    return (
-      s +
-      shape('cookie12', x, y + r * 0.52, r * 0.86, '#0b0a0f') +
-      logo('mark', x - r * 0.32, y + r * 0.52 - r * 0.184, r * 0.64, R, S.logo)
-    );
-  },
   comet(S, x, y, r) {
     const { R } = S,
       q = seedr(12);
@@ -459,19 +342,6 @@ Object.assign(ART, {
       shape('sunny', x + r * 0.98, y - r * 0.78, r * 0.24, R.acc)
     );
   },
-  grid(S, x, y, r) {
-    const { R } = S;
-    // Modular print studies. Each quadrant explores a different geometric construction.
-    let body = box(-92, -92, 184, 184, 12, R.p[10]);
-    for (let i = 0; i < 7; i++) {
-      body += ring(-45, -45, 5 + i * 4.85, R.c1, 2.4);
-      body += traceLine(`M${10 + i * 8} -12l22 -66`, R.acc, 3.5);
-      body += box(-78 + i * 9, 12, 5.1, 66 - i * 6.5, 0, R.c3);
-      body += plane(`M12 78V${12+i*9}L${78-i*9} 78Z`, i % 2 ? R.p[10] : R.p[95]);
-    }
-    body += traceLine('M-82 0H82M0 -82V82', R.p[40], 0.64);
-    return plateAt(x, y, r, body);
-  },
   retro(S, x, y, r) {
     const { R } = S;
     const [sky, dusk] = gradient([[0, R.acc2], [0.44, R.acc], [1, R.c3]], false, true);
@@ -492,21 +362,6 @@ Object.assign(ART, {
     return sky + '<g transform="translate(' + N(x) + ' ' + N(y) + ') scale(' + r / 105 + ')">' +
       ring(0, 0, 103, R.acc, 1.4) + clip(circ(0, 0, 99, '#000'), art) +
       shape('spark', 77, -75, 30, R.ink, 9) + shape('spark', 56, -94, 10, R.ink) + '</g>';
-  },
-  pulse(S, x, y, r) {
-    const { R } = S;
-    let body = '';
-    for (let i = -24; i <= 24; i++) {
-      const a = Math.abs(i);
-      const amplitude = 4 + 70 * Math.exp(-((a - 4) ** 2) / 9) + 25 * Math.exp(-((a - 13) ** 2) / 13);
-      const mid = 10 * Math.sin(i * 0.48);
-      const color = a < 3 ? R.acc : a < 7 ? R.ink : a < 13 ? R.c2 : R.c3;
-      body += box(i * 4 - 1.19, mid - amplitude, 2.38, 2 * amplitude, 1.19, color);
-    }
-    for (const side of [-1, 1])
-      for (let i = -12; i <= 12; i++)
-        body += box(i * 8 - 0.39, side * 91, 0.78, i % 4 ? 1.6 : 4.3, 0, R.c2);
-    return plateAt(x, y, r, body);
   },
   aurora(S, x, y, r) {
     const { R } = S,
@@ -579,38 +434,28 @@ Object.assign(ART, {
       plane('M0 6L4 36L0 45L-4 36Z', R.p[40]) + ring(0, 0, 96, R.c3, 0.58);
     return plateAt(x, y, r, art, 37);
   },
-  blocks(S, x, y, r) {
-    const { R } = S;
-    let body = '';
-    // Orthographic block study, back-to-front in increasing depth.
-    const elevations = [[3, 2, 1], [2, 1, 2], [1, 2, 3]];
-    for (let i = 0; i < 3; i++)
-      for (let j = 0; j < 3; j++) {
-        const X = (i - j) * 32, Y = (i + j) * 17 - 15, z = elevations[i][j] * 20;
-        const high = i === 1 && j === 1;
-        body += `<g transform="translate(${X} ${Y-z})">` +
-          plane(`M-30 0L0 16v${z}l-30 -16Z`, high ? R.accDeep : R.p[40]) +
-          plane(`M30 0L0 16v${z}l30 -16Z`, high ? R.accInk : R.p[20]) +
-          plane('M-30 0L0 -16L30 0L0 16Z', high ? R.acc : i === j ? R.p[95] : R.c1) + '</g>';
-      }
-    return plateAt(x, y, r, body);
-  },
 });
 
 const GROUPS = {
   Space: [
     'Orbit',
-    'Shape galaxy',
-    'Solar system',
     'Horizon',
-    'Constellation',
     'Eclipse',
-    'Moon phases',
     'Comet',
     'Black hole',
     'Planets',
     'Rocket',
     'Retro sun',
+    'Comet core',
+    'Moon core',
+    'Ring core',
+    'Galaxy slash',
+    'Gravity slash',
+    'Nebula slash',
+    'Polar slash',
+    'Summit slash',
+    'Galaxy mark',
+    'Polar mark',
   ],
   Highlights: [
     'List',
@@ -620,9 +465,9 @@ const GROUPS = {
     'Terminal',
     'Tiles',
   ],
-  Phone: ['Phone', 'Phone orbit', 'Phone and highlights', 'All devices'],
-  Boot: ['Halo', 'Warp', 'Pulse', 'Aurora', 'Black hole', 'Terminal'],
-  Bold: ['Poster', 'Obsidian', 'Titanium', 'Split', 'Blocks', 'Shape grid', 'Ticket'],
+  Phone: ['Phone', 'Phone orbit', 'Nebula phone', 'Comet phone', 'Saturn phone', 'Alloy phone', 'Phone and highlights', 'All devices'],
+  Boot: ['Halo', 'Aurora', 'Black hole', 'Terminal'],
+  Bold: ['Poster', 'Obsidian', 'Titanium', 'Lava slash', 'Lava mark', 'Comet core', 'Split'],
 };
 // own colour: CIE LCh tones, pulled into sRGB
 const lch = (L, C, h) => {
@@ -814,6 +659,16 @@ function version(
   if (!v) return '';
   return `<g data-edit="version" data-text="${esc(v)}">${versionArt(S, x, cy, w, h, v, a, ink, accent, tag)}</g>`;
 }
+// The metal of the version from dark to light, in many small steps: with few, the eye sees an edge at each of them
+const mixHex = (a, b, t) =>
+  '#' + [1, 3, 5].map((i) => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - t) + parseInt(b.slice(i, i + 2), 16) * t).toString(16).padStart(2, '0')).join('');
+const metalStops = (R) => {
+  // a curve through three colours has no corner, and the middle stays as strong as the colour of the style
+  const [a, b, c] = R.light ? [R.p[20], R.p[50], R.p[60]] : [mixHex(R.p[60], '#000000', 0.18), R.p[70], mixHex(R.p[80], '#ffffff', 0.55)];
+  return Array.from({ length: 13 }, (_, i) => [i / 12, mixHex(mixHex(a, b, i / 12), mixHex(b, c, i / 12), i / 12)]);
+};
+const brightStops = (R) =>
+  Array.from({ length: 9 }, (_, i) => [i / 8, R.light ? mixHex(R.p[20], R.p[10], i / 8) : mixHex('#ffffff', R.p[80], (i / 8) ** 3 * 0.45)]);
 // Digits as in the logo; words after them ("Beta 3") stand smaller beside them. A version that starts with a word is text.
 function versionArt(S, x, cy, w, h, v, a, ink, accent, tag) {
   const m = /^([\d.]*\d)\s*(.*)$/.exec(v);
@@ -830,8 +685,10 @@ function versionArt(S, x, cy, w, h, v, a, ink, accent, tag) {
     W = H * (ratio + extra),
     X = a === 'middle' ? x - W / 2 : a === 'end' ? x - W : x - digitInset(m[1][0]) * H;
   const mark = tag && !word && w - W > h * 0.44 && H > 0.86 * h;
+  const [def, metal] = gradient(metalStops(S.R));
   return (
-    digits(m[1], X, cy - H / 2, H, ink, accent).svg +
+    def +
+    digits(m[1], X, cy - H / 2, H, ink, accent === S.R.c1 || accent === S.R.c5 ? metal : accent).svg +
     (word ? `<g style="font-style:italic">${T(X + H * (ratio + 0.03), cy + H / 2, H * 0.32, word, accent, type)}</g>` : '') +
     (mark ? shape('spark', X + W + h * 0.215, cy - h * 0.31, h * 0.35, S.R.acc, 9) : '')
   );
@@ -1008,7 +865,7 @@ function framed(art, { factor = 1, offset = 0 } = {}) {
     if (art === ART.horizon && wide) {
       const sky = art({ ...S, h: h * 1.08 }, x, y, r * 0.96);
       content = sky;
-    } else if ([ART.warp, ART.pulse, ART.system, ART.galaxy, ART.horizon].includes(art)) {
+    } else if (art === ART.horizon) {
       if (!wide && art === ART.horizon) {
         const [X, Y, W, H] = zone;
         content = clip(box(X, Y, W, H, w * 0.06, '#000'), content);
@@ -1019,35 +876,25 @@ function framed(art, { factor = 1, offset = 0 } = {}) {
 }
 const PLAIN = {
   Orbit: ART.orbit,
-  'Shape galaxy': ART.galaxy,
   Halo: ART.halo,
-  'Solar system': ART.system,
-  Warp: ART.warp,
   Horizon: ART.horizon,
-  Constellation: ART.stars,
   Eclipse: ART.eclipse,
-  'Moon phases': ART.moons,
   Comet: ART.comet,
   'Black hole': ART.hole,
-  'Shape grid': ART.grid,
   'Retro sun': ART.retro,
-  Pulse: ART.pulse,
   Aurora: ART.aurora,
   Planets: ART.planets,
   Rocket: ART.rocket,
-  Blocks: ART.blocks,
 };
 const LAYOUT = {};
 for (const [key, fn] of Object.entries(PLAIN)) {
   const factor =
     {
       Orbit: 0.79,
-      'Moon phases': 0.84,
       Aurora: 0.91,
       Planets: 0.91,
       'Retro sun': 0.94,
       'Black hole': 0.94,
-      'Shape galaxy': 1.08,
     }[key] || 1;
   HOLDS_PHONE.add(key);
   LAYOUT[key] = framed(fn, { factor });
@@ -1188,92 +1035,18 @@ LAYOUT.Split = (S) => {
   return s + coverText(S, true);
 };
 // Full-width units on tighter canvases avoid type running into the lobes.
-LAYOUT.Ticket = (S) => {
-  const { u, w, h, wide, R, d } = S,
-    m = u * 0.067,
-    X = w - m,
-    Y = h - m,
-    W = w - 2 * m,
-    H = h - 2 * m;
-  const cut = wide ? m + W * 0.656 : m + H * 0.621,
-    n = u * 0.036,
-    A = wide ? cut - m : W,
-    B = wide ? H : cut - m;
-  const ink = R.p[10],
-    muted = R.p[30],
-    paper = R.light ? '#fff' : R.p[90];
-  const x = m + u * 0.058,
-    y = m + u * 0.06;
-  let s =
-    shape('cookie9', w * 0.037, h * 0.962, u * 0.78, R.c3, 5) +
-    shape('sunny', w * 0.935, h * 0.074, u * 0.397, R.acc, 7);
-  s += box(m, m, W, H, u * 0.052, paper);
-  const punch = (a, b) => circ(a, b, n, R.bg);
-  s += wide ? punch(cut, m) + punch(cut, Y) : punch(m, cut) + punch(X, cut);
-  const dash = wide ? [cut, m + n * 1.65, cut, Y - 1.65 * n] : [m + n * 1.65, cut, X - n * 1.65, cut];
-  s += `<line x1="${dash[0]}" y1="${dash[1]}" x2="${dash[2]}" y2="${dash[3]}" stroke="${R.c3}" stroke-width="${u * 0.0055}" stroke-dasharray="0 ${u * 0.019}" stroke-linecap="round"/>`;
-  const room = A - 2 * (x - m);
-  s += wordmark(S, x, m + B * 0.137, Math.min(room * 0.685, u * 0.493));
-  const star = Math.min(B * 0.31, A * 0.21);
-  s +=
-    shape('cookie9', x + room - star / 2, m + B * 0.385, star, R.p[70], 13) +
-    glyph('updater', x + room - star / 2, m + B * 0.385, star * 0.49, ink, R.p[40]);
-  s += d.version
-    ? version(S, x, m + B * 0.38, room - star * 1.21, B * 0.265, { ink })
-    : headline(S, x, m + B * 0.42, room - star * 1.21, B * 0.3, 'start', ink);
-  s += label(x, m + B * 0.65, room, B * 0.088, d.version ? d.title : '', ink, heavy, 2, 0.76);
-  function field(x, cy, max, key, value, z) {
-    if (!value) return '';
-    return (
-      label(x, cy - z * 0.668, max, z * 0.747, key.toUpperCase(), muted, { wg: 680, ls: 0.07 }) +
-      label(x, cy + z * 0.657, max, z, value, ink, { wg: 735 })
-    );
-  }
-  const small = Math.min(B * 0.061, room * 0.062);
-  s +=
-    field(x, m + B * 0.853, room * 0.507, 'Device', firstDevice(d), small) +
-    field(x + room * 0.55, m + B * 0.853, room * 0.45, 'System', d.tag, small);
-  const stub = wide ? X - cut : Y - cut;
-  const L = wide ? cut + 0.05 * u : x,
-    F = wide ? stub - 0.103 * u : room * 0.475,
-    z = Math.min(u * 0.048, stub * 0.128);
-  if (wide) {
-    const items = [
-      ['Codename', d.codename],
-      ['Date', d.date],
-      ['Maintainer', d.maintainer],
-    ].filter((i) => i[1]);
-    items.forEach(([a, b], i) => (s += field(L, m + H * (0.149 + i * 0.175), F, a, b, z)));
-    s += markInstead(S, L + F / 2, m + H * (items.length ? 0.781 : 0.5), F * 0.86, H * 0.28);
-  } else {
-    s +=
-      field(L, cut + stub * 0.287, F, 'Codename', d.codename, z) +
-      field(L, cut + stub * 0.704, F, 'Date', d.date, z);
-    s += field(L + room * 0.525, cut + stub * 0.287, F, 'Maintainer', d.maintainer, z);
-    s += markInstead(S, L + room * 0.763, cut + stub * 0.699, F * 0.87, stub * 0.334);
-  }
-  return s;
-};
 const collection = {
   Cinema: [
     'First light',
     'Spiral galaxy',
     'Liquid alloy',
     'Supernova',
-    'Binary suns',
     'Starlanes',
     'Deep field',
   ],
-  Metal: ['Titanium', 'Silver disc', 'Chrome wave', 'Machined', 'Platinum', 'Spectrum'],
+  Metal: ['Titanium', 'Silver disc', 'Disc core', 'Prism core', 'Alloy slash', 'Platinum', 'Spectrum'],
   Material: [
-    'Crossfade',
     'Ripple',
-    'Kaleidoscope',
-    'Wavelength',
-    'Confetti',
-    'Switchboard',
-    'Pinwheel',
-    'Terraces',
   ],
 };
 const product = ['Studio glow', 'Stage lights', 'Record', 'Blueprint'];
@@ -1562,6 +1335,7 @@ for (const name of [...Object.values(collection).flat(), ...product]) {
   HOLDS_PHONE.add(name);
   LAYOUT[name] = (S) => scenic(S, name);
 }
+collection.Material.push('Halo', 'Retro sun', 'Rocket', 'Planets', 'Split');
 
 function render({
   layout = 'Orbit',
