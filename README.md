@@ -38,6 +38,8 @@ The eight Highlights designs accept up to 12 entries. Devices includes All devic
 - Text that comes from the release details is changed there, so it fits itself and holds for all styles. All other changes belong to the style and size in which they were made.
 - **Save project** in the menu beside Save PNG writes a file with everything, **Open project** brings it back. A link carries no manual changes.
 
+The editor and release banners share 31 [Google Material Symbols Rounded](https://github.com/google/material-design-icons/tree/master/symbols/web) from the 24px set. The original paths are embedded in `assets/js/data.js` under the existing editor keys and scaled from Google's 960-unit view box. See the [Apache 2.0 licence](assets/Material-Symbols-LICENSE.txt). No icon requests are made when rendering or exporting.
+
 How it works: `kit.js` and its relatives mark logos, texts, phones and highlights with `data-edit`. `edit.js` finds the rest in the finished drawing, wraps each element into `<g data-key>` and applies the changes, in the preview and in the saved file alike. A new style is editable without extra work.
 
 ## Fonts

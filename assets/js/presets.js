@@ -44,7 +44,7 @@ Horizon | Sunset | poppins
 Eclipse | Coral | exo-2
 Comet | Aqua | exo-2
 Black hole | Ember | play
-Retro sun | Sunset | aclonica
+Retro sun | Sunset | poppins
 Aurora | Mint | exo-2
 Planets | Sky | nunito
 Rocket | Ember | rubik

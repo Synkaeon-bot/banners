@@ -31,7 +31,7 @@ const SNAPSHOT=[
    },
    {
     "on": true,
-    "icon": "updater",
+    "icon": "bell",
     "title": "Update notifications show the changelog",
     "text": ""
    },
@@ -86,7 +86,7 @@ const SNAPSHOT=[
    },
    {
     "on": true,
-    "icon": "updater",
+    "icon": "bell",
     "title": "Update notifications show the changelog",
     "text": ""
    },

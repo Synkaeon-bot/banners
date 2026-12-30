@@ -204,36 +204,11 @@ const digits = (v, x, y, h, a, b) => {
     svg: `<g transform="translate(${N(x + (14 * h) / 100)} ${N(y)}) scale(${h / 100})" fill-rule="evenodd"><path d="${A}" fill="${a}"/><path d="${B}" fill="${b}"/></g>`,
   };
 };
-const glyph = (n, cx, cy, size, a, b) => {
-  const g = Object.hasOwn(GLYPH, n) ? GLYPH[n] : GLYPH.star,
-    P = g.flat(2),
-    X = P.map((p) => p[0]),
-    Y = P.map((p) => p[1]),
-    x0 = Math.min(...X),
-    x1 = Math.max(...X),
-    y0 = Math.min(...Y),
-    y1 = Math.max(...Y),
-    s = size / Math.max(x1 - x0, y1 - y0),
-    f = (ps) =>
-      ps
-        .map(
-          (p) =>
-            'M' +
-            p
-              .map(([x, y]) => N((x - (x0 + x1) / 2) * s + cx) + ' ' + N((y - (y0 + y1) / 2) * s + cy))
-              .join('L') +
-            'Z',
-        )
-        .join('');
-  return [
-    [g[0], a],
-    [g[1], b],
-  ]
-    .map(
-      ([p, c]) =>
-        `<path d="${f(p)}" fill="${c}" stroke="${c}" stroke-width="${N(2.2 * s)}" stroke-linejoin="round" fill-rule="evenodd"/>`,
-    )
-    .join('');
+// Material Symbols use a 960-unit em with a negative y origin.
+const glyph = (name, cx, cy, size, color) => {
+  const path = Object.hasOwn(GLYPH, name) ? GLYPH[name] : GLYPH.star;
+  return '<path d="'+path+'" fill="'+color+'" transform="translate('+
+    N(cx-size/2)+' '+N(cy+size/2)+') scale('+size/960+')"/>';
 };
 
 // ---- pictures: (S, cx, cy, r)  r is about half the size of the free area
@@ -749,11 +724,50 @@ const section = (x, y, w, h, content) => clip(box(x, y, w, h, 0, '#000'), conten
 
 // Portrait has three independent bands. There is no overlapping stack of
 // absolutely positioned labels sharing the bottom of the picture.
+function releaseStamp(K, x, y, W, h, a = 'start') {
+  const tag = clean(K.d.tag);
+  if (!tag) return '';
+  const face = { wg: 620, ls: -.012 };
+  const size = h * .48;
+  const width = Math.min(W, h * 1.42 + size * measure(tag, face));
+  const left = x - width * (a === 'middle' ? .5 : a === 'end' ? 1 : 0);
+  const icon = glyph("updater",left+h*.55,y,h*.64,K.deep);
+  return box(left,y-h/2,width,h,h/2,K.main) + icon +
+    label(left+h*.98,y,width-h*1.29,size,tag,K.deep,face,1,.3);
+}
+
 function coverText(S) {
   const { w, h, R, d, wide } = S;
   if (wide) {
     const K = heroKit(S, '', false);
-    return launchCopy(K, w * .054, w * .422, h * .055, h * .89);
+    const { layout } = S;
+    const leftArt = ['Retro sun','Rocket','Ripple'].includes(layout);
+    const centered = ['Halo','Retro sun','Platinum'].includes(layout);
+    const W = w * (layout === 'Split' ? .39 : .42);
+    const unit = Math.min(h, W * 1.12);
+    const left = w * (leftArt ? .535 : .053);
+    const x = centered ? left+W/2 : left, a = centered ? 'middle' : 'start';
+    const headline = firstDevice(d) || K.title;
+    const launch = firstDevice(d) ? K.title : '';
+    const logoWidth = unit * .53;
+    let s = '';
+    if (centered) {
+      s += K.mono(x,h*.145,logoWidth,a);
+      if (K.v) {
+        s += releaseMark(K,x,h*.306,W*.54,unit*.082,a);
+        for (const sign of [-1,1])
+          s += box(x+sign*W*.355-W*.063,h*.306,W*.126,unit*.003,1,K.main);
+      }
+    } else {
+      s += K.mono(x,h*.16,logoWidth);
+      s += releaseMark(K,x+logoWidth+unit*.054,h*.16,W-logoWidth-unit*.054,unit*.092);
+    }
+    const high = centered && K.v;
+    s += label(x,h*(high ? .484 : .428),W,unit*.19,headline,K.ink,{wg:760,ls:-.033,a},1,.24);
+    s += label(x,h*(high ? .646 : .611),W,unit*.085,launch,K.main,{wg:610,ls:-.01,a},1,.31);
+    if (['Rocket','Split','Ripple','Planets'].includes(layout))
+      return s + releaseStamp(K,x,h*.833,W,unit*.124,a);
+    return s + label(x,h*.844,W,unit*.065,clean(d.tag),K.soft,{wg:550,a},1,.36);
   }
   const sq = h / w < 1.12,
     tall = h / w > 1.5,
@@ -824,11 +838,11 @@ function framed(art, { factor = 1, offset = 0 } = {}) {
     if (S.plain) return art(S, w * 0.5, h * 0.5, Math.min(w, h) * 0.46 * factor);
     let x, y, r, zone;
     if (wide) {
-      x = w * (0.748 + offset);
+      x = w * (['Retro sun','Rocket'].includes(S.layout) ? .254 : .748 + offset);
       y = h * 0.5;
       r = Math.min(h * 0.466, w * 0.234) * factor;
       zone = [w * 0.49, 0, w * 0.51, h];
-      S.keep = (X, Y, z) => X - z < w * 0.5;
+      S.keep = (X, Y, z) => x < w/2 ? X+z > w*.5 : X-z < w*.5;
     } else if (sq) {
       x = w * 0.73;
       y = h * 0.413;
@@ -1052,7 +1066,7 @@ function scenic(S, name) {
   const photo = product.includes(name) || !!S.d.withPhone,
     material = collection.Material.includes(name),
     metal = collection.Metal.includes(name);
-  const x = wide ? w * 0.745 : w * 0.5,
+  const x = wide ? w * (material ? .25 : .745) : w * 0.5,
     y = wide ? h * 0.5 : h * 0.516,
     r = wide ? Math.min(h * 0.425, w * 0.215) : Math.min(w * 0.406, h * 0.212);
   const base = R.light ? R.p[95] : material ? R.bg : '#070812';
@@ -1147,9 +1161,16 @@ function scenic(S, name) {
     out += plateAt(x, y, r, surface, -21);
   } else {
     if (!R.light) glow(x, y, r * 1.75, R.p[30]);
-    if (name === 'Spectrum')
-      for (let j = 0; j < 17; j++)
-        out += `<path transform="translate(${x} ${y}) scale(${r * 0.88}) rotate(-22)" d="M-1 ${-0.69 + j * 0.08} Q-.35 -1 0 0 T1 ${0.69 - j * 0.067}" fill="none" stroke="${j % 2 ? R.acc : R.c3}" stroke-width=".048" stroke-linecap="round"/>`;
+    if (name === 'Spectrum') {
+      // A continuous waveform with open space between strands at the crossover.
+      const ribbon = paint([[0,R.c3],[.42,tint],[.72,R.acc],[1,R.c3]]);
+      for (let j = -7; j <= 7; j++) {
+        const t=j/7;
+        out += `<path transform="translate(${x} ${y}) scale(${r * .91}) rotate(-18)"
+          d="M-1 ${.44*t} C-.37 ${-1.5+.78*t} .37 ${1.5-.26*t} 1 ${.44*t}"
+          fill="none" stroke="${ribbon}" stroke-width=".029" stroke-linecap="round"/>`;
+      }
+    }
     else
       for (let i = 0; i < 10; i++)
         out += ring(x - r * 0.06, y, r * 0.95 * (1 - i * 0.076), i % 2 ? shine : silver, r * 0.073, `transform="rotate(${i * 15} ${x} ${y}) translate(${r * 0.12} 0)"`);
@@ -1234,7 +1255,7 @@ function render({
   uid = 0;
   FACE = Object.hasOwn(FONTS, face) ? face : DEFAULT_FACE;
   const R = roles(theme, mode);
-  const S = { w, h, R, d: data, logo: lk, plain, theme, mode, wide: w / h > 1.25, u: Math.min(w, h) };
+  const S = { layout, w, h, R, d: data, logo: lk, plain, theme, mode, wide: w / h > 1.25, u: Math.min(w, h) };
   const paint = plain && PLAIN[layout] ? framed(PLAIN[layout]) : LAYOUT[layout];
   const body = paint(S);
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${box(0, 0, w, h, 0, R.bg)}${section(0, 0, w, h, body)}</svg>`;
