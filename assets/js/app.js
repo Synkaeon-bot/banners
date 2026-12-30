@@ -318,7 +318,7 @@ $('photoFile').onchange = async (e) => {
   }
   pictureList(deviceOf(st.codename));
   await usePicture('own');
-  if (!phoneStyle()) notifyUser('Added. Choose a style from Phone to see it.');
+  if (!phoneStyle() && !st.withPhone) notifyUser('Added. Choose a style from Phone to see it.');
 };
 // ---- any other device, from the catalogue
 async function fillCatalog() {
@@ -622,7 +622,7 @@ function draw() {
   );
   const missing = rosterNames.includes(st.style)
     ? st.devices.some((d) => !d.photo)
-    : phoneStyle() && !st.photo;
+    : (phoneStyle() || st.withPhone) && !st.photo;
   const note = missing
     ? 'No picture of this phone yet · add your own'
     : uses && !o.data.items.length
@@ -643,7 +643,7 @@ function draw() {
     ...(st.scene && st.scene !== 'own' ? { scene: st.scene } : {}),
     ...(st.finish ? { finish: st.finish } : {}),
     ...(st.variant ? { photo: st.variant } : {}),
-    ...(st.withPhone ? { phone: 1 } : {}),
+    ...(st.withPhone ? { phone: 1 } : phoneDefault(st.style) ? { phone: 0 } : {}),
     ...(st.font !== PRESETS[st.style].font && st.font !== 'own' ? { font: st.font } : {}),
   });
   // while the devices are still loading, the link must keep the one it came with
@@ -668,7 +668,7 @@ function thumbs() {
         config = opts({ layout: name, w: 640, h: 360, prefix: 't' + i + '_' });
       if (name !== st.style) {
         Object.assign(config, { theme: look.color, face: look.font, mode: 'dark', logo: 'theme' });
-        Object.assign(config.data, { scene: '', finish: '', withPhone: false });
+        Object.assign(config.data, { scene: '', finish: '', withPhone: phoneDefault(name) });
       }
       loadFace(config.face)
         .catch(() => {})
@@ -689,6 +689,8 @@ function scrollButtons() {
 }
 // What belongs to a style, as opposed to what the banner says
 const LOOK = ['style', 'color', 'font', 'mode', 'logo', 'scene', 'finish', 'withPhone'];
+// Unlike mandatory handset layouts, Penumbra can still be switched to the emblem.
+const phoneDefault = (name) => name === 'Penumbra';
 const lookOf = (name) => ({
   ...PRESETS[name],
   style: name,
@@ -696,7 +698,7 @@ const lookOf = (name) => ({
   logo: 'theme',
   scene: '',
   finish: '',
-  withPhone: false,
+  withPhone: phoneDefault(name),
 });
 const isOwnLook = () => Object.entries(lookOf(st.style)).some(([k, value]) => st[k] !== value);
 let choosing = '';
@@ -737,7 +739,8 @@ $('lay').onscroll = window.onresize = () => {
 for (const id of ['prev', 'next'])
   $(id).onclick = () =>
     $('lay').scrollBy({ left: (id === 'next' ? 1 : -1) * $('lay').clientWidth * 0.82 });
-filters['No phone'] = Object.keys(LAYOUT).filter((k) => !GROUPS.Phone.includes(k));
+filters.Phone = [...Object.keys(LAYOUT).filter(phoneDefault), ...GROUPS.Phone];
+filters['No phone'] = Object.keys(LAYOUT).filter((k) => !filters.Phone.includes(k));
 for (const group of [
   'Featured',
   'Highlights',
@@ -1121,7 +1124,7 @@ $('projectFile').onchange = async (e) => {
     (/^[0-9a-f]{6}$/i.test(v('color')) ? '#' + v('color').toLowerCase() : st.color);
   if (['dark', 'light'].includes(v('mode'))) st.mode = v('mode');
   if (v('logo') === 'original') st.logo = 'original';
-  if (v('phone') === '1') st.withPhone = true;
+  if (['0', '1'].includes(v('phone'))) st.withPhone = v('phone') === '1';
   st.size = Object.keys(SIZES).find((s) => SIZES[s].join('x') === v('size')) || st.size;
   $('size').value = st.size;
   st.post = low(POSTS, v('post')) || st.post;

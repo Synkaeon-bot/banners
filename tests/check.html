@@ -64,6 +64,11 @@
         const twelve = {...beta, items:Array.from({length:12}, (_,i) => normal.items[i % normal.items.length])};
         const fixtures = [normal,stress,news,beta,one,twelve,...otherDevices];
         const errors = [];
+        if (!modelName({codename:'marble'}, [], {}).startsWith('POCO F5') ||
+            !modelName({codename:'myron',device:'myron'}, [], {}).startsWith('POCO F8 Ultra') ||
+            modelName({codename:'marble',device:'New model'}, [], {}) !== 'New model' ||
+            modelName({codename:'unknown'}, [], {unknown:['Catalogue name']}) !== 'Catalogue name')
+          errors.push('published device name fallback');
         const iconSample = parse('Highlights:\n- Update notifications show the changelog\n- See what’s new in your build from the Updater\n- Bubble notifications\nNotes:\n- Secret');
         if (iconSample.items.map(item => item.icon).join() !== 'bell,updater,freeform')
           errors.push('notification and updater symbols');

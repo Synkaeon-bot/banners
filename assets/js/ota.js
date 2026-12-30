@@ -277,10 +277,28 @@ async function describe(D) {
   if (image) pictures.push(PROJECTS.wiki + image);
   return Object.assign(D, { device: D.device || device, pictures, known: true, items: details({ chip, screen, hz, battery, year }), heading: 'Device details' });
 }
+// Published manifests can omit the model. Fill only the name, never replace
+// the live changelog with the catalogue's hardware specifications.
+function modelName(d, planned, catalog) {
+  const code = d.codename.toLowerCase();
+  const usable = name => name?.trim() && name.trim().toLowerCase() !== code;
+  const candidates = [d.device, SNAPSHOT.find(s => s.codename.toLowerCase() === code)?.device,
+    planned.find(p => p.codename.toLowerCase() === code)?.device];
+  const known = candidates.find(usable);
+  if (known) return nice(known.trim());
+  const key = Object.keys(catalog).find(k => k.toLowerCase() === code);
+  return key ? nice(catalog[key][0]) : d.codename;
+}
+
 // Everything the page offers: Synkaeon/OTA plus assets/data/planned.json. A build in OTA always wins.
 async function allDevices(list) {
   const planned = await get('assets/data/planned.json').catch(() => []);
   PHOTOS = await get('assets/data/photos.json').catch(() => ({}));
+  for (const d of list) {
+    if (!d.ready) continue;
+    d.device = modelName(d, planned, {});
+    if (d.device === d.codename) d.device = modelName(d, planned, await loadCatalog());
+  }
   for (const { codename, device, ...info } of planned) {
     let D = list.find((d) => d.codename.toLowerCase() === codename.toLowerCase());
     if (D?.ready) continue;
