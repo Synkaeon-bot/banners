@@ -618,6 +618,46 @@ function satellites(K, x, y, r) {
   return s;
 }
 
+// Anchor the actual product to the ledge in the lunar plate. Crop the sky
+// first on ultrawide canvases and keep the sunrise outside the phone.
+HEROES.lunar = (S, key, product) => {
+  const K = heroKit(S, key, product);
+  const { w, h, wide, u, light, deep, main, ink, soft, d } = K;
+  const square = !wide && h/w < 1.2;
+  const ground = h*(wide ? .82 : square ? .53 : .553);
+  const H = Math.max(w/2, ground/.81);
+  const x = w*(wide ? .688 : .482);
+  const X = Math.min(0, Math.max(w-2*H, x-1.34*H));
+  let s = box(0, 0, w, h, 0, deep);
+  if (K.key === key) {
+    s += `<image data-scene="${key}" href="${SCENES[key]}" x="${X}" y="${ground-H*.81}"
+      width="${2*H}" height="${H}" preserveAspectRatio="none"/>`;
+  } else s += K.scene(x/w, .44, 1, 'opacity="1"');
+  if (wide) {
+    s += K.wash([[0, deep, 1], [.31, deep, light ? .98 : .48], [.54, deep, 0]]);
+    if (light) s += K.wash([[0, deep, 1], [.41, deep, .95], [.57, deep, 0]]);
+  } else {
+    s += K.wash([[0, deep, 0], [.495, deep, 0], [.634, deep, 1], [1, deep, 1]], true);
+  }
+  if (K.hasPhone) {
+    const f=K.frame({x, bottom:ground, H:h*(wide ? .71:square ? .464 : .488), W:w*(wide ? .305 : .68)});
+    s += K.handset(f, {light : .105});
+  }
+  const left=w*(wide ? .058 : .073), W=w*(wide ? .43 : .854);
+  const unit = wide ? Math.min(u, W*1.12) : Math.min(w*.83, h*.48);
+  const top = wide ? 0 : h*.595, height = h-top;
+  const mark = Math.min(unit*.49, W*.58);
+  const by = top+height*.155;
+  s += K.mono(left, by, mark);
+  const dx=mark+unit*.044;
+  s += releaseMark(K, left+dx, by, W-dx, unit*.078);
+  const name = firstDevice(d);
+  s += label(left, top+height*.438, W, unit*.191, name || K.title, ink, {wg : 735, ls:-.037}, 1, .26);
+  if (name) s += label(left, top+height*.624, W, unit*.082, K.title, main, {wg : 580, ls:-.018}, 1, .3);
+  s += label(left, top+height*.845, W, unit*.062, clean(d.tag), soft, {wg : 520, ls:-.008}, 1, .35);
+  return K.done(s);
+};
+
 HEROES.home = (S, key, product) => {
   const K = heroKit(S, key, product);
   const { w, h, wide, light, deep } = K;
@@ -779,7 +819,7 @@ HEROES.studio = (S,key,product,name) => {
 
 // GROUPS.Phone determines which scenes use a handset.
 const CAST = `
-Penumbra home limb | Phone home stage | Cold forge slash fold | Moonrise panorama alpine | Spotlight podium vault
+Penumbra lunar lunar | Phone home stage | Cold forge slash fold | Moonrise panorama alpine | Spotlight podium vault
 Singularity titan accretion | Optical glass window glass | Equinox poster equinox | Obsidian window lava | Polar night panorama polar
 Lightbox slash glass | After dark titan quasar | Phone orbit studio perigee | Carbon slash fold | Monolith pedestal vault
 Event horizon emblem stage | Signal studio lava | Stardust titan quasar | Echo emblem fold | Meridian studio limb

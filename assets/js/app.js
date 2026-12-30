@@ -724,7 +724,7 @@ function button(id, v, fn) {
 }
 function styles() {
   $('lay').replaceChildren();
-  for (const name of filters[st.group]) {
+  for (const name of gallery[st.group]) {
     const b = button('lay', name, () => choose(name));
     b.innerHTML = '<div aria-hidden="true"></div><span>' + name + '</span>';
   }
@@ -739,17 +739,20 @@ $('lay').onscroll = window.onresize = () => {
 for (const id of ['prev', 'next'])
   $(id).onclick = () =>
     $('lay').scrollBy({ left: (id === 'next' ? 1 : -1) * $('lay').clientWidth * 0.82 });
-filters.Phone = [...Object.keys(LAYOUT).filter(phoneDefault), ...GROUPS.Phone];
-filters['No phone'] = Object.keys(LAYOUT).filter((k) => !filters.Phone.includes(k));
-for (const group of [
-  'Featured',
-  'Highlights',
-  'Devices',
-  'Signature',
-  'Phone',
-  'No phone',
-  ...Object.keys(filters).filter((g) => !['Phone', 'Highlights', 'Devices', 'Signature', 'Featured', 'No phone'].includes(g)),
-])
+// The renderer retains old names for bot links and saved projects. Only
+// these art-directed selections appear in the picker and Shuffle.
+const gallery = {
+  Featured: ['Penumbra','Spotlight','Moonrise','Phone and highlights','All devices',
+    'Spiral galaxy','Reflection','Launch log','Record','Singularity'],
+  Phone: ['Penumbra','Spotlight','Reflection','Carbon','After dark','Nebula phone',
+    'Stage lights','Record','Blueprint','Comet phone','Saturn phone','Phone and highlights'],
+  'No phone': ['Moonrise','Spiral galaxy','Singularity','Polar night','First light',
+    'Deep field','Aurora','Silverline','Obsidian','Horizon','Liquid alloy','Starlanes'],
+  Highlights: ['Phone and highlights','Launch log','Tiles','Terminal','Transmission'],
+  Devices: ['All devices','Showroom','Device atlas'],
+};
+const galleryGroup = name => Object.keys(gallery).find(g => gallery[g].includes(name)) || 'Featured';
+for (const group of Object.keys(gallery))
   button('groups', group, () => {
     st.group = group;
     styles();
@@ -886,9 +889,9 @@ $('add').onclick = () => {
 };
 $('lucky').onclick = () => {
   const rand = (a) => a[Math.floor(Math.random() * a.length)];
-  st.group = ['Phone', 'No phone'].includes(st.group) ? st.group : rand(Object.keys(filters));
+  st.group = ['Phone', 'No phone'].includes(st.group) ? st.group : rand(Object.keys(gallery));
   styles();
-  choose(rand(filters[st.group]));
+  choose(rand(gallery[st.group]));
 };
 let toastTimer;
 function notifyUser(s) {
@@ -984,7 +987,7 @@ Editor.start({
   restore: async (saved) => {
     await loadFace(saved.font).catch(() => {});
     Object.assign(st, saved);
-    if (!filters[st.group].includes(st.style)) st.group = Object.keys(filters).find((g) => filters[g].includes(st.style));
+    if (!gallery[st.group].includes(st.style)) st.group = galleryGroup(st.style);
     $('font').value = st.font;
     $('size').value = st.size;
     fields();
@@ -1084,7 +1087,7 @@ $('projectFile').onchange = async (e) => {
       offerOwnBackground();
     }
     const allowed = Object.fromEntries(Object.entries(p.state).filter(([k]) => k in st));
-    Object.assign(st, allowed, { group: Object.keys(filters).find((g) => filters[g].includes(p.state.style)) });
+    Object.assign(st, allowed, { group: galleryGroup(p.state.style) });
     mine = p.mine || null;
     if (mine) st.photo = mine;
     else if (st.variant) st.photo = await loadPhoto(deviceOf(st.codename), st.variant);
@@ -1128,7 +1131,7 @@ $('projectFile').onchange = async (e) => {
   st.size = Object.keys(SIZES).find((s) => SIZES[s].join('x') === v('size')) || st.size;
   $('size').value = st.size;
   st.post = low(POSTS, v('post')) || st.post;
-  st.group = Object.keys(filters).find((g) => filters[g].includes(st.style));
+  st.group = galleryGroup(st.style);
   await document.fonts.load('20px G').catch(() => {});
   await useFace(Object.hasOwn(FONTS, v('font')) ? v('font') : st.font).catch(() => {});
   $('v').style.setProperty('--aspect', SIZES[st.size][0] / SIZES[st.size][1]);

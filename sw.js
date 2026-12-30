@@ -1,7 +1,7 @@
 // Works offline with whatever was used before. This app's own files only: device data always comes live from Synkaeon/OTA.
 // Raise the number together with ?v= in index.html.
-const CACHE = 'synkaeon-banners-21';
-const V = '?v=21';
+const CACHE = 'synkaeon-banners-22';
+const V = '?v=22';
 const CORE = [
   'index.html',
   'assets/css/style.css' + V,
@@ -11,7 +11,7 @@ const CORE = [
   'assets/fonts/google-sans-flex/google-sans-flex-variable.woff2',
   'assets/data/planned.json',
   'assets/data/photos.json',
-  'assets/images/backgrounds/limb.webp',
+  'assets/images/backgrounds/lunar.webp',
   'assets/images/devices/marble.webp',
   'assets/images/devices/myron.webp',
   'assets/images/icons/favicon.ico',

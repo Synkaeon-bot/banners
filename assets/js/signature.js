@@ -7,7 +7,8 @@ const BACKDROPS = {
   foundry: 'Vinyl',
   prism: 'Dichroic',
   drift: 'Comet',
-  limb: 'Penumbra',
+  lunar: 'Penumbra',
+  limb: 'Limb',
   stage: 'Ultraviolet',
   fold: 'Brushed titanium',
   alpine: 'Moonrise',
@@ -22,7 +23,7 @@ const BACKDROPS = {
   alloy: 'Liquid alloy',
 };
 const EDITIONS = {
-  Penumbra: ['limb', 'glass'],
+  Penumbra: ['lunar', 'glass'],
   Phone: ['stage', 'stage', true],
   'Cold forge': ['fold', 'forge'],
   Moonrise: ['alpine', 'editorial'],
@@ -85,6 +86,7 @@ const MATCH = {
   prism: 'Magenta',
   drift: 'Aqua',
   limb: 'Coral',
+  lunar: 'Violet',
   stage: 'Purple',
   fold: 'Indigo',
   alpine: 'Indigo',

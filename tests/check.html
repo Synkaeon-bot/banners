@@ -106,7 +106,8 @@
             for (const mode of byFont ? fonts : ['dark', 'light'])
               for (const data of byFont ? [normal] : fixtures) {
                 try {
-                  const svg = render({ layout, w, h, mode: byFont ? 'dark' : mode, face: byFont ? mode : PRESETS[layout].font, theme: PRESETS[layout].color, data });
+                  const showProduct = layout === 'Penumbra' && data !== news;
+                  const svg = render({ layout, w, h, mode: byFont ? 'dark' : mode, face: byFont ? mode : PRESETS[layout].font, theme: PRESETS[layout].color, data: showProduct ? {...data,withPhone:true} : data });
                   fixture.innerHTML = svg;
                   if (/NaN|Infinity|undefined/.test(svg.replace(/href="data:[^"]+"/g, '')))
                     throw Error('invalid value');
@@ -124,10 +125,10 @@
                   const handsets = root.querySelectorAll('[data-handset]');
                   if (!rosterNames.includes(layout) && data.photo && [...handsets].some(e => e.getAttribute('href') !== data.photo.src))
                     throw Error('wrong handset');
-                  if (!GROUPS.Phone.includes(layout) && handsets.length) throw Error('unexpected phone');
+                  if (!showProduct && !GROUPS.Phone.includes(layout) && handsets.length) throw Error('unexpected phone');
                   if (
                     data.photo &&
-                    GROUPS.Phone.includes(layout) &&
+                    (showProduct || GROUPS.Phone.includes(layout)) &&
                     !rosterNames.includes(layout) &&
                     !handsets.length
                   )
