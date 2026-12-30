@@ -583,7 +583,7 @@ function draw() {
   if (document.activeElement !== $('hex')) $('hex').value = hex.toUpperCase();
   $('own').parentElement.classList.toggle('on', isHex);
   textOf('colourName', isHex ? 'Custom' : st.color);
-  textOf('current', st.style);
+  textOf('current', displayStyle(st.style));
   textOf('dims', o.w + ' × ' + o.h);
   textOf('sizeName', st.size.split(',')[0]);
   textOf('pixels', o.w + ' × ' + o.h + ' px');
@@ -722,11 +722,13 @@ function button(id, v, fn) {
   $(id).append(b);
   return b;
 }
+// Keep the original project and URL key.
+const displayStyle = name => name === 'Record' ? 'Sapphire' : name;
 function styles() {
   $('lay').replaceChildren();
   for (const name of gallery[st.group]) {
     const b = button('lay', name, () => choose(name));
-    b.innerHTML = '<div aria-hidden="true"></div><span>' + name + '</span>';
+    b.innerHTML = '<div aria-hidden="true"></div><span>' + displayStyle(name) + '</span>';
   }
   $('lay').scrollLeft = 0;
   scrollButtons();

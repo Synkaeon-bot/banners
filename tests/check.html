@@ -12,6 +12,7 @@
     <script src="assets/js/signature.js"></script>
     <script src="assets/js/release.js"></script>
     <script src="assets/js/hero.js"></script>
+    <script src="assets/js/scenery.js"></script>
     <script src="assets/js/sheets.js"></script>
     <script src="assets/js/presets.js"></script>
     <script src="assets/js/ota.js"></script>
@@ -123,6 +124,20 @@
                       throw Error('missing, split or oversized release mark');
                   }
                   const handsets = root.querySelectorAll('[data-handset]');
+                  // Landmarks in the source plates must survive crop and handset placement.
+                  const landmark = {'Comet phone':[.573,.57], 'Saturn phone':[.77,.47],
+                    'Nebula phone':[.723,.47], 'After dark':[.77,.47]}[layout];
+                  if (landmark && handsets.length && !data.scene) {
+                    const scene = root.querySelector('[data-scene]'), rect = scene.getBoundingClientRect();
+                    const frame = root.getBoundingClientRect(), phone = handsets[0].getBoundingClientRect();
+                    const mirrored = ['Saturn phone','Nebula phone'].includes(layout);
+                    const x = rect.left + rect.width * (mirrored ? 1-landmark[0] : landmark[0]);
+                    const y = rect.top + rect.height * landmark[1];
+                    const gap = frame.width * .04;
+                    if (x < frame.left+gap || x > frame.right-gap || y < frame.top || y > frame.bottom ||
+                        (x > phone.left-gap && x < phone.right+gap))
+                      throw Error('hidden scene subject');
+                  }
                   if (!rosterNames.includes(layout) && data.photo && [...handsets].some(e => e.getAttribute('href') !== data.photo.src))
                     throw Error('wrong handset');
                   if (!showProduct && !GROUPS.Phone.includes(layout) && handsets.length) throw Error('unexpected phone');

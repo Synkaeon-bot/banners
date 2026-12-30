@@ -6,7 +6,7 @@ Penumbra | Violet | google-sans-flex
 Phone | Violet | google-sans-flex
 Cold forge | Graphite | barlow
 Moonrise | Violet | google-sans-flex
-Spotlight | Violet | google-sans-flex
+Spotlight | Ink | google-sans
 Singularity | Ember | exo-2
 Optical glass | Magenta | play
 Equinox | Violet | google-sans-flex
@@ -22,7 +22,7 @@ Signal | Red | exo-2
 Stardust | Rose | exo-2
 Echo | Indigo | play
 Meridian | Coral | poppins
-Reflection | Violet | google-sans-flex
+Reflection | Violet | space-grotesk
 Silverline | Violet | play
 Zenith | Sunset | exo-2
 Northstar | Mint | poppins
@@ -62,8 +62,8 @@ Platinum | Ink | google-sans
 Spectrum | Magenta | exo-2
 Ripple | Purple | nunito
 Studio glow | Mint | poppins
-Stage lights | Grape | exo-2
-Record | Ink | play
+Stage lights | Red | barlow
+Record | Sky | space-grotesk
 Blueprint | Azure | ibm-plex-sans
 Comet core | Aqua | exo-2
 Prism core | Violet | poppins

@@ -96,7 +96,7 @@ function highlightSheet(S, key, style) {
     tone2 = light ? R.p[90] : R.p[17],
     edge = `stroke="${main}" stroke-opacity=".055" stroke-width="${N(u * 0.0016)}"`;
   let s = box(0, 0, w, h, 0, deep);
-  const picture = K.scene(0.74, wide ? 0.5 : 0.3, 1, K.d.scene ? '' : 'opacity=".18"');
+  const picture = K.scene(0.74, wide ? 0.5 : 0.3, 1);
   s += (side && !right ? `<g transform="translate(${w} 0) scale(-1 1)">${picture}</g>` : picture) + K.grade(0.45);
 
   // ---- heading, and the field that is left for the highlights
@@ -117,8 +117,8 @@ function highlightSheet(S, key, style) {
     if (withPhone && K.hasPhone) {
       const f = K.frame({ x: x + room / 2, bottom: h * 0.7, H: h * 0.6, W: room * 0.9 });
       s += K.handset(f, { light: 0.6 });
-      s += center(x + room / 2, h * .81, room, u * .072, firstDevice(K.d), ink, nameType, 1, .32);
-      s += center(x + room / 2, h * 0.925, room, u * 0.036, [K.v && K.title, clean(K.d.tag)].filter(Boolean).join(" · "), soft, noteType, 1, 0.5);
+      s += center(x + room / 2, h * .805, room, u * .082, firstDevice(K.d), ink, nameType, 1, .32);
+      s += center(x + room / 2, h * 0.895, room, u * 0.036, [K.v && K.title, clean(K.d.tag)].filter(Boolean).join(" · "), soft, noteType, 1, 0.5);
     } else {
       s += K.mono(x, h * 0.135, Math.min(room * 0.9, u * 0.52));
       const heading = right ? 'Transmission' : 'Highlights';
@@ -132,7 +132,7 @@ function highlightSheet(S, key, style) {
         }
       }
       s += label(x, h * .365, room, u * .093, heading, ink, nameType, 1, .42);
-      s += releaseMark(K, x, h * .51, room, u * .078);
+      s += releaseMark(K, x, h * .51, room, u * (right ? .122 : .078));
       s += label(x, h * .67, room, u * .053, K.title, main, { wg: 610 }, 2, .52);
       s += label(x, h * .815, room, u * .062, firstDevice(K.d), ink, nameType, 1, .48);
       s += label(x, h * .9, room, u * .046, clean(K.d.tag), soft, noteType, 1, .5);
@@ -149,6 +149,8 @@ function highlightSheet(S, key, style) {
       H = h - m - Y;
     }
   } else if (wide) {
+    if (style === 'tiles' || style === 'console')
+      s += K.wash([[0, deep, 0], [.76, deep, 0], [.92, deep, .74], [1, deep, .9]]);
     s += K.wash([[0, deep, 0.6], [0.2, deep, 0.45], [0.34, deep, 0.78], [1, deep, 0.92]], true);
     if (style === 'pills' && K.v) {
       s += K.mono(w / 2, h * .117, Math.min(w * .36, u * .58), 'middle');
@@ -157,7 +159,7 @@ function highlightSheet(S, key, style) {
       s += K.mono(m, h * 0.128, Math.min(w * 0.4, u * 0.56));
       s += label(m, h * 0.227, w * 0.6, u * 0.038, byline, soft, noteType, 1, 0.5);
     }
-    if (style === 'index' && K.v) s += center(w * .55, h * .128, w * .16, u * .048, 'LAUNCH LOG', main, {wg:680, ls:.08}, 1, .5);
+    if (style === 'index' && K.v) s += center(w * .5, h * .128, w * .16, u * .048, 'LAUNCH LOG', main, {wg:680, ls:.08}, 1, .5);
     if (K.v && style === 'pills') s += releaseMark(K, w - m, h * .117, w * .23, u * .065, 'end');
     else if (K.v) s += releaseMark(K, w - m, h * .128, w * (style === 'index' ? .28 : .32), u * .09, 'end');
     else s += label(w - m, h * 0.165, w * 0.34, u * 0.08, K.title, ink, { ...nameType, a: 'end' }, 2, 0.4);
@@ -193,26 +195,20 @@ function highlightSheet(S, key, style) {
   // ---- the highlights
   const flat = w / h > 2.6,
     gap = Math.min(u * 0.022, H * 0.035);
-  // a symbol on a round or square ground, then the text
-  const rowOf = (cells, { ground = 'soft', pad = 0.2, z = u * (wide ? 0.062 : 0.05) } = {}) => {
+  // Give Material Symbols the same clear space as the numbered and console markers.
+  const rowOf = (cells, { marker = 'icon', pad = 0.2, z = u * (wide ? 0.062 : 0.05) } = {}) => {
     const ch = Math.min(...cells.map((c) => c.h)),
       inset = Math.min(ch * pad, u * 0.034),
-      size = Math.min(ch * 0.58, u * 0.105, Math.min(...cells.map((c) => c.w)) * 0.155),
+      size = Math.min(ch * 0.58, u * (marker === 'icon' ? .067 : .105), Math.min(...cells.map((c) => c.w)) * 0.155),
       from = inset + size + Math.min(size * 0.42, u * 0.032),
       fit = fitTexts(cells, z, u * 0.03, (c) => ({ w: c.w - from - (style === 'pills' ? Math.max(inset * 1.2, Math.min(c.h * .25, u * .065)) : inset * 1.2), h: c.h * (style === 'pills' ? 0.78 : 0.92) }), 2, true);
     return cells.map((c, i) => {
       const cy = c.y + c.h / 2,
         cx = c.x + inset + size / 2;
       let b = '';
-      if (ground === 'number') b += center(cx, cy, size * 1.25, size * 0.6, String(c.i + 1).padStart(2, '0'), main, { wg: 640, wd: 110, ls: -0.02 }, 1, 0.5);
-      else if (ground === 'plus') b += center(cx, cy, size, size * 0.7, '+', main, { wg: 700 }, 1, 0.5);
-      else {
-        if (ground === 'solid') b += circ(cx, cy, size / 2, main);
-        if (ground === 'soft') b += box(cx - size/2, cy - size/2, size, size, size * .32, tone2);
-        if (ground === 'ring') b += circ(cx, cy, size / 2, tone, `stroke="${main}" stroke-width="${N(size * 0.045)}"`);
-        const c1 = ground === 'solid' ? (light ? '#fff' : R.p[10]) : main;
-        b += glyph(c.q[0], cx, cy, size * 0.5, c1, c1);
-      }
+      if (marker === 'number') b += center(cx, cy, size * 1.25, size * 0.6, String(c.i + 1).padStart(2, '0'), main, { wg: 640, wd: 110, ls: -0.02 }, 1, 0.5);
+      else if (marker === 'plus') b += center(cx, cy, size, size * 0.7, '+', main, { wg: 700 }, 1, 0.5);
+      else b += glyph(c.q[0], cx, cy, size, main);
       return feature(c, `<g data-symbol="1">${b}</g>` + textBlock(fit.t[i], c.x + from, cy, ink, soft));
     });
   };
@@ -237,9 +233,7 @@ function highlightSheet(S, key, style) {
         top = c.y + lift.get(c.y),
         cy = top + size + pad * 0.55 + (t.tall + t.gap + t.low) / 2;
       const base = box(c.x, c.y, c.w, c.h, Math.min(u * 0.045, ch * 0.16), shades[i % 3], edge);
-      let b = box(cx - size / 2, top, size, size, size * .32, centred ? main : tone2);
-      const c1 = centred ? (light ? '#fff' : R.p[10]) : main;
-      b += glyph(c.q[0], cx, top + size / 2, size * 0.52, c1, c1);
+      const b = glyph(c.q[0], cx, top + size / 2, size, main);
       return feature(c, base + `<g data-symbol="1">${b}</g>` + textBlock(t, x, cy, ink, soft, centred ? 'middle' : 'start'));
     });
   };
@@ -256,7 +250,7 @@ function highlightSheet(S, key, style) {
       c.i++;
       s += box(c.x,c.y,c.w,c.h,Math.min(u*.04,c.h*.22),shades[1+(c.i-1)%2],edge);
     }
-    s += rowOf(cells,{ground:'solid',pad:.16}).join('');
+    s += rowOf(cells,{pad:.16,z:u*.042}).join('');
   } else if (style === 'cards' || style === 'tiles') {
     const most = wide ? (n > 8 ? 4 : style === 'tiles' && !flat ? 2 : 3) : n > 8 ? 3 : 2,
       rows = evenRows(n, most).length;
@@ -265,7 +259,7 @@ function highlightSheet(S, key, style) {
     const lying = !wide && n === 1 ? false : cells[0].w > cells[0].h * 2.3 || H / rows < u * 0.17;
     if (lying) {
       s += cells.map((c) => box(c.x, c.y, c.w, c.h, Math.min(u * 0.045, c.h * 0.2), style === 'tiles' ? shades[c.i % 3] : tone, edge)).join('');
-      s += rowOf(cells, { ground: style === 'tiles' ? 'solid' : 'soft', pad: 0.18 }).join('');
+      s += rowOf(cells, { pad: 0.18 }).join('');
     } else s += stackOf(cells, style === 'tiles').join('');
   } else if (style === 'pills') {
     const most = wide ? (n > 9 ? 4 : n > 4 ? 3 : 2) : n > 8 ? 2 : 1;
@@ -274,15 +268,15 @@ function highlightSheet(S, key, style) {
       weigh = (q) => Math.min(mean * 1.25, Math.max(mean * 0.8, width(q)));
     const cells = rowCells(items, X, Y, W, H, most, gap, weigh);
     s += cells.map((c) => box(c.x, c.y, c.w, c.h, Math.min(c.h / 2, u * 0.12), tone2, `stroke="${main}" stroke-opacity=".24" stroke-width="${N(u*.002)}"`)).join('');
-    s += rowOf(cells, { ground: 'solid', pad: 0.2 }).join('');
+    s += rowOf(cells).join('');
   } else if (style === 'console') {
     const bar = Math.min(H * 0.1, u * 0.06),
       round = u * 0.025;
-    s += box(X, Y, W, H, round, light ? '#ffffff' : '#07090c', edge);
+    s += box(X, Y, W, H, round, K.paint([[0, tone2, .88], [bar / H, tone2, .88], [bar / H, deep, .77], [1, deep, .93]], true), edge);
     s += box(X, Y + bar, W, Math.max(1, u * 0.0016), 0, main, 'opacity=".3"');
     for (let i = 0; i < 3; i++) s += circ(X + bar * (0.6 + i * 0.55), Y + bar / 2, bar * 0.15, main, `opacity="${1 - i * 0.3}"`);
     s += center(X + W / 2, Y + bar / 2, W * .5, bar * .48, 'changelog.txt', soft, noteType, 1, .5);
-    s += rowOf(columnCells(items, X + round * 0.6, Y + bar + round * 0.5, W - round * 1.2, H - bar - round, listCols, gap, gap * 0.3), { ground: 'plus', pad: 0.1 }).join('');
+    s += rowOf(columnCells(items, X + round * 0.6, Y + bar + round * 0.5, W - round * 1.2, H - bar - round, listCols, gap, gap * 0.3), { marker: 'plus', pad: 0.1 }).join('');
   } else {
     const cells = columnCells(items, X, Y, W, H, listCols, gap * 2, gap * 0.5);
     if (style === 'index') {
@@ -292,7 +286,7 @@ function highlightSheet(S, key, style) {
         s += circ(c.x + u * .001, cy, Math.min(c.h * .06, u * .007), main);
       }
     } else if (style !== 'wave') for (const c of cells) if (!c.first) s += line(c.x, c.y - gap * 0.25, c.w);
-    s += rowOf(cells, { ground: { index: 'number', wave: 'ring', handset: 'solid' }[style] || 'soft', pad: 0.1 }).join('');
+    s += rowOf(cells, { marker: style === 'index' ? 'number' : 'icon', pad: 0.1 }).join('');
   }
   return K.done(s);
 }
@@ -327,7 +321,7 @@ function deviceSheet(S, key, style) {
     W = w - X - m;
     Y = m;
   } else {
-    s += K.wash([[0, deep, 0.72], [0.22, deep, 0.4], [0.6, deep, 0.35], [1, deep, 0.94]], true);
+    s += K.wash([[0, deep, 0.8], [0.22, deep, 0.52], [0.56, deep, 0.23], [.77, deep, .78], [1, deep, 0.96]], true);
     if (rows) s += box(0, 0, w, h, 0, deep, 'opacity=".45"');
     if (wide) {
       s += K.mono(m, h * 0.125, Math.min(w * 0.4, u * 0.5));
@@ -402,31 +396,30 @@ function deviceSheet(S, key, style) {
     z = sizeFor(Math.min(full * 0.095, u * 0.07), cw * 0.9),
     also = info.some((i) => i.also),
     foot = z * (also ? 3.1 : 2.3) + (style === 'atlas' ? z * 0.35 : 0),
-    panel = style !== 'lineup',
-    air = panel ? 0.07 : 0.02,
+    air = style === 'atlas' ? 0.05 : 0.02,
     // where the width limits the phones, the cells end above them instead of standing half empty
     reach = Math.max(...info.map((i) => { const p = i.q.photo?.w > 0 ? i.q.photo : { w: 0.8, h: 1 }; return (p.h * cw * 0.84) / p.w; })),
     tall = Math.min(full - foot - full * air, reach * 1.14),
     ch = tall + foot + full * air;
   for (const c of cells) c.y += (full - ch) / 2;
-  if (style === 'lineup')
-    for (const y of new Set(cells.map((c) => c.y))) s += box(X, y + ch - foot, W, Math.max(1, u * 0.003), 0, K.paint([[0, main, 0], [0.5, main, 1], [1, main, 0]]));
+  const floorLight = K.paint([[0, main, 0], [0.5, main, 1], [1, main, 0]]);
+  const glass = K.paint([[0, tone, .86], [.52, light ? R.p[90] : R.p[20], .72], [1, tone, .92]], true);
   cells.forEach((c) => {
     const q = c.q,
       cx = c.x + c.w / 2,
       above = style === 'showroom',
       floor = c.y + ch - (above ? 0 : foot);
     let b = '';
-    if (style === 'atlas') b += box(c.x, c.y, c.w, ch, u * 0.045, tone, edge);
+    if (style === 'atlas') b += box(c.x, c.y, c.w, ch, u * 0.045, glass, edge);
     if (style === 'showroom') {
-      // a lit niche for every phone
-      const r = Math.min(c.w * 0.46, tall * 0.5, u * 0.3);
-      b += `<path d="M${N(c.x)} ${N(floor)}V${N(c.y + foot + r)}a${N(r)} ${N(r)} 0 0 1 ${N(r)} ${N(-r)}H${N(c.x + c.w - r)}a${N(r)} ${N(r)} 0 0 1 ${N(r)} ${N(r)}V${N(floor)}Z" fill="${K.paint(light ? [[0, R.p[95]], [1, R.p[80]]] : [[0, R.p[10]], [1, R.p[30]]], true)}"/>`;
-      b += box(c.x, floor, c.w, u * 0.005, 0, main);
+      // Let the studio backdrop show through a pool of light behind each handset.
+      const radius = Math.min(tall * .75, c.w * .52);
+      b += K.halo(cx, floor - tall * .34, radius, main, .58);
+      b += box(c.x, floor, c.w, u * .004, 0, floorLight);
     }
     b += K.halo(cx, floor - tall * 0.5, Math.min(tall, c.w) * 0.62, glow, light ? 0.25 : 0.5);
-    b += `<ellipse cx="${N(cx)}" cy="${N(floor)}" rx="${N(Math.min(c.w * 0.42, tall * 0.42))}" ry="${N(tall * 0.018)}" fill="#000" opacity=".5"/>`;
-    b += put(q.q, cx, floor - tall * 0.004, tall * (panel ? 0.94 : 0.98), c.w * 0.84);
+    b += `<ellipse cx="${N(cx)}" cy="${N(floor)}" rx="${N(Math.min(c.w * .47, tall * .6))}" ry="${N(tall * .04)}" fill="${K.paint([[0, '#000', .8], [1, '#000', 0]], false, true)}"/>`;
+    b += put(q.q, cx, floor - tall * 0.004, tall * .98, c.w * 0.84);
     let y = above ? c.y + z * .56 : floor + z * .85;
     b += center(cx, y, c.w * 0.92, z, q.first, ink, nameType, 1, 1);
     if (also) {
