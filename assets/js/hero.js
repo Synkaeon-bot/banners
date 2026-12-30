@@ -306,6 +306,34 @@ HEROES.panorama = (S, key, product) => {
   s += label(w-m, h*.867, w*.39, u*.054, clean(d.tag), soft, { wg:540, a:'end' }, 1, .45);
   return K.done(s);
 };
+// The cut follows the scene. Offsets are fractions of the shorter edge,
+// measured away from the type area so the same path works in portrait.
+function seam(K, key, length, unit, edge) {
+  const profiles = {
+    alpine: [[0,0],[.32,.07],[.55,-.012],[.68,.026],[1,0]],
+    lava: [[0,0],[.42,.045],[.41,-.045],[.68,.03],[.67,-.014],[1,0]],
+    fold: [[0,0],[.26,0],[.26,.054],[.74,.054],[.74,0],[1,0]],
+    glass: [[0,.08],[.18,0],[.82,0],[1,.08]],
+    alloy: [[0,0],[.5,.08],[1,0]],
+  };
+  const points = profiles[key] || [[0,0],[1,0]];
+  const path = offset => 'M'+points.map(([t,d])=>edge(t,(d-offset)*unit)).join('L');
+  const color = K.paint([[0,K.glow,.22],[.45,K.main],[1,K.glow,.4]],K.wide);
+  const band = (offset,width,fill) =>
+    `<path d="${path(offset)}" fill="none" stroke="${fill}" stroke-width="${unit*width}"/>`;
+  let trim = band(.012,.007,color);
+  if (['drift','perigee','alloy'].includes(key)) {
+    for (let i=0;i<4;i++) trim += band(.032+i*.018,.011-i*.002,color);
+  } else if (['polar','quasar','plume','accretion'].includes(key)) {
+    trim += band(.048,.002,K.main);
+    for (const t of [.15,.21,.78]) {
+      const [x,y] = edge(t,-.048*unit);
+      trim += circ(x,y,unit*(t===.21 ? .006 : .013),K.main);
+    }
+  } else trim += band(.038,.015,color);
+  return {path:path(0),trim};
+}
+
 HEROES.slash = (S, key, product) => {
   const K = heroKit(S, key, product),
     { w, h, u, wide, deep } = K;
@@ -315,12 +343,9 @@ HEROES.slash = (S, key, product) => {
       H = h * 0.42,
       t = w * 0.075;
     s += K.scene(0.5, 0.5, 1.4, `opacity=".2" ${K.blur(u * 0.03)}`) + K.grade(0.6);
-    s += clip(`<path d="M0 ${N(y + t)}L${w} ${N(y - t)}V${N(y + H - t)}L0 ${N(y + H + t)}Z"/>`, box(0, 0, w, h, 0, '#04050a') + K.scene(0.5, 0.54, 0.86, 'opacity="1"') + K.grade(0.35));
-    [K.main, K.glow].forEach((c, i) => {
-      const o = w * 0.02 * (i + 1);
-      s += `<path d="M0 ${N(y + t - o)}L${w} ${N(y - t - o)}v${N(w * 0.008)}L0 ${N(y + t - o + w * 0.008)}Z" fill="${c}"/>`;
-    });
-    s += head(K, h * .266, { a: 'start', x: w * .07, W: w * .7 });
+    const cut = seam(K,key,w,u*.53,(p,d)=>[p*w,y+t-2*p*t+d]);
+    s += clip(`<path d="${cut.path}V${N(y + H - t)}L0 ${N(y + H + t)}Z"/>`, box(0, 0, w, h, 0, '#04050a') + K.scene(0.5, 0.54, 0.86, 'opacity="1"') + K.grade(0.35));
+    s += cut.trim + head(K, h * .245, { a: 'start', x: w * .07, W: w * .7 });
     if (K.hasPhone) s += K.handset(K.frame({ x: w * 0.5, y: h * 0.55, H: h * 0.4, W: w * 0.68 }), { light: 0.3 });
     return K.done(s + footer(K, .863, .936, 'start'));
   }
@@ -329,8 +354,9 @@ HEROES.slash = (S, key, product) => {
   const lean = SLANT * h,
     f = K.hasPhone ? K.frame({ right: w * 0.955, y: h * 0.5, H: h * 0.86, W: w * 0.36 }) : null,
     X = f ? f.left - lean - w * 0.02 : w * 0.56 - lean / 2;
-  s += clip(`<path d="M${N(X + lean)} 0H${w}V${h}H${N(X)}Z"/>`, box(0, 0, w, h, 0, '#04050a') + K.scene(0.8, 0.5, 1.02, 'opacity="1"') + K.grade(0.35));
-  s += K.stripes(X - h * 0.157, 0, h, 3, K.main);
+  const cut = seam(K,key,h,u,(p,d)=>[X+lean*(1-p)+d,p*h]);
+  s += clip(`<path d="${cut.path}H${w}V0Z"/>`, box(0, 0, w, h, 0, '#04050a') + K.scene(0.8, 0.5, 1.02, 'opacity="1"') + K.grade(0.35));
+  s += cut.trim;
   if (reverse) s = `<g transform="translate(${w} 0) scale(-1 1)">${s}</g>`;
   if (f) s += K.handset(f, { light: 0.25 });
   const left = w * .05;
@@ -505,21 +531,112 @@ HEROES.home = (S, key, product) => {
     : launchCopy(K, w*.075, w*.85, h*.555, h*.425)));
 };
 
+// The picture is composed in its own coordinate system, independent of copy length.
+// All ornaments are behind the original, uncropped product image.
+function studioArt(K, form, X, Y, r) {
+  const { main, glow, deep, light } = K;
+  const plate = (shape, size, opacity = 1) => clip(shape,
+    `<image data-scene="${K.key}" href="${SCENES[K.key]}" x="${-1.47*size}" y="${-size/2}" width="${2*size}" height="${size}" opacity="${opacity}"/>`);
+  const line = (d, opacity = .55, weight = .004) =>
+    `<path d="${d}" fill="none" stroke="${main}" stroke-width="${weight}" opacity="${opacity}"/>`;
+  const circle = (radius, opacity, weight) => circ(0,0,radius,'none',
+    `stroke="${main}" stroke-width="${weight}" opacity="${opacity}"`);
+  let s = K.halo(0,0,1.55,glow,light ? .19 : .29);
+  if (form === 'vinyl') {
+    s += '<g transform="translate(.26 0)">' + plate('<circle r=".92"/>',1.86);
+    for (let j=0; j<29; j++) s += circle(.48+j*.015,j%6 ? .23 : .54,.003);
+    s += circle(.922,.85,.006) + circ(0,0,.365,main) + circ(0,0,.08,deep) + '</g>';
+    s += box(-1.11,-.8,1.48,1.6,.082,K.paint([[0,main],[.62,glow],[1,deep]],true));
+    s += box(-1.084,-.774,1.428,1.548,.065,deep,'opacity=".81"');
+    for (let j=0;j<25;j++) {
+      const t = .03 + .32*Math.pow(Math.sin(j*1.64)*Math.sin(j*.31),2);
+      s += box(-1.05+j*.055,-t,.024,2*t,.012,main,'opacity=".68"');
+    }
+  } else if (form === 'draft') {
+    const panel = box(-1,-.88,2,1.76,.12,'#fff');
+    s += plate(panel,2.04,light ? .14 : .37);
+    let grid = '';
+    for (let j=-8;j<=8;j++) grid += `M${j/8} -1V1M-1 ${j/8}H1`;
+    s += clip(panel,line(grid,.23,.0025)+circle(.77,.4,.003)+line('M-1 -.88L1 .88M1 -.88L-1 .88',.23));
+    s += line('M-.72 -.74H.72M-.72 .74H.72M-.66 -.8V.8M.66 -.8V.8',.8);
+    for (const a of [-1,1]) for (const b of [-1,1])
+      s += circ(a*.66,b*.74,.019,main);
+    for (let j=-12;j<=12;j++) s += line(`M-.94 ${j*.055}h${j%4 ? .045 : .093}`,.84,.006);
+  } else if (form === 'horizon') {
+    const window = box(-1.05,-.63,2.1,1.26,.63,'white');
+    s += plate(window,1.99) + circle(.91,.68,.004);
+    s += circ(0,-.91,.038,main) + circ(0,.91,.019,main);
+  } else if (form === 'arc') {
+    s += plate('<circle r=".84"/>',1.7) + circle(.86,.59,.004);
+    s += satellites(K,0,0,1.21);
+  } else if (form === 'portal') {
+    for (let i=3;i>=0;i--) {
+      const a=.7+i*.09;
+      const shape=`<path d="M${-a} .84V-.14a${a} ${a} 0 0 1 ${2*a} 0V.84Z"/>`;
+      s += i ? `<g fill="${i===2 ? glow : main}" opacity="${i===1 ? .85 : .23}">${shape}</g>` : plate(shape,1.72);
+    }
+  } else {
+    // Staggered panes share one continuous photograph.
+    let panes='';
+    for (let j=-2;j<=2;j++) panes += box(j*.42-.195,-.97+.13*Math.abs(j),.39,1.94-.26*Math.abs(j),.195,'white');
+    s += clip(panes,box(-1.1,-1,2.2,2,0,main)+plate(panes,2.1,.87));
+    for (const j of [-1,1]) s += circ(j*.84,j*.81,.037,main);
+  }
+  return `<g transform="translate(${X} ${Y}) scale(${r})">${s}</g>`;
+}
+
+HEROES.studio = (S,key,product,name) => {
+  const K = heroKit(S,key,product);
+  const {w,h,wide,deep,main,ink,soft,d} = K;
+  const form = { Record:'vinyl', Blueprint:'draft', 'Phone orbit':'arc',
+    'Saturn phone':'arc', Northstar:'portal', 'Stage lights':'portal', Meridian:'horizon' }[name] || 'panes';
+  const right = ['Stage lights','Signal','Saturn phone','Blueprint','Comet phone'].includes(name);
+  const x = w*(wide ? right ? .748 : .252 : .5), y = h*(wide ? .5 : .515);
+  const r = wide ? Math.min(w*.198,h*.438) : Math.min(w*.383,h*.226);
+  let s = box(0,0,w,h,0,deep) + studioArt(K,form,x,y,r);
+  if (K.hasPhone) {
+    const f=K.frame({x:x-(form==='vinyl' ? .37*r : 0),y,H:r*(form==='draft' ? 1.31 : 1.47),W:r*(form==='vinyl' ? 1.19 : 1.28)});
+    s += K.handset(f,{light:.12});
+  }
+  if (!wide) return K.done(s+head(K,h*.256)+footer(K,.835,.922));
+  const left=w*(right ? .056 : .527), W=w*.42, unit=Math.min(h,W*1.08);
+  const center = form==='portal' || form==='arc';
+  const a = center ? 'middle' : 'start', tx = center ? left+W/2 : left;
+  const logoWidth=unit*.51, gap=unit*.05;
+  const versionWidth=K.v ? Math.min(W-logoWidth-gap,measure(K.v,{wg:640,ls:-.024})*unit*.09) : 0;
+  const startX=center ? tx-(logoWidth+(K.v ? gap+versionWidth : 0))/2 : tx;
+  s += K.mono(startX,h*.179,logoWidth);
+  s += releaseMark(K,startX+logoWidth+gap,h*.179,versionWidth,unit*.085);
+  s += label(tx,h*.484,W,unit*.185,firstDevice(d),ink,{...heavy,a},1,.27);
+  s += label(tx,h*.646,W,unit*.078,K.title,main,{wg:640,ls:-.02,a},1,.34);
+  const tag=clean(d.tag);
+  if (tag) {
+    const face={wg:580,a:'middle'}, size=unit*.059;
+    const width=Math.min(W,measure(tag,face)*size+unit*.14);
+    const start=center ? tx-width/2 : tx;
+    s += box(start,h*.84-unit*.059,width,unit*.118,form==='draft' ? unit*.014 : unit*.059,main);
+    s += label(start+width/2,h*.84,width-unit*.08,size,tag,deep,face,1,.26);
+  }
+  return K.done(s);
+};
+
+
+
 // GROUPS.Phone determines which scenes use a handset.
 const CAST = `
 Penumbra home limb | Phone home stage | Cold forge slash fold | Moonrise panorama alpine | Spotlight podium vault
 Singularity titan accretion | Optical glass window glass | Equinox poster equinox | Obsidian window lava | Polar night panorama polar
-Lightbox slash glass | After dark titan quasar | Phone orbit floor perigee | Carbon slash fold | Monolith pedestal vault
-Event horizon emblem stage | Signal titan lava | Stardust titan quasar | Echo emblem fold | Meridian floor limb
-Reflection floor equinox | Silverline titan alloy | Zenith slash perigee | Northstar floor polar
+Lightbox slash glass | After dark titan quasar | Phone orbit studio perigee | Carbon slash fold | Monolith pedestal vault
+Event horizon emblem stage | Signal studio lava | Stardust titan quasar | Echo emblem fold | Meridian studio limb
+Reflection floor equinox | Silverline titan alloy | Zenith slash perigee | Northstar studio polar
 Orbit emblem saturn | Horizon panorama perigee | Eclipse emblem limb | Comet titan drift | Black hole window accretion
 Aurora window polar | Poster window plume | First light titan perigee | Spiral galaxy panorama quasar | Liquid alloy window alloy
 Supernova titan plume | Starlanes slash drift | Deep field panorama relay | Titanium window fold | Silver disc slash foundry
-Studio glow titan polar | Stage lights titan equinox | Record slash foundry | Blueprint titan relay
+Studio glow studio polar | Stage lights studio equinox | Record studio foundry | Blueprint studio relay
 Comet core window drift | Prism core window prism | Disc core window foundry | Moon core window alpine | Ring core window saturn
 Galaxy slash slash quasar | Lava slash slash lava | Polar slash slash polar | Nebula slash slash plume | Gravity slash slash accretion
 Alloy slash slash alloy | Summit slash slash alpine | Polar mark emblem polar | Galaxy mark emblem quasar | Lava mark emblem lava
-Nebula phone floor plume | Comet phone floor drift | Saturn phone floor saturn | Alloy phone slash alloy
+Nebula phone floor plume | Comet phone studio drift | Saturn phone studio saturn | Alloy phone slash alloy
 `
   .trim()
   .split(/\n| \| /)
@@ -527,5 +644,5 @@ Nebula phone floor plume | Comet phone floor drift | Saturn phone floor saturn |
 for (const [name, form, key] of CAST) {
   const shows = GROUPS.Phone.includes(name);
   EDITIONS[name] = [key, 'hero', shows];
-  LAYOUT[name] = (S) => HEROES[form](S, key, shows);
+  LAYOUT[name] = (S) => HEROES[form](S, key, shows, name);
 }

@@ -206,7 +206,7 @@ function highlightSheet(S, key, style) {
     const ch = Math.min(...cells.map((c) => c.h)),
       cw = Math.min(...cells.map((c) => c.w)),
       pad = Math.min(ch * 0.12, cw * 0.075, u * 0.034),
-      size = Math.min(ch * 0.3, cw * 0.3, u * 0.12),
+      size = Math.min(ch * 0.3, cw * 0.3, u * (cells.length === 1 ? .215 : .12)),
       fit = fitTexts(cells, u * 0.06, u * 0.028, (c) => ({ w: c.w - 1.7 * pad, h: c.h - 2.5 * pad - size }), 3);
     // symbol and text stand in the middle of the cell, all titles of a row on one line
     const lift = new Map();
@@ -230,7 +230,18 @@ function highlightSheet(S, key, style) {
   const line = (x, y, W) => box(x, y, W, Math.max(1, u * 0.0016), 0, main, 'opacity=".28"');
   const listCols = side ? (n > 7 || (flat && n > 4) ? 2 : 1) : wide ? (n > 8 ? 3 : n > 3 ? 2 : 1) : n > 8 || (square && n > 5) ? 2 : 1;
 
-  if (style === 'cards' || style === 'tiles') {
+  if (style === 'tiles' && wide && [5,7,9].includes(n)) {
+    // Give the opening highlight a full-height feature panel. The rest
+    // occupy paired rows, with no orphan stretching across the bottom.
+    const lead = W * (flat ? .245 : .285);
+    s += stackOf([{x:X,y:Y,w:lead,h:H,q:items[0],i:0}],true).join('');
+    const cells = rowCells(items.slice(1), X+lead+gap, Y, W-lead-gap, H, 2, gap);
+    for (const c of cells) {
+      c.i++;
+      s += box(c.x,c.y,c.w,c.h,Math.min(u*.04,c.h*.22),shades[1+(c.i-1)%2],edge);
+    }
+    s += rowOf(cells,{ground:'solid',pad:.16}).join('');
+  } else if (style === 'cards' || style === 'tiles') {
     const most = wide ? (n > 8 ? 4 : style === 'tiles' && !flat ? 2 : 3) : n > 8 ? 3 : 2,
       rows = evenRows(n, most).length;
     const cells = rowCells(items, X, Y, W, H, most, gap);

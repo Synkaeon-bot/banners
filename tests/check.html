@@ -178,8 +178,13 @@
                       if (Math.min(a.right, b.right) - Math.max(a.left, b.left) > 3 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 3)
                         throw Error('touch ' + (e.dataset.text || e.dataset.edit).slice(0, 18) + ' / ' + (f.dataset.text || f.dataset.edit).slice(0, 18));
                   });
+                  const occupied = [];
                   for (const cell of root.querySelectorAll('[data-cell]')) {
                     const [x,y,cw,ch] = cell.dataset.cell.split(' ').map(Number);
+                    if (occupied.some(r => x < r.right - 1 && x+cw > r.left + 1 &&
+                        y < r.bottom - 1 && y+ch > r.top + 1))
+                      throw Error('overlapping highlight panels');
+                    occupied.push({left:x,right:x+cw,top:y,bottom:y+ch});
                     const symbol = cell.querySelector('[data-symbol]')?.getBBox();
                     for (const t of cell.querySelectorAll('text')) {
                       const b = t.getBBox(), z = parseFloat(t.style.fontSize), baseline = +t.getAttribute('y');
