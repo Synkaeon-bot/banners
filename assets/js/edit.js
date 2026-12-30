@@ -699,6 +699,7 @@ const Editor = (() => {
     enter,
     show,
     current,
+    forSize: key => store[key],
     forgetContent,
     addText,
     addStock,

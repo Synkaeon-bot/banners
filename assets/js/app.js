@@ -247,7 +247,7 @@ $('withPhone').onchange = (e) => {
   st.withPhone = e.target.checked;
   both();
 };
-const canHold = () =>
+const canHold = () => SIGNATURE_STYLES.includes(st.style) ? phoneStyle() :
   (EDITIONS[st.style] && !['center'].includes(EDITIONS[st.style][1]) && !GROUPS.Highlights.includes(st.style)) ||
   HOLDS_PHONE.has(st.style);
 const readPicture = async (e) => {
@@ -373,9 +373,8 @@ function deviceList(code) {
   s.onchange = () => pick(s.value);
   st.devices = devices.filter((d) => d.ready);
 }
-const blobOnce = async () => {
-  const o = opts(),
-    svg = await portable(o);
+const blobOnce = async (o = opts()) => {
+  const svg = await portable(o);
   return new Promise((ok, no) => {
     const i = new Image(),
       u = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
@@ -499,16 +498,17 @@ function syncArt() {
   if (!recipe) return;
   const selected = st.scene || recipe[0];
   // The first entry says what the style brings along, instead of only "default"
-  $('background').options[0].textContent = BACKDROPS[recipe[0]] + ' (default)';
-  for (const o of $('background').options) o.hidden = o.value === recipe[0];
+  $('background').options[0].textContent = (BACKDROPS[recipe[0]] || 'Signature') + ' (default)';
+  for (const o of $('background').options) o.hidden = !!recipe[0] && o.value === recipe[0];
   const chrome = usesChrome({ ...st, finish: '' }, recipe[1]);
   $('finish').options[0].textContent = (chrome ? 'Chrome' : 'One colour') + ' (default)';
   for (const o of $('finish').options) o.hidden = o.value === (chrome ? 'chrome' : 'mono');
   $('match').hidden = !MATCH[selected] || st.color === MATCH[selected];
   $('match').textContent = 'Match the background: ' + MATCH[selected];
   $('background').value = st.scene;
-  $('sample').src = SCENES[selected];
-  $('backgroundName').textContent = BACKDROPS[selected];
+  $('sample').hidden = !SCENES[selected];
+  if (SCENES[selected]) $('sample').src = SCENES[selected];
+  $('backgroundName').textContent = BACKDROPS[selected] || 'Signature';
   $('finish').value = st.finish;
 }
 $('match').onclick = () => {
@@ -548,7 +548,7 @@ $('browseArt').onclick = () => {
   for (const button of grid.children)
     button.setAttribute('aria-pressed', String(button.dataset.scene === chosen));
   $('gallery').showModal();
-  grid.querySelector('[aria-pressed=true]').focus();
+  (grid.querySelector('[aria-pressed=true]') || grid.firstElementChild)?.focus();
 };
 $('exitArt').onclick = () => $('gallery').close();
 function draw() {
@@ -653,30 +653,35 @@ function draw() {
   } catch {}
 }
 function thumbs() {
-  clearTimeout(tm);
+  if (tm) return;
   tm = setTimeout(() => {
+    tm = null;
     const box = $('lay').getBoundingClientRect();
     [...$('lay').children].forEach((b, i) => {
       const rect = b.getBoundingClientRect();
       if (rect.left > box.right + 160 || rect.right < box.left - 160) {
         b.firstChild.replaceChildren();
+        b.renderId = null;
         return;
       }
       // the other styles show their own look, the current one what was made of it
       const name = b.dataset.v,
         look = PRESETS[name],
-        config = opts({ layout: name, w: 640, h: 360, prefix: 't' + i + '_' });
+        config = opts({ layout: name, w: 640, h: 320, prefix: 't' + i + '_' });
       if (name !== st.style) {
         Object.assign(config, { theme: look.color, face: look.font, mode: 'dark', logo: 'theme' });
         Object.assign(config.data, { scene: '', finish: '', withPhone: phoneDefault(name) });
       }
+      const id = b.renderId = Symbol();
+      const scene = EDITIONS[name]?.[0];
+      if (scene && SCENES[scene]) b.firstChild.style.backgroundImage = 'url(' + SCENES[scene] + ')';
       loadFace(config.face)
         .catch(() => {})
         .then(() => {
-          if (b.isConnected) b.firstChild.innerHTML = render(config);
+          if (b.isConnected && id === b.renderId) b.firstChild.innerHTML = render(config);
         });
     });
-  }, 85);
+  }, 32);
 }
 function both() {
   draw();
@@ -707,6 +712,7 @@ async function choose(name) {
   await loadFace(PRESETS[name].font).catch(() => {});
   if (choosing !== name) return;
   Editor.enter(() => Object.assign(st, lookOf(name)), name);
+  document.dispatchEvent(new CustomEvent("stylechosen",{detail:name}));
   $('font').value = st.font;
   if (rosterNames.includes(name))
     mapLimited(st.devices, async (d) => {
@@ -744,8 +750,9 @@ for (const id of ['prev', 'next'])
 // The renderer retains old names for bot links and saved projects. Only
 // these art-directed selections appear in the picker and Shuffle.
 const gallery = {
-  Featured: ['Penumbra','Spotlight','Moonrise','Phone and highlights','All devices',
+  Featured: ['Penumbra','Genesis','Duality','Spotlight','Moonrise','Phone and highlights','All devices',
     'Spiral galaxy','Reflection','Launch log','Record','Singularity'],
+  Signature: SIGNATURE_STYLES,
   Phone: ['Penumbra','Spotlight','Reflection','Carbon','After dark','Nebula phone',
     'Stage lights','Record','Blueprint','Comet phone','Saturn phone','Phone and highlights'],
   'No phone': ['Moonrise','Spiral galaxy','Singularity','Polar night','First light',
@@ -881,7 +888,7 @@ for (const [id, k] of [
 $('useList').onclick = () => {
   st.group = 'Highlights';
   styles();
-  choose('List');
+  choose('Launch log');
 };
 $('add').onclick = () => {
   if (st.items.length >= 12) return notifyUser('Up to 12 highlights');
@@ -1111,7 +1118,7 @@ $('projectFile').onchange = async (e) => {
     Object.keys(o).find((k) => k.toLowerCase() === x.toLowerCase().replace(/[-_+]/g, ' '));
   // links to styles that no longer exist lead to a close one
   const legacy = {
-    petals: 'Phone', bloom: 'Ripple', 'shape-galaxy': 'Galaxy mark', 'solar-system': 'Orbit', warp: 'Comet', constellation: 'Stardust',
+    sapphire: 'Record', petals: 'Phone', bloom: 'Ripple', 'shape-galaxy': 'Galaxy mark', 'solar-system': 'Orbit', warp: 'Comet', constellation: 'Stardust',
     'moon-phases': 'Moonrise', 'binary-suns': 'Eclipse', 'chrome-wave': 'Silverline', machined: 'Titanium', kaleidoscope: 'Prism core',
     blocks: 'Prism core', 'type-wall': 'Poster', 'big-number': 'Obsidian', glitch: 'Optical glass', dots: 'Titanium', ticket: 'Poster',
   };

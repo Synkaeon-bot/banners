@@ -2,18 +2,18 @@
 // Each layout chooses compact text or display digits for the version.
 const PRESETS = Object.fromEntries(
   `
-Penumbra | Violet | google-sans-flex
+Penumbra | Violet | lexend
 Phone | Violet | google-sans-flex
 Cold forge | Graphite | barlow
-Moonrise | Violet | google-sans-flex
-Spotlight | Ink | google-sans
+Moonrise | Violet | lexend
+Spotlight | Ink | lexend
 Singularity | Ember | exo-2
 Optical glass | Magenta | play
 Equinox | Violet | google-sans-flex
 Obsidian | Red | rubik
-Polar night | Mint | google-sans
+Polar night | Mint | lexend
 Lightbox | Magenta | exo-2
-After dark | Rose | poppins
+After dark | Rose | lexend
 Phone orbit | Sunset | exo-2
 Carbon | Graphite | ibm-plex-sans
 Monolith | Violet | google-sans-flex
@@ -29,18 +29,18 @@ Northstar | Mint | poppins
 List | Violet | google-sans-flex
 Highlight cards | Violet | google-sans-flex
 Highlight pills | Violet | google-sans-flex
-Phone and highlights | Violet | google-sans-flex
+Phone and highlights | Violet | lexend
 Terminal | Ember | recursive-linear
-Tiles | Violet | google-sans-flex
-Launch log | Sky | ibm-plex-sans
-Transmission | Aqua | play
-All devices | Violet | google-sans-flex
-Showroom | Violet | google-sans-flex
-Device atlas | Violet | google-sans-flex
+Tiles | Violet | lexend
+Launch log | Sky | lexend
+Transmission | Aqua | lexend
+All devices | Violet | lexend
+Showroom | Violet | lexend
+Device atlas | Violet | lexend
 Device index | Violet | google-sans-flex
 Orbit | Sky | play
 Halo | Purple | comfortaa
-Horizon | Sunset | poppins
+Horizon | Sunset | lexend
 Eclipse | Coral | exo-2
 Comet | Aqua | exo-2
 Black hole | Ember | play
@@ -50,7 +50,7 @@ Planets | Sky | nunito
 Rocket | Ember | rubik
 Poster | Ember | oswald
 Split | Azure | rubik
-First light | Sunset | poppins
+First light | Sunset | lexend
 Spiral galaxy | Rose | exo-2
 Liquid alloy | Violet | play
 Supernova | Ember | exo-2
@@ -82,7 +82,7 @@ Galaxy mark | Rose | exo-2
 Lava mark | Red | rubik
 Nebula phone | Ember | poppins
 Comet phone | Aqua | exo-2
-Saturn phone | Sky | google-sans
+Saturn phone | Sky | lexend
 Alloy phone | Violet | exo-2
 `
     .trim()

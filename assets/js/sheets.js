@@ -78,13 +78,29 @@ function textBlock(t, x, cy, ink, soft, a = 'start') {
 const feature = (c, body) =>
   `<g data-edit="item" data-text="${esc(clean(c.q[1]))}"><g data-feature="${c.i}" data-cell="${N(c.x)} ${N(c.y)} ${N(c.w)} ${N(c.h)}">${body}</g></g>`;
 
+// Keep the release text on the same quiet surfaces as the download catalogue.
+// Explicit scenes still get the full image and the regular contrast washes.
+function sheetGround(K, flip, studio = false) {
+  const { w, h, light, glow } = K;
+  if (K.d.scene || studio) {
+    const picture = K.scene(.74, K.wide ? .5 : .3);
+    return (flip ? `<g transform="translate(${w} 0) scale(-1 1)">${picture}</g>` : picture) + K.grade(.38);
+  }
+  return K.halo(w * (flip ? .18 : .83), h * .35, Math.max(w, h) * .61, glow, light ? .24 : .35);
+}
+function sheetColors(K) {
+  return K.light
+    ? { deep: '#faf9ff', ink: '#1a1920', soft: '#534f60', tone: '#f0eff6' }
+    : { deep: '#0b0a10', ink: '#f6f5fc', soft: '#bdbbc9', tone: '#1a1921' };
+}
+
 function highlightSheet(S, key, style) {
   const items = highlightItems(S),
     n = items.length,
     withPhone = style === 'handset';
   if (!n) return HEROES[withPhone ? 'floor' : 'titan'](S, key, withPhone);
   const K = heroKit(S, key, withPhone),
-    { w, h, u, R, wide, light, deep, ink, soft, main } = K,
+    { w, h, u, R, wide, light, main } = K,
     square = !wide && h / w < 1.2,
     side = wide && ['ledger', 'handset', 'wave'].includes(style),
     right = style === 'wave',
@@ -92,12 +108,11 @@ function highlightSheet(S, key, style) {
     // without a version the device already is the large line above
     facts = [K.v || K.title ? firstDevice(K.d) : '', clean(K.d.tag)].filter(Boolean).join('   ·   '),
     byline = [K.v ? K.title : '', firstDevice(K.d), clean(K.d.tag)].filter(Boolean).join('   ·   ');
-  const tone = light ? '#f0eff6' : '#1b1a27',
+  const { deep, ink, soft, tone } = sheetColors(K),
     tone2 = light ? R.p[90] : R.p[17],
-    edge = `stroke="${main}" stroke-opacity=".055" stroke-width="${N(u * 0.0016)}"`;
+    edge = `stroke="${main}" stroke-opacity=".15" stroke-width="${N(u * 0.0016)}"`;
   let s = box(0, 0, w, h, 0, deep);
-  const picture = K.scene(0.74, wide ? 0.5 : 0.3, 1);
-  s += (side && !right ? `<g transform="translate(${w} 0) scale(-1 1)">${picture}</g>` : picture) + K.grade(0.45);
+  s += sheetGround(K, side && !right);
 
   // ---- heading, and the field that is left for the highlights
   let X = m,
@@ -196,6 +211,10 @@ function highlightSheet(S, key, style) {
   const flat = w / h > 2.6,
     gap = Math.min(u * 0.022, H * 0.035);
   // Give Material Symbols the same clear space as the numbered and console markers.
+  const symbolColor = (i) => {
+    if (style !== 'tiles' || !i) return main;
+    return i % 2 ? (light ? '#186855' : '#8fe1c6') : (light ? '#244e88' : '#a4c9ff');
+  };
   const rowOf = (cells, { marker = 'icon', pad = 0.2, z = u * (wide ? 0.062 : 0.05) } = {}) => {
     const ch = Math.min(...cells.map((c) => c.h)),
       inset = Math.min(ch * pad, u * 0.034),
@@ -206,13 +225,13 @@ function highlightSheet(S, key, style) {
       const cy = c.y + c.h / 2,
         cx = c.x + inset + size / 2;
       let b = '';
-      if (marker === 'number') b += center(cx, cy, size * 1.25, size * 0.6, String(c.i + 1).padStart(2, '0'), main, { wg: 640, wd: 110, ls: -0.02 }, 1, 0.5);
-      else if (marker === 'plus') b += center(cx, cy, size, size * 0.7, '+', main, { wg: 700 }, 1, 0.5);
-      else b += glyph(c.q[0], cx, cy, size, main);
+      if (marker === 'number') b += center(cx, cy, size * 1.25, size * .5, String(c.i + 1).padStart(2, '0'), main, { wg: 640, wd: 110, ls: -0.02 }, 1, 0.5);
+      else if (marker === 'plus') b += center(cx, cy, size, size * .56, '+', main, { wg: 700 }, 1, 0.5);
+      else b += glyph(c.q[0], cx, cy, size, symbolColor(c.i));
       return feature(c, `<g data-symbol="1">${b}</g>` + textBlock(fit.t[i], c.x + from, cy, ink, soft));
     });
   };
-  const shades = light ? ['#efecfb', '#e2f4eb', '#e8effc'] : ['#241f37', '#142b28', '#19263b'];
+  const shades = light ? ['#ebe6ff', '#dff4ee', '#e0ebff'] : ['#29233e', '#163330', '#1a2c49'];
   // the symbol above the text
   const stackOf = (cells, centred) => {
     const ch = Math.min(...cells.map((c) => c.h)),
@@ -233,7 +252,7 @@ function highlightSheet(S, key, style) {
         top = c.y + lift.get(c.y),
         cy = top + size + pad * 0.55 + (t.tall + t.gap + t.low) / 2;
       const base = box(c.x, c.y, c.w, c.h, Math.min(u * 0.045, ch * 0.16), shades[i % 3], edge);
-      const b = glyph(c.q[0], cx, top + size / 2, size, main);
+      const b = glyph(c.q[0], cx, top + size / 2, size, symbolColor(c.i));
       return feature(c, base + `<g data-symbol="1">${b}</g>` + textBlock(t, x, cy, ink, soft, centred ? 'middle' : 'start'));
     });
   };
@@ -282,7 +301,7 @@ function highlightSheet(S, key, style) {
     if (style === 'index') {
       for (const c of cells) {
         const cy = c.y + c.h / 2;
-        if (!c.first) s += box(c.x, cy - c.h - gap * .5, u * .002, c.h + gap * .5, 0, main, 'opacity=".48"');
+        if (!c.first) s += box(c.x, cy - c.h - gap * .5, u * .002, c.h + gap * .5, 0, main, 'opacity=".25"');
         s += circ(c.x + u * .001, cy, Math.min(c.h * .06, u * .007), main);
       }
     } else if (style !== 'wave') for (const c of cells) if (!c.first) s += line(c.x, c.y - gap * 0.25, c.w);
@@ -294,7 +313,7 @@ function highlightSheet(S, key, style) {
 // ---- devices
 function deviceSheet(S, key, style) {
   const K = heroKit(S, key, false),
-    { w, h, u, R, wide, light, deep, ink, soft, main, glow } = K,
+    { w, h, u, R, wide, light, main, glow } = K,
     devices = K.d.devices || [],
     n = devices.length,
     m = wide ? h * 0.075 : w * 0.06,
@@ -302,11 +321,10 @@ function deviceSheet(S, key, style) {
     side = style === 'atlas' && wide,
     name = { lineup: 'Official devices', showroom: 'Showroom', atlas: 'Device atlas', directory: 'Device index' }[style],
     count = n + (n === 1 ? ' device' : ' devices');
-  const tone = light ? '#f0eff6' : '#1b1a27',
-    edge = `stroke="${main}" stroke-opacity=".055" stroke-width="${N(u * 0.0016)}"`;
+  const { deep, ink, soft, tone } = sheetColors(K),
+    edge = `stroke="${main}" stroke-opacity=".15" stroke-width="${N(u * 0.0016)}"`;
   let s = box(0, 0, w, h, 0, deep);
-  const picture = style === 'directory' && !K.d.scene ? '' : K.scene(0.74, 0.5);
-  s += (side ? `<g transform="translate(${w} 0) scale(-1 1)">${picture}</g>` : picture) + K.grade(0.45);
+  s += sheetGround(K, side, style === 'showroom');
   let X = m,
     Y,
     W = w - 2 * m;
@@ -315,8 +333,10 @@ function deviceSheet(S, key, style) {
     s += K.wash([[0, deep, 0.25], [(split / w) * 0.6, deep, 0.45], [split / w, deep, 0.92], [1, deep, 0.96]]);
     s += K.wash([[0, deep, 0.6], [0.3, deep, 0.05], [0.6, deep, 0.15], [1, deep, 0.9]], true);
     s += K.mono(m, h * 0.135, Math.min(split - m * 1.4, u * 0.52));
-    s += label(m, h * 0.79, split - m * 1.4, u * 0.095, name, ink, nameType, 1, 0.4);
-    s += label(m, h * 0.89, split - m * 1.4, u * 0.044, count, main, noteType, 1, 0.5);
+    const titleWidth = split - m * 1.4;
+    s += label(m, h * .48, titleWidth, u * .15, 'Device', ink, nameType, 1, .4);
+    s += label(m, h * .64, titleWidth, u * .15, 'atlas', main, nameType, 1, .4);
+    s += label(m, h * .81, titleWidth, u * .045, count, soft, noteType, 1, 0.5);
     X = split + m * 0.2;
     W = w - X - m;
     Y = m;
@@ -403,7 +423,7 @@ function deviceSheet(S, key, style) {
     ch = tall + foot + full * air;
   for (const c of cells) c.y += (full - ch) / 2;
   const floorLight = K.paint([[0, main, 0], [0.5, main, 1], [1, main, 0]]);
-  const glass = K.paint([[0, tone, .86], [.52, light ? R.p[90] : R.p[20], .72], [1, tone, .92]], true);
+  const glass = K.paint([[0, light ? R.p[90] : R.p[20], .82], [.8, tone, .96], [1, tone, .99]], true);
   cells.forEach((c) => {
     const q = c.q,
       cx = c.x + c.w / 2,
@@ -414,10 +434,10 @@ function deviceSheet(S, key, style) {
     if (style === 'showroom') {
       // Let the studio backdrop show through a pool of light behind each handset.
       const radius = Math.min(tall * .75, c.w * .52);
-      b += K.halo(cx, floor - tall * .34, radius, main, .58);
+      b += K.halo(cx, floor - tall * .34, radius, main, .32);
       b += box(c.x, floor, c.w, u * .004, 0, floorLight);
     }
-    b += K.halo(cx, floor - tall * 0.5, Math.min(tall, c.w) * 0.62, glow, light ? 0.25 : 0.5);
+    b += K.halo(cx, floor - tall * 0.5, Math.min(tall, c.w) * 0.62, glow, light ? .14 : .28);
     b += `<ellipse cx="${N(cx)}" cy="${N(floor)}" rx="${N(Math.min(c.w * .47, tall * .6))}" ry="${N(tall * .04)}" fill="${K.paint([[0, '#000', .8], [1, '#000', 0]], false, true)}"/>`;
     b += put(q.q, cx, floor - tall * 0.004, tall * .98, c.w * 0.84);
     let y = above ? c.y + z * .56 : floor + z * .85;

@@ -2,6 +2,7 @@
 // files: [address, weights]; settings: extra axes
 const FONTS = {
   'google-sans-flex': { name: 'Google Sans Flex', files: [['assets/fonts/google-sans-flex/google-sans-flex-variable.woff2', '100 1000']] },
+  lexend: { name: 'Lexend', files: [['assets/fonts/lexend/lexend-variable.woff2', '100 900']] },
   'google-sans': { name: 'Google Sans', files: [['assets/fonts/google-sans/googlesans-variable.woff2', '400 700']] },
   'roboto': { name: 'Roboto', files: [['assets/fonts/roboto/roboto-variable.woff2', '100 900']] },
   'roboto-condensed': { name: 'Roboto Condensed', files: [['assets/fonts/roboto-condensed/robotocondensed-variable.woff2', '100 900']] },

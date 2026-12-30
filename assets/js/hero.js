@@ -535,9 +535,9 @@ HEROES.podium = (S, key, product) => {
     s += K.wash([[0, deep, 0.9], [0.45, deep, 0.35], [0.62, deep, 0], [1, deep, 0]]);
     s += K.handset(f, { light: 0.35 });
     const mid=left+room/2, size=Math.min(u,room);
-    s+=K.mono(mid,h*.196,size*.625,'middle');
+    s+=K.mono(mid,h*.196,size*.573,'middle');
     s+=releaseMark(K,mid,h*.326,room,size*.079,'middle');
-    s+=center(mid,h*.515,room,size*.204,firstDevice(K.d),K.ink,{wg:670,ls:-.042},1,.25);
+    s+=center(mid,h*.515,room,size*.212,firstDevice(K.d),K.ink,{wg:715,ls:-.042},1,.25);
     s+=center(mid,h*.677,room,size*.08,K.title,K.main,{wg:550},1,.29);
     s+=center(mid,h*.812,room,size*.061,clean(K.d.tag),K.soft,{wg:490},1,.25);
     return K.done(s);
@@ -658,8 +658,8 @@ HEROES.lunar = (S, key, product) => {
   const dx=mark+unit*.044;
   s += releaseMark(K, left+dx, by, W-dx, unit*.078);
   const name = firstDevice(d);
-  s += label(left, top+height*.438, W, unit*.191, name || K.title, light ? ink : K.paint([[0,ink],[.54,ink],[1,main]],true), {wg : 735, ls:-.037}, 1, .26);
-  if (name) s += label(left, top+height*.624, W, unit*.082, K.title, main, {wg : 580, ls:-.018}, 1, .3);
+  s += label(left, top+height*.438, W, unit*.197, name || K.title, light ? ink : K.paint([[0,ink],[.54,ink],[1,main]],true), {wg : 735, ls:-.037}, 1, .26);
+  if (name) s += label(left, top+height*.619, W, unit*.079, K.title, main, {wg : 580, ls:-.018}, 1, .3);
   s += label(left, top+height*.845, W, unit*.062, clean(d.tag), soft, {wg : 520, ls:-.008}, 1, .35);
   return K.done(s);
 };
@@ -809,6 +809,7 @@ HEROES.cosmos = (S,key,product,name) => {
   const x=w*(wide ? mirror ? .802 : .198 : mirror ? .71 : .29);
   if(K.hasPhone){
     const f=K.frame({x,y:h*(wide ? .49 : .325),H:h*(wide ? .764 : .515),W:w*(wide ? .302 : .45)});
+    s+=K.halo(x,h*(wide ? .6 : .4),Math.min(w,h)*.43,main,light ? .08 : .16);
     s+=K.handset(f,{light:light ? .12 : .29,mirror:wide ? .19 : 0});
   }
   const left=wide ? (mirror ? .048 : .385)*w : .069*w;
@@ -823,25 +824,27 @@ HEROES.cosmos = (S,key,product,name) => {
   s+=K.mono(brandX,brandY,mark,a);
   const dx=mark+unit*.039;
   const brand=wide && light ? {...K,main:K.R.p[90]} : K;
-  if(wide && mirror) s+=releaseMark(brand,brandX,h*.258,unit*.29,unit*.068,a);
-  else s+=releaseMark(brand,brandX+dx,brandY,Math.min(W-dx,unit*.271),unit*.069,a);
-  const y=wide ? (fire ? .735 : .70) : .786;
-  const size=unit*(wide ? (rings ? .142 : .16) : .134);
+  if(wide && rings) s+=releaseMark(brand,brandX,h*.258,unit*.29,unit*.068,a);
+  else s+=releaseMark(brand,brandX+(a==='end'?-dx:dx),brandY,W-dx,unit*.069,a);
+  const stacked=wide && !comet && !rings;
+  const y=wide ? (stacked ? .687 : .70) : .786;
+  const size=unit*(wide ? (rings ? .153 : fire ? .165 : .16) : .134);
   const fill=K.paint([[0,ink],[1,light ? ink : main]],true);
   s+=label(tx,h*y,W,size,firstDevice(d),fill,{a,wg:fire ? 800 : rings ? 540 : 710,ls:-.035},1,.24);
-  const row=h*(wide ? .873 : .913);
-  s+=label(tx,row,W*.618,unit*.064,K.title,main,{a,wg:610,ls:-.018},1,.25);
-  s+=label(a==='end'?left:left+W,row,W*.35,unit*.05,clean(d.tag),soft,{a:a==='end'?'start':'end',wg:515},1,.25);
+  const row=h*(stacked ? .826 : wide ? .873 : .913);
+  s+=label(tx,row,stacked ? W : W*.618,unit*.064,K.title,main,{a,wg:610,ls:-.018},1,.25);
+  if(stacked) s+=label(tx,h*.924,W,unit*.046,clean(d.tag),soft,{a,wg:465},1,.25);
+  else s+=label(a==='end'?left:left+W,row,W*.35,unit*.055,clean(d.tag),soft,{a:a==='end'?'start':'end',wg:515},1,.25);
   return K.done(s);
 };
 
 // Full-bleed product photographs. Coordinates are measured on each plate.
 // Flip only the architecture; the device and its printed lettering stay intact.
 const STUDIO_SET = {
-  Record:         {anchor:.75, floor:.837, height:.71, mirror:.33, weight:550, tracking:-.045},
+  Record:         {anchor:.75, floor:.837, height:.71, mirror:.33, weight:550, tracking:-.004},
   'Stage lights': {anchor:.629, floor:.859, height:.75, mirror:.24, weight:850, tracking:-.027},
   Blueprint:      {anchor:.746, floor:.838, height:.719, mirror:0, weight:680, tracking:-.018},
-  Reflection:     {anchor:.548, floor:.748, height:.661, mirror:.55, weight:510, tracking:-.047, flip:true},
+  Reflection:     {anchor:.548, floor:.748, height:.661, mirror:.55, weight:510, tracking:.003, flip:true},
   Carbon:         {anchor:.75, floor:.884, height:.768, mirror:0, weight:790, tracking:.008},
 };
 HEROES.set = (S,key,product,name) => {
@@ -878,17 +881,19 @@ HEROES.set = (S,key,product,name) => {
   const logoY=pos(stage ? .185:.146);
   s+=K.mono(tx,logoY,logoW,a);
   const gap=unit*.049, delta=logoW+gap;
-  if(metal || chip){
-    s+=releaseMark(K,tx,pos(metal ? .315:.32),W,unit*.075,a);
+  if(metal || flip){
+    s+=releaseMark(K,tx,pos(.298),W,unit*.072,a);
+  }else if(chip){
+    s+=releaseMark(K,tx+W,pos(.852),W*.36,unit*.063,'end');
   }else{
     s+=releaseMark(K,tx+(flip?-delta:delta),logoY,W-delta,unit*.073,a);
   }
   const finish=metal || flip ? K.paint([[0,ink],[.6,light?ink:soft],[1,main]],true) : ink;
-  s+=label(tx,pos(metal||chip ? .519:stage ? .54:.443),W,unit*(stage ? .21:chip ? .164:.195),
+  s+=label(tx,pos(metal||flip ? .505:stage ? .521:chip ? .462:.443),W,unit*(stage ? .217:chip ? .184:metal ? .205:.195),
     firstDevice(d),finish,{wg:set.weight,ls:set.tracking,a},1,.25);
   const tone=stage&&!light ? K.R.p[85] || main : main;
-  s+=label(tx,pos(metal||chip||stage ? .696:.646),W,unit*.077,K.title,tone,{wg:580,ls:-.018,a},1,.27);
-  s+=label(tx,pos(stage ? .866:metal||chip ? .87:.817),W,unit*.057,clean(d.tag),soft,{wg:510,ls:chip ? .05:0,a},1,.25);
+  s+=label(tx,pos(metal||flip||stage ? .682:chip ? .626:.646),W,unit*.077,K.title,tone,{wg:580,ls:-.018,a},1,.27);
+  s+=label(tx,pos(stage ? .866:metal||flip||chip ? .852:.817),chip ? W*.60 : W,unit*.061,clean(d.tag),soft,{wg:510,ls:chip ? .05:0,a},1,.25);
   return K.done(s);
 };
 

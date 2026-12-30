@@ -1,6 +1,6 @@
 // Background pictures, by the key used in links
 const SCENES = Object.fromEntries(
-  'accretion alloy alpine drift equinox fold foundry glass lava limb lunar sapphire silicon scarlet perigee plume polar prism quasar relay saturn stage vault'
+  'accretion alloy alpine drift equinox fold foundry glass lava limb lunar sapphire silicon silk scarlet perigee plume polar prism quasar relay saturn stage vault'
     .split(' ')
     .map((key) => [key, `assets/images/backgrounds/${key}.webp`]),
 );

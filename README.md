@@ -23,11 +23,19 @@ The phone pictures are product pictures of the makers and belong to them.
 
 ## Choosing a design
 
-The picker and Shuffle offer 31 selected designs. All 82 renderer names remain available for existing links and saved projects. Penumbra opens with a matching device on the lunar landscape. Use **Show the phone** to hide it. Use **Browse** beside Background to pick one of 23 scenes. Select a chrome or monochrome logo finish. Each style has a look of its own in `presets.js`: colour and font. Launch banners use the model name as the headline. Scene and highlight layouts keep the version in one editable line, including suffixes such as "Beta 3". The graphic layouts retain display digits on some narrow canvases. Picking a style restores it and clears earlier changes to that style; one Undo brings them back, and **Reset** returns to it at any time. The monochrome paths in `mono.js` come from the Synkaeon Android drawable assets. **Phone** shows all layouts with a phone, **No phone** the others. Camera-ready images are matched by codename. Changing the device name manually or selecting an entry without a matching photo leaves the scene clear or uses the Synkaeon mark.
+The picker and Shuffle offer 39 selected designs. All 90 renderer names remain available for existing links and saved projects. Penumbra opens with a matching device on the lunar landscape. Use **Show the phone** to hide it. Use **Browse** beside Background to pick one of 24 scenes. Select a chrome or monochrome logo finish. Each style has a look of its own in `presets.js`: colour and font. Launch banners use the model name as the headline. Scene and highlight layouts keep the version in one editable line, including suffixes such as "Beta 3". The graphic layouts retain display digits on some narrow canvases. Picking a style restores it and clears earlier changes to that style; one Undo brings them back, and **Reset** returns to it at any time. The monochrome paths in `mono.js` come from the Synkaeon Android drawable assets. **Phone** shows all layouts with a phone, **No phone** the others. Camera-ready images are matched by codename. Changing the device name manually or selecting an entry without a matching photo leaves the scene clear or uses the Synkaeon mark.
 
 Sapphire replaces the vinyl artwork and keeps the original `style=record` link. The twelve landscape posters are composed in `scenery.js`. The space and metal backgrounds are WebP files in `assets/images/backgrounds`. The wordmark, version, tag and device remain independent SVG elements. Select the arrow beside Save PNG for SVG or for a long-press PNG preview.
 
 The five featured Highlights designs accept up to 12 entries. Devices includes All devices, Showroom and Device atlas. Each uses the published OTA lineup. All titles on a banner have one size, and so have all descriptions. When many long entries do not fit, the descriptions go first, then titles are shortened. Check the preview before publishing.
+
+## Signature and publishing
+
+The Gallery lets you compare two designs and revisit recent picks and favourites stored on this device. The workspace follows the system theme until you choose light or dark. The banner theme is independent. On small screens, collapse the settings panel to enlarge the preview.
+
+The eight Signature layouts in collection.js use the [official website](https://github.com/Synkaeon/Synkaeon.github.io/tree/d46b911) as their reference. Silk uses its folded wallpaper. Control shows illustrative interface concepts from the site, separate from actual product photos. Lexend is bundled with its OFL licence.
+
+Use Export to save a static image, an editable project, an animated banner or a release kit. Animated SVG respects reduced motion in compatible viewers. WebM records in real time on supported browsers with a 1920 px maximum edge. Keep the tab visible during recording. The release kit packages selected sizes and an editable caption. Check the device link before printing a QR poster. QR codes use Kazuhiko Arase's MIT-licensed generator in qr.js.
 
 ## Editing on the banner
 

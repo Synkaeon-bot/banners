@@ -22,12 +22,15 @@
       http-equiv="Content-Security-Policy"
       content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://raw.githubusercontent.com https://api.github.com https://data.jsdelivr.com data: blob:; base-uri 'none'; form-action 'none'"
     />
-    <link rel="stylesheet" href="assets/css/style.css?v=23" />
+    <link rel="preload" href="assets/fonts/lexend/lexend-variable.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="assets/css/style.css?v=24" />
+    <link rel="stylesheet" href="assets/css/studio.css?v=24" />
   </head>
   <body>
     <header class="topbar">
       <h1><span id="brand" aria-label="Synkaeon" role="img"></span><span>Banner Studio</span></h1>
       <div class="actions">
+        <button id="uiTheme" class="quiet" aria-label="Workspace appearance" title="Workspace appearance"><i data-icon="moon"></i></button>
         <button
           class="quiet"
           id="lucky"
@@ -51,6 +54,8 @@
             <i data-icon="down"></i>
           </button>
           <div id="exportMenu" hidden>
+            <button id="motion">Animated banner</button>
+            <button id="publish">Release kit</button>
             <button id="svg"><i data-icon="code"></i>Save SVG</button>
             <button id="openImage"><i data-icon="image"></i>Open PNG</button>
             <button id="saveProject"><i data-icon="edit"></i>Save project</button>
@@ -88,7 +93,7 @@
       </section>
       <section class="gallery" aria-labelledby="styles">
         <div class="sectionbar">
-          <h2 id="styles">Styles</h2>
+          <h2 id="styles"><button id="allStyles" aria-haspopup="dialog">Gallery<i data-icon="expand"></i></button></h2>
           <div id="groups" role="group" aria-label="Filter styles"></div>
           <div class="arrows">
             <button id="prev" aria-label="Previous styles"><i data-icon="left"></i></button>
@@ -98,7 +103,13 @@
         <div id="lay" role="group" aria-label="Banner styles"></div>
       </section>
     </main>
-    <aside aria-label="Banner settings">
+    <aside aria-label="Banner settings" data-pane="design">
+      <nav id="workspace" aria-label="Studio tools">
+        <button data-pane="design" aria-pressed="true">Design</button>
+        <button data-pane="content" aria-pressed="false">Content</button>
+        <button data-pane="export" aria-pressed="false">Export</button>
+        <button id="foldPanel" aria-label="Collapse settings" aria-expanded="true"><i data-icon="down"></i></button>
+      </nav>
       <section id="editbar" aria-labelledby="ename" hidden>
         <div class="edithead">
           <i id="eicon"></i>
@@ -203,6 +214,15 @@
           </div>
         </div>
       </section>
+      <section id="exportTools">
+        <h2>Export banner</h2>
+        <button class="primary" data-open="png">Save PNG</button>
+        <button class="secondary" data-open="svg">Save SVG</button>
+        <button class="secondary" data-open="motion">Animated banner</button>
+        <button class="secondary" data-open="publish">Release kit</button>
+        <p class="hint">Prepare a Telegram caption, official links and multiple sizes.</p>
+        <button class="secondary" data-open="saveProject">Save editable project</button>
+      </section>
       <section id="art" hidden>
         <div class="caption">
           <label for="background">Background</label><span id="backgroundName"></span>
@@ -290,6 +310,17 @@
         >
       </footer>
     </aside>
+    <dialog id="designs" aria-labelledby="browseTitle">
+      <div class="browseHead">
+        <div class="dialogbar"><h2 id="browseTitle">Choose a design</h2>
+          <button id="compare" class="secondary">Compare</button>
+          <button id="exitDesigns" aria-label="Close gallery"><i data-icon="close"></i></button>
+        </div>
+        <div id="filters" role="group" aria-label="Collections"></div>
+        <p id="compareHint" role="status" hidden></p>
+      </div>
+      <div id="wall"></div>
+    </dialog>
     <div id="toast" role="status"></div>
     <dialog id="dlg" aria-labelledby="help">
       <div class="dialogbar">
@@ -309,20 +340,21 @@
         Done
       </button>
     </dialog>
-    <script src="assets/js/data.js?v=23"></script>
-    <script src="assets/js/fonts.js?v=23"></script>
-    <script src="assets/js/kit.js?v=23"></script>
-    <script src="assets/js/mono.js?v=23"></script>
-    <script src="assets/js/signature.js?v=23"></script>
-    <script src="assets/js/release.js?v=23"></script>
-    <script src="assets/js/hero.js?v=23"></script>
-    <script src="assets/js/scenery.js?v=23"></script>
-    <script src="assets/js/sheets.js?v=23"></script>
-    <script src="assets/js/edit.js?v=23"></script>
-    <script src="assets/js/export.js?v=23"></script>
-    <script src="assets/js/presets.js?v=23"></script>
-    <script src="assets/js/ota.js?v=23"></script>
-    <script src="assets/js/snapshot.js?v=23"></script>
+    <script src="assets/js/data.js?v=24"></script>
+    <script src="assets/js/fonts.js?v=24"></script>
+    <script src="assets/js/kit.js?v=24"></script>
+    <script src="assets/js/mono.js?v=24"></script>
+    <script src="assets/js/signature.js?v=24"></script>
+    <script src="assets/js/release.js?v=24"></script>
+    <script src="assets/js/hero.js?v=24"></script>
+    <script src="assets/js/scenery.js?v=24"></script>
+    <script src="assets/js/sheets.js?v=24"></script>
+    <script src="assets/js/edit.js?v=24"></script>
+    <script src="assets/js/export.js?v=24"></script>
+    <script src="assets/js/presets.js?v=24"></script>
+    <script src="assets/js/collection.js?v=24"></script>
+    <script src="assets/js/ota.js?v=24"></script>
+    <script src="assets/js/snapshot.js?v=24"></script>
     <dialog id="library" aria-labelledby="libraryTitle">
       <div class="dialogbar">
         <h2 id="libraryTitle">Add to the banner</h2>
@@ -341,6 +373,10 @@
       </div>
       <div id="plates"></div>
     </dialog>
-    <script src="assets/js/app.js?v=23"></script>
+    <script src="assets/js/app.js?v=24"></script>
+    <script src="assets/js/studio.js?v=24"></script>
+    <script src="assets/js/motion.js?v=24"></script>
+    <script src="assets/js/qr.js?v=24"></script>
+    <script src="assets/js/publish.js?v=24"></script>
   </body>
 </html>

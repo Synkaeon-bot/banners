@@ -28,7 +28,7 @@ filters.Featured.splice(
   'Launch log',
 );
 for (const [name, [key, style]] of Object.entries(sheets)) {
-  EDITIONS[name] = [key, 'stage'];
+  EDITIONS[name] = [style === 'showroom' ? key : '', 'stage'];
   LAYOUT[name] = (S) =>
     rosterNames.includes(name) ? deviceSheet(S, key, style) : highlightSheet(S, key, style);
 }
